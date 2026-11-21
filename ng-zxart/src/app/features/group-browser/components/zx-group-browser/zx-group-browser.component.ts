@@ -1,9 +1,19 @@
-import {ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, Input, OnDestroy, OnInit,} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  inject,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  SimpleChanges,
+} from '@angular/core';
 import {ActivatedRoute, Params, Router} from '@angular/router';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
-import {combineLatest, Subject, Subscription} from 'rxjs';
+import {combineLatest, ReplaySubject, Subject, Subscription} from 'rxjs';
 import {debounceTime, distinctUntilChanged} from 'rxjs/operators';
 import {GroupBrowserService} from '../../services/group-browser.service';
 import {GroupListItem} from '../../models/group-list-item';
@@ -47,7 +57,7 @@ import {HeadingDirective} from '../../../../shared/ui/typography/directives/head
   styleUrls: ['./zx-group-browser.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ZxGroupBrowserComponent implements OnInit, OnDestroy {
+export class ZxGroupBrowserComponent implements OnChanges, OnInit, OnDestroy {
   @Input() elementId = 0;
   @Input() mode: 'full' | 'simple' = 'full';
   @Input() sorting = 'title,asc';
@@ -72,6 +82,7 @@ export class ZxGroupBrowserComponent implements OnInit, OnDestroy {
   cityOptions: ZxFilterPickerItem[] = [];
 
   private readonly subscriptions = new Subscription();
+  private readonly letterChanges = new ReplaySubject<string>(1);
   private readonly searchSubject = new Subject<string>();
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -97,11 +108,11 @@ export class ZxGroupBrowserComponent implements OnInit, OnDestroy {
       ).subscribe(() => this.navigateWithFilters()),
     );
 
+    // The letter arrives as an input from the routed page; filters and page live in the query.
     this.subscriptions.add(combineLatest([
-      this.route.paramMap,
+      this.letterChanges.pipe(distinctUntilChanged()),
       this.route.queryParamMap,
-    ]).subscribe(([pathParams, queryParams]) => {
-      this.letter = pathParams.get('letter') ?? '';
+    ]).subscribe(([, queryParams]) => {
       this.search = queryParams.get('q') ?? '';
       this.selectedCountryIds = queryParams.get('country') ? [queryParams.get('country')!] : [];
       this.selectedCityIds = queryParams.get('city') ? [queryParams.get('city')!] : [];
@@ -109,6 +120,12 @@ export class ZxGroupBrowserComponent implements OnInit, OnDestroy {
       this.loadFilterOptions();
       this.loadPage();
     }));
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['letter']) {
+      this.letterChanges.next(this.letter);
+    }
   }
 
   ngOnDestroy(): void {
