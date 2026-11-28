@@ -1,5 +1,7 @@
 <?php
 
+use ZxArt\Releases\ReleaseFileContentType;
+
 class releasefileApplication extends controllerApplication
 {
     use CrawlerFilterTrait;
@@ -58,6 +60,7 @@ class releasefileApplication extends controllerApplication
                     $this->renderer->setContentDisposition('attachment');
                 }
 
+                $this->renderer->setContentType(ReleaseFileContentType::forFileName((string)$element->fileName));
                 $this->renderer->assign('filePath', $filePath);
                 $this->renderer->assign('fileName', $element->fileName);
                 $this->renderer->display();
