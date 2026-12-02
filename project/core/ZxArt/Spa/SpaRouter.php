@@ -43,7 +43,7 @@ final class SpaRouter
         '#^/parties/\d+/add/?$#',
         '#^/parties(/\d+)?/?$#',
         '#^/stats(/[a-z0-9-]+)?/?$#',
-        '#^/geo/?$#',
+        '#^/geo(?:/(?:city|country)/\d+)?/?$#',
         '#^/comments/?$#',
         '#^/feedback/?$#',
         '#^/about(/[a-z]+)?/?$#',

@@ -61,6 +61,8 @@ final class SpaRouterTest extends TestCase
         yield ['/prods/tags'];
         yield ['/prods/batch-upload'];
         yield ['/stats/activity'];
+        yield 'geo country' => ['/geo/country/42'];
+        yield 'geo city' => ['/geo/city/42?from=map'];
         yield ['/manage'];
         yield ['/manage/hardware'];
         yield ['/manage/hardware/add'];

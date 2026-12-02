@@ -37,6 +37,10 @@ full (no `limit`), like the other two.
 
 ## Frontend
 
+The playlist detail route checks the current user's list before requesting the
+playlist's contents. A direct link is checked against the same ownership rule
+by the server.
+
 Deletion asks for confirmation through `ConfirmDialogService`.
 
 `PlaylistsApiService` (`shared/services/`) owns the list state — the page

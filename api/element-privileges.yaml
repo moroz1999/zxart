@@ -15,6 +15,11 @@ paths:
           schema:
             type: string
           description: Comma-separated privilege names
+        - in: query
+          name: type
+          schema:
+            type: string
+          description: Expected structure type of the element. A mismatch returns 404.
       responses:
         '200':
           description: Privilege flags

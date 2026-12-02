@@ -39,14 +39,21 @@ export class PlaylistsApiService {
     return this.post('delete', {id});
   }
 
+  fetch(): Observable<UserPlaylist[]> {
+    return this.http.get<PlaylistsResponse>(this.apiUrl).pipe(
+      map(response => response?.playlists ?? []),
+      tap(playlists => this.store.next(playlists)),
+    );
+  }
+
   private load(): void {
     this.loading = true;
-    this.http.get<PlaylistsResponse>(this.apiUrl).pipe(
-      map(response => response?.playlists ?? []),
-      catchError(() => of([])),
-    ).subscribe(playlists => {
-      this.loading = false;
-      this.store.next(playlists);
+    this.fetch().subscribe({
+      next: () => { this.loading = false; },
+      error: () => {
+        this.loading = false;
+        this.store.next([]);
+      },
     });
   }
 

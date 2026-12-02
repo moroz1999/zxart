@@ -1,14 +1,26 @@
 paths:
   /geo-data/:
     get:
-      summary: Geo section map and entity lists
+      summary: Geo section map, place lookup and entity lists
       parameters:
         - in: query
           name: action
           schema:
             type: string
-            enum: [map, authors, groups, parties]
+            enum: [map, place, authors, groups, parties]
             default: map
+        - in: query
+          name: id
+          description: The place ID when action is place.
+          schema:
+            type: integer
+            minimum: 1
+        - in: query
+          name: kind
+          description: The expected kind when action is place.
+          schema:
+            type: string
+            enum: [country, city]
         - in: query
           name: start
           schema:
@@ -60,15 +72,22 @@ paths:
             format: float
       responses:
         '200':
-          description: Geo map payload or paginated entity list
+          description: Geo map payload, place ID or paginated entity list
           content:
             application/json:
               schema:
                 oneOf:
                   - $ref: '#/components/schemas/GeoMapPayload'
+                  - $ref: '#/components/schemas/GeoPlacePayload'
                   - $ref: '#/components/schemas/GeoListPayload'
         '400':
-          description: Invalid action
+          description: Invalid action or place parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorPayload'
+        '404':
+          description: No place of the requested kind has this ID.
           content:
             application/json:
               schema:
@@ -82,6 +101,12 @@ paths:
 
 components:
   schemas:
+    GeoPlacePayload:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: integer
     GeoCounters:
       type: object
       required: [authors, groups, parties]

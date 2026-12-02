@@ -1,5 +1,6 @@
 import {HttpClient} from '@angular/common/http';
 import {Injectable} from '@angular/core';
+import {EntityPrefetchService} from '../../../shared/services/entity-prefetch.service';
 import {Observable} from 'rxjs';
 import {ManageUserDetailsDto, ManageUserSaveRequest, ManageUsersListDto, ManageUsersStatsDto} from '../models/manage-users.dto';
 import {UsersListQuery, usersListRequestParams} from '../models/users-list-query';
@@ -19,14 +20,14 @@ export class ManageUsersApiService {
   private readonly apiUrl = '/users-data/';
   private readonly statsUrl = '/users-stats-data/';
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(private readonly http: HttpClient, private readonly prefetch: EntityPrefetchService) {}
 
   getList(query: UsersListQuery): Observable<ManageUsersListDto> {
     return this.http.get<ManageUsersListDto>(this.apiUrl, {params: usersListRequestParams(query)});
   }
 
   getDetails(id: number): Observable<ManageUserDetailsDto> {
-    return this.http.get<ManageUserDetailsDto>(this.apiUrl, {params: {id}});
+    return this.prefetch.get<ManageUserDetailsDto>(this.apiUrl, {id});
   }
 
   update(id: number, request: ManageUserSaveRequest): Observable<ManageUserDetailsDto> {

@@ -2,7 +2,9 @@
 
 Canonical public routes render `index.spa.tpl`. Historical structure URLs are
 resolved by the backend and redirected to clean SPA URLs with HTTP 301. Unknown
-routes are logged by the backend and return the Angular shell with HTTP 404.
+routes and missing entity pages are logged by the backend and return the
+Angular shell with HTTP 404. On initial and in-app navigation, an entity route
+uses its primary request to decide which page to open.
 
 The Smarty shell body contains only the `<app-root>` host. Its head contains the
 Angular assets and server-rendered crawler metadata. After client-side navigation,
@@ -308,43 +310,28 @@ element carrying `zxPageHeader` beside the `<h1>` lands on the heading line, at
 the opposite end of the row. Entity deletion works this way — see
 [domain/entity-deletion.md](domain/entity-deletion.md).
 
-### Entity Prefetch Resolvers
+### Entity route guards
 
-A routed page ships in its own chunk, so its API services cannot request
-anything until that chunk and everything it imports has arrived. On a phone
-connection that is over a second of idle connection before the first entity
-request even starts, and every request the page makes *after* mounting adds a
-further round trip to the largest paint.
-
-An entity route therefore resolves its requests from the initial bundle:
+Routes that address an entity by ID check its primary data before activating the
+page. `entityDetailsGuard` loads the response through `EntityPrefetchService`.
+The page's API service consumes that response on first read. The response is
+scoped to the current navigation and interface language. A route may prefetch
+supporting data in a resolver after the guard succeeds:
 
 ```typescript
 {
   path: 'prod/:id',
+  canActivate: [entityDetailsGuard('/prod-details/')],
   loadComponent: () => import('./pages/prod/prod-page.component').then(m => m.ProdPageComponent),
-  resolve: {prefetch: prefetchEntityResolver(['/prod-details/', '/prod-screenshots/'], 'id')},
+  resolve: {prefetch: prefetchEntityResolver(['/prod-screenshots/'], 'id')},
 }
 ```
 
-`prefetchEntityResolver` (`shared/resolvers/`) hands the URLs to
-`EntityPrefetchService` (`shared/services/`) and returns immediately, so the
-navigation is never held up: the requests travel while the router still
-downloads the chunk. The page's own API service then reads through
-`EntityPrefetchService.get()`, which hands over the response already in flight,
-or issues a fresh request when there is nothing prefetched. The service holds
-only the entries of the navigation in flight and gives each one away on first
-read, so revisiting a page still fetches current data.
-
-Two rules follow:
-
-- Prefetch the requests that stand between the navigation and the page's
-  **largest paint** — the entity core and whatever carries its main image. There
-  is nothing to win by prefetching what a visitor reaches only after scrolling,
-  and the bytes compete with the chunk download.
-- The resolver keeps its endpoints in the route config, and the service stays
-  domain-agnostic: it deals in URLs, never in DTOs. Resolvers run after the
-  guards, so the prefetched response carries the interface language the visitor's
-  account asks for, exactly like the page's own request.
+The common guard sends missing items to the shared 404 page, and failed
+requests to the loading error page. Both keep the requested address in the
+browser. Editing guards identify the expected entity type when checking access.
+Management guards check the root privilege before fetching the record or its
+catalog. A catalog fetched by a guard initializes the same store the form reads.
 
 ### Route Guards
 

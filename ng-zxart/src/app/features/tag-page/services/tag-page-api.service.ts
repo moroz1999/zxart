@@ -1,19 +1,15 @@
-import {HttpClient, HttpParams} from '@angular/common/http';
 import {Injectable} from '@angular/core';
 import {Observable, of} from 'rxjs';
 import {catchError, shareReplay} from 'rxjs/operators';
+import {EntityPrefetchService} from '../../../shared/services/entity-prefetch.service';
 import {TagPageDto, TagPageSection} from '../models/tag-page.dto';
 
 @Injectable({providedIn: 'root'})
 export class TagPageApiService {
-  constructor(private readonly http: HttpClient) {}
+  constructor(private readonly prefetch: EntityPrefetchService) {}
 
   get(tagId: number, section: TagPageSection): Observable<TagPageDto | null> {
-    const params = new HttpParams()
-      .set('id', String(tagId))
-      .set('section', section);
-
-    return this.http.get<TagPageDto>('/tag-details/', {params}).pipe(
+    return this.prefetch.get<TagPageDto>('/tag-details/', {id: tagId, section}).pipe(
       catchError(() => of(null)),
       shareReplay({bufferSize: 1, refCount: false}),
     );

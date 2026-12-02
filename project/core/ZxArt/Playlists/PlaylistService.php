@@ -104,12 +104,22 @@ readonly class PlaylistService
 
     private function requireOwnedPlaylist(int $id, int $userId): structureElement
     {
+        return $this->findOwnedPlaylist($id, $userId) ?? throw new PlaylistException('Playlist not found', 404);
+    }
+
+    public function isOwnedBy(int $id, int $userId): bool
+    {
+        return $userId > 0 && $this->findOwnedPlaylist($id, $userId) !== null;
+    }
+
+    private function findOwnedPlaylist(int $id, int $userId): ?structureElement
+    {
         foreach ($this->getOwnedPlaylists() as $playlist) {
             if ($playlist->getId() === $id && (int)$playlist->userId === $userId) {
                 return $playlist;
             }
         }
-        throw new PlaylistException('Playlist not found', 404);
+        return null;
     }
 
     /** @return list<structureElement> */

@@ -1,7 +1,8 @@
-import {Injectable} from '@angular/core';
+import {DOCUMENT} from '@angular/common';
+import {Injectable, inject} from '@angular/core';
 import {HttpClient, HttpParams} from '@angular/common/http';
-import {Observable} from 'rxjs';
-import {shareReplay} from 'rxjs/operators';
+import {Router} from '@angular/router';
+import {defer, Observable, of, shareReplay, tap} from 'rxjs';
 
 /**
  * Starts an entity request before the page that needs it exists.
@@ -13,25 +14,33 @@ import {shareReplay} from 'rxjs/operators';
  * the initial bundle, and the page's own API service picks the in-flight
  * request up when it finally runs.
  *
- * The cache only ever holds the entries of the navigation in flight: each
- * prefetch replaces the previous set, and an entry is handed over on first
- * read, so a later visit to the same page fetches fresh data exactly as it does
- * without a resolver.
+ * A guard can also load the main entity before activation. Each entry belongs
+ * to one navigation and is handed over on first read.
  */
 @Injectable({providedIn: 'root'})
 export class EntityPrefetchService {
   private readonly entries = new Map<string, Observable<unknown>>();
+  private readonly document = inject(DOCUMENT);
+  private navigationId: number | undefined;
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(private readonly http: HttpClient, private readonly router: Router) {}
+
+  prepare<T>(url: string, params: Record<string, string | number>): Observable<T> {
+    this.syncNavigation();
+    const key = this.buildKey(url, params);
+    return this.request<T>(url, params).pipe(
+      tap(response => this.entries.set(key, of(response))),
+    );
+  }
 
   /**
    * Issues the requests and keeps their responses. Subscribing here is what
    * puts them on the wire; `shareReplay` then holds the value for the reader.
    */
   prefetch(urls: readonly string[], params: Record<string, string | number>): void {
-    this.entries.clear();
+    this.syncNavigation();
     for (const url of urls) {
-      const response$ = this.request(url, params);
+      const response$ = this.request(url, params).pipe(shareReplay({bufferSize: 1, refCount: false}));
       this.entries.set(this.buildKey(url, params), response$);
       response$.subscribe({error: () => undefined});
     }
@@ -39,13 +48,25 @@ export class EntityPrefetchService {
 
   /** The prefetched response for this exact request, or a fresh one. */
   get<T>(url: string, params: Record<string, string | number>): Observable<T> {
+    return defer(() => this.take<T>(url, params) ?? this.request<T>(url, params)).pipe(
+      shareReplay({bufferSize: 1, refCount: false}),
+    );
+  }
+
+  private take<T>(url: string, params: Record<string, string | number>): Observable<T> | undefined {
+    this.syncNavigation();
     const key = this.buildKey(url, params);
     const prefetched = this.entries.get(key);
-    if (prefetched) {
-      this.entries.delete(key);
-      return prefetched as Observable<T>;
+    this.entries.delete(key);
+    return prefetched as Observable<T> | undefined;
+  }
+
+  private syncNavigation(): void {
+    const navigationId = this.router.getCurrentNavigation()?.id ?? this.router.lastSuccessfulNavigation?.id;
+    if (this.navigationId !== navigationId) {
+      this.entries.clear();
+      this.navigationId = navigationId;
     }
-    return this.request<T>(url, params);
   }
 
   private request<T>(url: string, params: Record<string, string | number>): Observable<T> {
@@ -53,15 +74,13 @@ export class EntityPrefetchService {
     for (const [name, value] of Object.entries(params)) {
       httpParams = httpParams.set(name, String(value));
     }
-    return this.http.get<T>(url, {params: httpParams}).pipe(
-      shareReplay({bufferSize: 1, refCount: false}),
-    );
+    return this.http.get<T>(url, {params: httpParams});
   }
 
   private buildKey(url: string, params: Record<string, string | number>): string {
     const parts = Object.entries(params)
       .map(([name, value]) => `${name}=${value}`)
       .sort();
-    return `${url}?${parts.join('&')}`;
+    return `${this.document.documentElement.lang}:${url}?${parts.join('&')}`;
   }
 }

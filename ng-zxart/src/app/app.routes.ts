@@ -1,9 +1,26 @@
+import {HttpClient} from '@angular/common/http';
+import {inject} from '@angular/core';
 import {Routes} from '@angular/router';
+import {map} from 'rxjs';
 import {editPrivilegeGuard} from './shared/guards/edit-privilege.guard';
 import {manageHomeGuard} from './features/manage/guards/manage-home.guard';
 import {rootPrivilegeGuard} from './shared/guards/root-privilege.guard';
 import {authGuard} from './shared/guards/auth.guard';
 import {prefetchEntityResolver} from './shared/resolvers/entity-prefetch.resolver';
+import {entityDetailsGuard, entityRouteGuard} from './shared/guards/entity-route.guard';
+import {ManageCategoriesApiService} from './features/manage-categories/services/manage-categories-api.service';
+import {ManageCountriesApiService} from './features/manage-countries/services/manage-countries-api.service';
+import {ManageHardwareApiService} from './features/manage-hardware/services/manage-hardware-api.service';
+import {ManageUserGroupsApiService} from './features/manage-users/services/manage-user-groups-api.service';
+import {PlaylistsApiService} from './shared/services/playlists-api.service';
+
+const loadErrorPage = () => import('./pages/not-found/not-found.component').then(module => module.NotFoundComponent);
+
+function geoPlaceGuard(kind: 'country' | 'city') {
+  return entityRouteGuard(id => inject(HttpClient).get('/geo-data/', {params: {action: 'place', kind, id}}).pipe(
+    map(() => true),
+  ));
+}
 
 /**
  * New clean-URL routing standard (no language segment). Plural = collection,
@@ -199,6 +216,7 @@ const ROUTED_CHILDREN: Routes = [
   },
   {
     path: 'author/:id',
+    canActivate: [entityDetailsGuard('/author-details/')],
     loadComponent: () => import('./pages/author/author-page.component').then(m => m.AuthorPageComponent),
     data: {metadataSource: 'entity'},
     children: [{path: ':tab', children: [], data: {metadataSource: 'entity', inPageTab: true}}],
@@ -252,6 +270,7 @@ const ROUTED_CHILDREN: Routes = [
   },
   {
     path: 'group/:id',
+    canActivate: [entityDetailsGuard('/group-details/')],
     loadComponent: () => import('./pages/group/group-page.component').then(m => m.GroupPageComponent),
     data: {metadataSource: 'entity'},
     children: [{path: ':tab', children: [], data: {metadataSource: 'entity', inPageTab: true}}],
@@ -292,6 +311,7 @@ const ROUTED_CHILDREN: Routes = [
   },
   {
     path: 'party/:id',
+    canActivate: [entityDetailsGuard('/party-details/')],
     loadComponent: () => import('./pages/party/party-page.component').then(m => m.PartyPageComponent),
     data: {metadataSource: 'entity'},
     children: [{path: ':tab', children: [], data: {metadataSource: 'entity', inPageTab: true}}],
@@ -348,12 +368,13 @@ const ROUTED_CHILDREN: Routes = [
   },
   {
     path: 'prod/:id',
+    canActivate: [entityDetailsGuard('/prod-details/')],
     loadComponent: () => import('./pages/prod/prod-page.component').then(m => m.ProdPageComponent),
-    resolve: {prefetch: prefetchEntityResolver(['/prod-details/', '/prod-screenshots/'], 'id')},
+    resolve: {prefetch: prefetchEntityResolver(['/prod-screenshots/'], 'id')},
     data: {metadataSource: 'entity'},
     children: [{path: ':tab', children: [], data: {metadataSource: 'entity', inPageTab: true}}],
   },
-  {path: 'release/:id', loadComponent: () => import('./pages/release/release-page.component').then(m => m.ReleasePageComponent), data: {metadataSource: 'entity'}},
+  {path: 'release/:id', canActivate: [entityDetailsGuard('/release-details/')], loadComponent: () => import('./pages/release/release-page.component').then(m => m.ReleasePageComponent), data: {metadataSource: 'entity'}},
   {
     path: 'release/:id/edit',
     loadComponent: () => import('./pages/release-edit/release-edit-page.component').then(m => m.ReleaseEditPageComponent),
@@ -365,7 +386,7 @@ const ROUTED_CHILDREN: Routes = [
       formTitleKey: 'form-page-title.edit-release',
     },
   },
-  {path: 'picture/:id', loadComponent: () => import('./pages/picture/picture-page.component').then(m => m.PicturePageComponent), data: {metadataSource: 'entity'}},
+  {path: 'picture/:id', canActivate: [entityDetailsGuard('/picture-details/')], loadComponent: () => import('./pages/picture/picture-page.component').then(m => m.PicturePageComponent), data: {metadataSource: 'entity'}},
   {
     path: 'picture/:id/edit',
     loadComponent: () => import('./pages/picture-edit/picture-edit-page.component').then(m => m.PictureEditPageComponent),
@@ -377,7 +398,7 @@ const ROUTED_CHILDREN: Routes = [
       formTitleKey: 'form-page-title.edit-picture',
     },
   },
-  {path: 'tune/:id', loadComponent: () => import('./pages/tune/tune-page.component').then(m => m.TunePageComponent), data: {metadataSource: 'entity'}},
+  {path: 'tune/:id', canActivate: [entityDetailsGuard('/tune-details/')], loadComponent: () => import('./pages/tune/tune-page.component').then(m => m.TunePageComponent), data: {metadataSource: 'entity'}},
   {
     path: 'tune/:id/edit',
     loadComponent: () => import('./pages/tune-edit/tune-edit-page.component').then(m => m.TuneEditPageComponent),
@@ -389,7 +410,7 @@ const ROUTED_CHILDREN: Routes = [
       formTitleKey: 'form-page-title.edit-tune',
     },
   },
-  {path: 'press/:id', loadComponent: () => import('./pages/press/press-page.component').then(m => m.PressPageComponent), data: {metadataSource: 'entity'}},
+  {path: 'press/:id', canActivate: [entityDetailsGuard('/press-details/')], loadComponent: () => import('./pages/press/press-page.component').then(m => m.PressPageComponent), data: {metadataSource: 'entity'}},
   {
     path: 'press/:id/edit',
     loadComponent: () => import('./pages/press-edit/press-edit-page.component').then(m => m.PressEditPageComponent),
@@ -421,14 +442,21 @@ const ROUTED_CHILDREN: Routes = [
   {path: 'profile', loadComponent: () => import('./pages/profile/profile-page.component').then(m => m.ProfilePageComponent), data: {titleKey: 'profile.title'}},
   {path: 'profile/edit', redirectTo: 'profile', pathMatch: 'full'},
   {path: 'playlists', loadComponent: () => import('./pages/playlists/playlists-page.component').then(m => m.PlaylistsPageComponent), data: {titleKey: 'playlists.title'}},
-  {path: 'playlist/:id', loadComponent: () => import('./pages/playlist/playlist-page.component').then(m => m.PlaylistPageComponent), data: {titleKey: 'playlists.playlist-title'}},
+  {
+    path: 'playlist/:id',
+    canActivate: [entityRouteGuard(id => inject(PlaylistsApiService).fetch().pipe(
+      map(playlists => playlists.some(playlist => playlist.id === id)),
+    ))],
+    loadComponent: () => import('./pages/playlist/playlist-page.component').then(m => m.PlaylistPageComponent),
+    data: {titleKey: 'playlists.playlist-title'},
+  },
   {path: 'register', loadComponent: () => import('./pages/register/register-page.component').then(m => m.RegisterPageComponent), data: {titleKey: 'register.title'}},
   {path: 'verify-email', loadComponent: () => import('./pages/verify-email/verify-email-page.component').then(m => m.VerifyEmailPageComponent), data: {titleKey: 'verify-email.title'}},
   {path: 'approve-claim', loadComponent: () => import('./pages/approve-claim/approve-claim-page.component').then(m => m.ApproveClaimPageComponent), data: {titleKey: 'approve-claim.title'}},
   {path: 'password-reminder', loadComponent: () => import('./pages/password-reminder/password-reminder-page.component').then(m => m.PasswordReminderPageComponent), data: {titleKey: 'password-reminder.title'}},
   {path: 'search', loadComponent: () => import('./pages/search/search-page.component').then(m => m.SearchPageComponent), data: {titleKey: 'menu.gfx.search'}},
   {path: 'prods/tags', loadComponent: () => import('./pages/tags/tags-page.component').then(m => m.TagsPageComponent), data: {section: 'software', tagBasePath: '/prods/tags', titleKey: 'menu.soft.tags'}},
-  {path: 'prods/tags/:id', loadComponent: () => import('./pages/prod-tag/prod-tag-page.component').then(m => m.ProdTagPageComponent), data: {section: 'software', basePath: '/prods/tags', titleKey: 'menu.soft.tags'}},
+  {path: 'prods/tags/:id', canActivate: [entityDetailsGuard('/tag-details/', {section: 'software'})], loadComponent: () => import('./pages/prod-tag/prod-tag-page.component').then(m => m.ProdTagPageComponent), data: {section: 'software', basePath: '/prods/tags', titleKey: 'menu.soft.tags'}},
   {path: 'prods', loadComponent: () => import('./pages/collection/collection-page.component').then(m => m.CollectionPageComponent), data: {kind: 'prods', titleKey: 'menu.software'}},
   {
     path: 'groups',
@@ -438,7 +466,7 @@ const ROUTED_CHILDREN: Routes = [
   },
   {path: 'pictures/search', loadComponent: () => import('./pages/picture-search/picture-search-page.component').then(m => m.PictureSearchPageComponent), data: {titleKey: 'menu.gfx.search'}},
   {path: 'pictures/tags', loadComponent: () => import('./pages/tags/tags-page.component').then(m => m.TagsPageComponent), data: {section: 'graphics', tagBasePath: '/pictures/tags', titleKey: 'menu.gfx.tags'}},
-  {path: 'pictures/tags/:id', loadComponent: () => import('./pages/picture-tag/picture-tag-page.component').then(m => m.PictureTagPageComponent), data: {section: 'graphics', basePath: '/pictures/tags', titleKey: 'menu.gfx.tags'}},
+  {path: 'pictures/tags/:id', canActivate: [entityDetailsGuard('/tag-details/', {section: 'graphics'})], loadComponent: () => import('./pages/picture-tag/picture-tag-page.component').then(m => m.PictureTagPageComponent), data: {section: 'graphics', basePath: '/pictures/tags', titleKey: 'menu.gfx.tags'}},
   {
     path: 'pictures/top',
     loadComponent: () => import('./pages/top-pictures/top-pictures-page.component').then(m => m.TopPicturesPageComponent),
@@ -448,7 +476,7 @@ const ROUTED_CHILDREN: Routes = [
   {path: 'pictures', loadComponent: () => import('./pages/collection/collection-page.component').then(m => m.CollectionPageComponent), data: {kind: 'pictures', titleKey: 'menu.graphics'}},
   {path: 'music/search', loadComponent: () => import('./pages/music-search/music-search-page.component').then(m => m.MusicSearchPageComponent), data: {titleKey: 'menu.music-sub.search'}},
   {path: 'music/tags', loadComponent: () => import('./pages/tags/tags-page.component').then(m => m.TagsPageComponent), data: {section: 'music', tagBasePath: '/music/tags', titleKey: 'menu.music-sub.tags'}},
-  {path: 'music/tags/:id', loadComponent: () => import('./pages/music-tag/music-tag-page.component').then(m => m.MusicTagPageComponent), data: {section: 'music', basePath: '/music/tags', titleKey: 'menu.music-sub.tags'}},
+  {path: 'music/tags/:id', canActivate: [entityDetailsGuard('/tag-details/', {section: 'music'})], loadComponent: () => import('./pages/music-tag/music-tag-page.component').then(m => m.MusicTagPageComponent), data: {section: 'music', basePath: '/music/tags', titleKey: 'menu.music-sub.tags'}},
   {
     path: 'music/top',
     loadComponent: () => import('./pages/top-music/top-music-page.component').then(m => m.TopMusicPageComponent),
@@ -486,8 +514,8 @@ const ROUTED_CHILDREN: Routes = [
     loadComponent: () => import('./pages/countries/countries-page.component').then(m => m.CountriesPageComponent),
     data: {titleKey: 'menu.countries'},
     children: [
-      {path: 'country/:id', children: [], data: {placeKind: 'country'}},
-      {path: 'city/:id', children: [], data: {placeKind: 'city'}},
+      {path: 'country/:id', children: [], canActivate: [geoPlaceGuard('country')], data: {placeKind: 'country'}},
+      {path: 'city/:id', children: [], canActivate: [geoPlaceGuard('city')], data: {placeKind: 'city'}},
     ],
   },
   {path: 'comments', loadComponent: () => import('./pages/comments/comments-route-page.component').then(m => m.CommentsRoutePageComponent), data: {titleKey: 'menu.comments'}},
@@ -507,7 +535,9 @@ const ROUTED_CHILDREN: Routes = [
   {
     path: 'manage/hardware/:id',
     loadComponent: () => import('./pages/manage-hardware-edit/manage-hardware-edit-page.component').then(m => m.ManageHardwareEditPageComponent),
-    canActivate: [rootPrivilegeGuard],
+    canActivate: [entityRouteGuard(id => inject(ManageHardwareApiService).fetch().pipe(
+      map(catalog => catalog.items.some(item => item.id === id)),
+    ), true)],
     data: {privilege: 'editHardware', titleKey: 'manage-hardware.edit-title', noIndex: true},
   },
   {
@@ -525,7 +555,9 @@ const ROUTED_CHILDREN: Routes = [
   {
     path: 'manage/categories/:id',
     loadComponent: () => import('./pages/manage-category-edit/manage-category-edit-page.component').then(m => m.ManageCategoryEditPageComponent),
-    canActivate: [rootPrivilegeGuard],
+    canActivate: [entityRouteGuard(id => inject(ManageCategoriesApiService).fetch().pipe(
+      map(tree => tree.categories.some(item => item.id === id)),
+    ), true)],
     data: {privilege: 'zxProdCategory.receive', titleKey: 'manage-categories.edit-title', noIndex: true},
   },
   {
@@ -543,7 +575,9 @@ const ROUTED_CHILDREN: Routes = [
   {
     path: 'manage/countries/:id',
     loadComponent: () => import('./pages/manage-place-edit/manage-place-edit-page.component').then(m => m.ManagePlaceEditPageComponent),
-    canActivate: [rootPrivilegeGuard],
+    canActivate: [entityRouteGuard(id => inject(ManageCountriesApiService).fetch().pipe(
+      map(places => places.countries.some(item => item.id === id)),
+    ), true)],
     data: {kind: 'country', privilege: 'country.receive', titleKey: 'manage-countries.edit-title', noIndex: true},
   },
   {
@@ -561,7 +595,9 @@ const ROUTED_CHILDREN: Routes = [
   {
     path: 'manage/cities/:id',
     loadComponent: () => import('./pages/manage-place-edit/manage-place-edit-page.component').then(m => m.ManagePlaceEditPageComponent),
-    canActivate: [rootPrivilegeGuard],
+    canActivate: [entityRouteGuard(id => inject(ManageCountriesApiService).fetch().pipe(
+      map(places => places.cities.some(item => item.id === id)),
+    ), true)],
     data: {kind: 'city', privilege: 'city.receive', titleKey: 'manage-countries.edit-city-title', noIndex: true},
   },
   {
@@ -573,7 +609,7 @@ const ROUTED_CHILDREN: Routes = [
   {
     path: 'manage/users/:id',
     loadComponent: () => import('./pages/manage-user-edit/manage-user-edit-page.component').then(m => m.ManageUserEditPageComponent),
-    canActivate: [rootPrivilegeGuard],
+    canActivate: [entityDetailsGuard('/users-data/', {}, true)],
     data: {privilege: 'manageUsers', titleKey: 'manage-users.edit-title', noIndex: true},
   },
   {
@@ -591,7 +627,9 @@ const ROUTED_CHILDREN: Routes = [
   {
     path: 'manage/user-groups/:id',
     loadComponent: () => import('./pages/manage-user-group-edit/manage-user-group-edit-page.component').then(m => m.ManageUserGroupEditPageComponent),
-    canActivate: [rootPrivilegeGuard],
+    canActivate: [entityRouteGuard(id => inject(ManageUserGroupsApiService).fetch().pipe(
+      map(groups => groups.some(item => item.id === id)),
+    ), true)],
     data: {privilege: 'userGroup.receive', titleKey: 'manage-user-groups.edit-title', noIndex: true},
   },
   {
@@ -605,7 +643,9 @@ const ROUTED_CHILDREN: Routes = [
   {path: 'manage', pathMatch: 'full', canActivate: [manageHomeGuard], children: []},
   {path: 'file-search', loadComponent: () => import('./pages/file-search/file-search-page.component').then(m => m.FileSearchPageComponent), data: {titleKey: 'menu.about-sub.filesearch'}},
   {path: '', loadComponent: () => import('./pages/firstpage/firstpage.component').then(m => m.FirstpageComponent), data: {titleKey: 'menu.home', serverHomePageTitle: true}},
-  {path: '**', loadComponent: () => import('./pages/not-found/not-found.component').then(m => m.NotFoundComponent), data: {titleKey: 'common.not-found', noIndex: true}},
+  {path: '404', loadComponent: loadErrorPage, data: {titleKey: 'common.not-found', noIndex: true}},
+  {path: 'load-error', loadComponent: loadErrorPage, data: {titleKey: 'common.page-load-error', noIndex: true}},
+  {path: '**', loadComponent: loadErrorPage, data: {titleKey: 'common.not-found', noIndex: true}},
 ];
 
 export const APP_ROUTES: Routes = [

@@ -103,6 +103,10 @@ Detailed logic and structure: [domain/tags.md](domain/tags.md)
 The About section's editorial pages: introduction, FAQ, support and API documentation.
 Detailed logic and structure: [domain/content.md](domain/content.md)
 
+### missing pages
+What visitors see when an archive item or another page is unavailable.
+Detailed behavior: [domain/missing-pages.md](domain/missing-pages.md)
+
 ### interface language
 Every visitor reads the site in the language they picked, and the choice follows
 their account across devices.

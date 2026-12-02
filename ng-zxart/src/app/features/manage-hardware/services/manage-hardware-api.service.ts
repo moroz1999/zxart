@@ -56,12 +56,17 @@ export class ManageHardwareApiService {
       .pipe(tap(catalog => this.store.next(catalog)));
   }
 
+  fetch(): Observable<HardwareCatalogDto> {
+    return this.http.get<HardwareCatalogDto>(this.apiUrl).pipe(
+      tap(catalog => this.store.next(catalog)),
+    );
+  }
+
   private load(): void {
     this.loading = true;
-    this.http.get<HardwareCatalogDto>(this.apiUrl).subscribe({
-      next: catalog => {
+    this.fetch().subscribe({
+      next: () => {
         this.loading = false;
-        this.store.next(catalog);
       },
       error: () => {
         this.loading = false;

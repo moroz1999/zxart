@@ -61,6 +61,7 @@ themselves.
 - Selecting a country fits its cities into the map viewport and limits entity lists to that country.
 - Selecting a city centers the map on that city and limits entity lists to that city.
 - The active country/city filter is mirrored in the child route (`/geo/country/<id>` / `/geo/city/<id>`), restored on load, and re-applied on browser back/forward.
+- Opening a place checks the ID and expected kind before activating the map. The server checks direct links and `/geo-data/?action=place` checks in-app navigation.
 - The map payload arrives after the map is built: when the route selects no place, the markers, the scope counters and the entity list are filled in from the current viewport as soon as it lands.
 - The basemap uses dark CARTO tiles under the dark theme and OpenStreetMap tiles otherwise, switching live with `ThemeService`.
 - Active filters remain applied while the user pans or zooms the map.

@@ -62,12 +62,17 @@ export class ManageCountriesApiService {
       .pipe(tap(places => this.store.next(places)));
   }
 
+  fetch(): Observable<ManagePlacesDto> {
+    return this.http.get<ManagePlacesDto>(this.apiUrl).pipe(
+      tap(places => this.store.next(places)),
+    );
+  }
+
   private load(): void {
     this.loading = true;
-    this.http.get<ManagePlacesDto>(this.apiUrl).subscribe({
-      next: places => {
+    this.fetch().subscribe({
+      next: () => {
         this.loading = false;
-        this.store.next(places);
       },
       error: () => {
         this.loading = false;

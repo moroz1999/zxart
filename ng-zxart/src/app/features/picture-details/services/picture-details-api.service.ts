@@ -1,3 +1,4 @@
+import {EntityPrefetchService} from '../../../shared/services/entity-prefetch.service';
 import {Injectable} from '@angular/core';
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {Observable, of} from 'rxjs';
@@ -7,11 +8,10 @@ import {ZxPictureDto} from '../../../shared/models/zx-picture-dto';
 
 @Injectable({providedIn: 'root'})
 export class PictureDetailsApiService {
-  constructor(private readonly http: HttpClient) {}
+  constructor(private readonly http: HttpClient, private readonly prefetch: EntityPrefetchService) {}
 
   getDetails(pictureId: number): Observable<PictureDetailsDto | null> {
-    const params = new HttpParams().set('id', String(pictureId));
-    return this.http.get<PictureDetailsDto>('/picture-details/', {params}).pipe(
+    return this.prefetch.get<PictureDetailsDto>('/picture-details/', {id: pictureId}).pipe(
       catchError(() => of(null)),
     );
   }

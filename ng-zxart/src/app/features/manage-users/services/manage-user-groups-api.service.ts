@@ -51,12 +51,17 @@ export class ManageUserGroupsApiService {
       .pipe(tap(groups => this.store.next(groups)));
   }
 
+  fetch(): Observable<ManageUserGroupDto[]> {
+    return this.http.get<ManageUserGroupDto[]>(this.apiUrl).pipe(
+      tap(groups => this.store.next(groups)),
+    );
+  }
+
   private load(): void {
     this.loading = true;
-    this.http.get<ManageUserGroupDto[]>(this.apiUrl).subscribe({
-      next: groups => {
+    this.fetch().subscribe({
+      next: () => {
         this.loading = false;
-        this.store.next(groups);
       },
       error: () => {
         this.loading = false;

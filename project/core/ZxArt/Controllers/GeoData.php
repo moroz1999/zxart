@@ -24,6 +24,7 @@ use ZxArt\GroupList\GroupListService;
 use ZxArt\GroupList\Rest\GroupListItemRestDto;
 use ZxArt\Shared\EntityType;
 use ZxArt\Shared\SortingParams;
+use ZxArt\Shared\StructureType;
 
 class GeoData extends LoggedControllerApplication
 {
@@ -59,6 +60,7 @@ class GeoData extends LoggedControllerApplication
         try {
             match ($action) {
                 'map' => $this->handleMap(),
+                'place' => $this->handlePlace(),
                 'authors' => $this->handleAuthors(),
                 'groups' => $this->handleGroups(),
                 'parties' => $this->handleParties(),
@@ -75,6 +77,24 @@ class GeoData extends LoggedControllerApplication
     private function handleMap(): void
     {
         $this->assignSuccess($this->objectMapper->map($this->geoService->getMap(), GeoMapRestDto::class));
+    }
+
+    private function handlePlace(): void
+    {
+        $id = (int)$this->getParameter('id');
+        $type = StructureType::tryFrom($this->getStringParameter('kind', ''));
+        if ($id <= 0 || ($type !== StructureType::Country && $type !== StructureType::City)) {
+            $this->assignError('Invalid place', 400);
+            return;
+        }
+
+        $place = $this->structureManager->getElementById($id);
+        if ($place?->structureType !== $type->value) {
+            $this->assignError('Place not found', 404);
+            return;
+        }
+
+        $this->assignSuccess(['id' => $id]);
     }
 
     private function handleAuthors(): void

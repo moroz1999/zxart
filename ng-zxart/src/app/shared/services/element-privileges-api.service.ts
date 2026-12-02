@@ -12,15 +12,20 @@ export class ElementPrivilegesApiService {
   constructor(private readonly http: HttpClient) {}
 
   getPrivileges(elementId: number, privilegeNames: string[]): Observable<Record<string, boolean>> {
+    return this.requestPrivileges(elementId, privilegeNames).pipe(
+      catchError(() => of(this.buildDeniedPrivileges(privilegeNames))),
+      shareReplay({bufferSize: 1, refCount: false}),
+    );
+  }
+
+  requestPrivileges(elementId: number, privilegeNames: string[], type?: string): Observable<Record<string, boolean>> {
     return this.http.get<Record<string, boolean>>(this.apiUrl, {
       params: {
         id: elementId,
         privileges: privilegeNames.join(','),
+        ...(type ? {type} : {}),
       },
-    }).pipe(
-      catchError(() => of(this.buildDeniedPrivileges(privilegeNames))),
-      shareReplay({bufferSize: 1, refCount: false}),
-    );
+    });
   }
 
   private buildDeniedPrivileges(privilegeNames: string[]): Record<string, boolean> {

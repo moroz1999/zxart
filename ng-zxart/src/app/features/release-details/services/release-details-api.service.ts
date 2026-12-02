@@ -1,16 +1,16 @@
+import {HttpParams} from '@angular/common/http';
 import {Injectable} from '@angular/core';
-import {HttpClient, HttpParams} from '@angular/common/http';
 import {Observable, of} from 'rxjs';
 import {catchError} from 'rxjs/operators';
+import {EntityPrefetchService} from '../../../shared/services/entity-prefetch.service';
 import {ReleaseDetailsDto} from '../models/release-details.dto';
 
 @Injectable({providedIn: 'root'})
 export class ReleaseDetailsApiService {
-  constructor(private readonly http: HttpClient) {}
+  constructor(private readonly prefetch: EntityPrefetchService) {}
 
   getDetails(releaseId: number): Observable<ReleaseDetailsDto | null> {
-    const params = new HttpParams().set('id', String(releaseId));
-    return this.http.get<ReleaseDetailsDto>('/release-details/', {params}).pipe(
+    return this.prefetch.get<ReleaseDetailsDto>('/release-details/', {id: releaseId}).pipe(
       catchError(() => of(null)),
     );
   }

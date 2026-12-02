@@ -51,12 +51,17 @@ export class ManageCategoriesApiService {
       .pipe(tap(tree => this.store.next(tree)));
   }
 
+  fetch(): Observable<ManageCategoriesDto> {
+    return this.http.get<ManageCategoriesDto>(this.apiUrl).pipe(
+      tap(tree => this.store.next(tree)),
+    );
+  }
+
   private load(): void {
     this.loading = true;
-    this.http.get<ManageCategoriesDto>(this.apiUrl).subscribe({
-      next: tree => {
+    this.fetch().subscribe({
+      next: () => {
         this.loading = false;
-        this.store.next(tree);
       },
       error: () => {
         this.loading = false;

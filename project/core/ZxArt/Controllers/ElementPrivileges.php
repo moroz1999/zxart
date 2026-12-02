@@ -9,6 +9,7 @@ use controller;
 use Monolog\Logger;
 use Throwable;
 use ZxArt\ElementPrivileges\ElementPrivilegesService;
+use ZxArt\Shared\StructureType;
 use ZxArt\Tags\Exception\TagsException;
 
 class ElementPrivileges extends LoggedControllerApplication
@@ -43,7 +44,12 @@ class ElementPrivileges extends LoggedControllerApplication
             }
 
             $requestedPrivileges = explode(',', $privilegesParameter);
-            $dto = $this->elementPrivilegesService->getPrivileges($elementId, $requestedPrivileges);
+            $typeParameter = (string)($this->getParameter('type') ?: '');
+            $expectedType = StructureType::tryFrom($typeParameter);
+            if ($typeParameter !== '' && $expectedType === null) {
+                throw new TagsException('Invalid element type', 400);
+            }
+            $dto = $this->elementPrivilegesService->getPrivileges($elementId, $requestedPrivileges, $expectedType);
             $this->renderer->assign('body', $dto->privileges);
         } catch (TagsException $e) {
             $this->logThrowable('ElementPrivileges::execute', $e);

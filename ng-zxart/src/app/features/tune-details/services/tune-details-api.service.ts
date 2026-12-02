@@ -1,3 +1,4 @@
+import {EntityPrefetchService} from '../../../shared/services/entity-prefetch.service';
 import {Injectable} from '@angular/core';
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {Observable, of} from 'rxjs';
@@ -7,11 +8,10 @@ import {ZxTuneDto} from '../../../shared/models/zx-tune-dto';
 
 @Injectable({providedIn: 'root'})
 export class TuneDetailsApiService {
-  constructor(private readonly http: HttpClient) {}
+  constructor(private readonly http: HttpClient, private readonly prefetch: EntityPrefetchService) {}
 
   getDetails(tuneId: number): Observable<TuneDetailsDto | null> {
-    const params = new HttpParams().set('id', String(tuneId));
-    return this.http.get<TuneDetailsDto>('/tune-details/', {params}).pipe(
+    return this.prefetch.get<TuneDetailsDto>('/tune-details/', {id: tuneId}).pipe(
       catchError(() => of(null)),
     );
   }

@@ -97,6 +97,11 @@ final readonly class PageMetadataService
             return $this->tagPageService->get($tagRequest['id'], $tagRequest['section']) !== null;
         }
 
+        if (preg_match('#^/geo/(country|city)/(\d+)/?$#', $routePath, $place) === 1) {
+            $placeType = StructureType::from($place[1]);
+            return $this->structureManager->getElementById((int)$place[2])?->structureType === $placeType->value;
+        }
+
         if (preg_match('#^/(?:author|author-alias|group|group-alias|party|prod|release|picture|tune|press)/(\d+)(?:/|$)#', $routePath) === 1) {
             return $this->resolveElement($routePath) !== null;
         }

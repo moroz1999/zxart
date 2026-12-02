@@ -7,6 +7,7 @@ namespace ZxArt\ElementPrivileges;
 use privilegesManager;
 use structureElement;
 use structureManager;
+use ZxArt\Shared\StructureType;
 use ZxArt\ElementPrivileges\Dto\ElementPrivilegesDto;
 use ZxArt\Tags\Exception\TagsException;
 
@@ -21,10 +22,14 @@ readonly class ElementPrivilegesService
     /**
      * @param string[] $requestedPrivileges
      */
-    public function getPrivileges(int $elementId, array $requestedPrivileges): ElementPrivilegesDto
+    public function getPrivileges(
+        int $elementId,
+        array $requestedPrivileges,
+        ?StructureType $expectedType = null,
+    ): ElementPrivilegesDto
     {
         $element = $this->structureManager->getElementById($elementId);
-        if (!$element instanceof structureElement) {
+        if (!$element instanceof structureElement || ($expectedType !== null && $element->structureType !== $expectedType->value)) {
             throw new TagsException('Element not found', 404);
         }
 

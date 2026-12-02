@@ -1,13 +1,22 @@
 <?php
 
+use App\Users\CurrentUserService;
+use ZxArt\ElementPrivileges\ElementPrivilegesService;
+use ZxArt\Hardware\Dto\HardwareItemDto;
+use ZxArt\Hardware\HardwareCatalogService;
 use ZxArt\NgAssetsProvider;
 use ZxArt\PageMetadata\PageMetadataDto;
 use ZxArt\PageMetadata\PageMetadataService;
+use ZxArt\Playlists\PlaylistService;
 use ZxArt\Shared\StructureType;
 use ZxArt\Spa\SpaRouter;
 use ZxArt\Tags\TagSection;
 use ZxArt\Urls\EntityUrlResolver;
 use ZxArt\UserPreferences\CurrentThemeProvider;
+use ZxArt\Users\Dto\UserGroupItemDto;
+use ZxArt\Users\Exception\UserDataException;
+use ZxArt\Users\UserDetailsService;
+use ZxArt\Users\UserGroupsService;
 
 class publicApplication extends controllerApplication implements ThemeCodeProviderInterface
 {
@@ -46,7 +55,9 @@ class publicApplication extends controllerApplication implements ThemeCodeProvid
 
         $requestUri = (string)$this->getService(requestHeadersManager::class)->getUri();
         if ($this->getService(SpaRouter::class)->isSpaRequest($requestUri)) {
-            $pageExists = $this->getService(PageMetadataService::class)->pathExists($requestUri);
+            $pageExists = $this->getService(PageMetadataService::class)->pathExists($requestUri)
+                && $this->isPlaylistAvailable($requestUri)
+                && $this->isManagedRecordAvailable($requestUri);
             if (!$pageExists) {
                 $this->log404Error($requestUri);
                 $this->deleteOld404();
@@ -70,6 +81,76 @@ class publicApplication extends controllerApplication implements ThemeCodeProvid
         $this->saveDbLog();
 
         return null;
+    }
+
+    private function isPlaylistAvailable(string $requestUri): bool
+    {
+        $path = (string)parse_url($requestUri, PHP_URL_PATH);
+        if (preg_match('#^/playlist/(\d+)/?$#', $path, $matches) !== 1) {
+            return true;
+        }
+
+        $user = $this->getService(CurrentUserService::class)->getCurrentUser();
+        return $user->userName !== 'anonymous'
+            && $this->getService(PlaylistService::class)->isOwnedBy((int)$matches[1], (int)$user->id);
+    }
+
+    private function isManagedRecordAvailable(string $requestUri): bool
+    {
+        $path = (string)parse_url($requestUri, PHP_URL_PATH);
+        if (preg_match('#^/manage/(hardware|categories|countries|cities|users|user-groups)/(\d+)/?$#', $path, $matches) !== 1) {
+            return true;
+        }
+
+        $collection = $matches[1];
+        $id = (int)$matches[2];
+        $privilege = match ($collection) {
+            'hardware' => 'editHardware',
+            'categories' => 'zxProdCategory.receive',
+            'countries' => 'country.receive',
+            'cities' => 'city.receive',
+            'users' => 'manageUsers',
+            'user-groups' => 'userGroup.receive',
+        };
+
+        $structureManager = $this->getService(structureManager::class);
+        $privileges = $this->getService(ElementPrivilegesService::class)
+            ->getPrivileges($structureManager->getRootElementId(), [$privilege]);
+        if (($privileges->privileges[$privilege] ?? false) !== true) {
+            return true; // The management route handles denied access without looking up the record.
+        }
+
+        return match ($collection) {
+            'hardware' => array_any(
+                $this->getService(HardwareCatalogService::class)->getItems(),
+                static fn(HardwareItemDto $item): bool => $item->id === $id,
+            ),
+            'categories' => $structureManager->getElementById($id)?->structureType === StructureType::ZxProdCategory->value,
+            'countries' => $structureManager->getElementById($id)?->structureType === StructureType::Country->value,
+            'cities' => $structureManager->getElementById($id)?->structureType === StructureType::City->value,
+            'users' => $this->isManagedUserAvailable($id),
+            'user-groups' => array_any(
+                $this->getService(UserGroupsService::class)->getGroups(),
+                static fn(UserGroupItemDto $group): bool => $group->id === $id,
+            ),
+        };
+    }
+
+    private function isManagedUserAvailable(int $id): bool
+    {
+        if ($id <= 0) {
+            return false;
+        }
+
+        try {
+            $this->getService(UserDetailsService::class)->getDetails($id);
+            return true;
+        } catch (UserDataException $exception) {
+            if ($exception->getStatusCode() === 404) {
+                return false;
+            }
+            throw $exception;
+        }
     }
 
     /**
