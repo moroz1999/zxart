@@ -862,7 +862,8 @@
       "digitalbeeper": "Digital Beeper",
       "beeperdigitalbeeper": "Beeper + Digital Beeper",
       "aycovox": "AY+Covox",
-      "fm": "TurboSound FM (6 channel YM2203)"
+      "fm": "TurboSound FM (6 channel YM2203)",
+      "gs": "GS module (4 channels)"
     },
     "list": {
       "hint": "Comma-separated"
@@ -938,9 +939,8 @@
     "file-name": "File name",
     "converter": "Audio render",
     "downloads": "Download",
-    "in-module": "In module",
-    "internal-title": "title",
-    "internal-author": "author",
+    "internal-title": "Internal title",
+    "internal-author": "Internal author",
     "votes": "votes",
     "plays": "plays",
     "tags": "Tags",

@@ -279,6 +279,8 @@ class mp3ConversionManager extends errorLogger implements DependencyInjectionCon
             $element->formatGroup = 'digitalay';
         } elseif ($info->type == 'TFC' || $info->type == 'TD0' || $info->type == 'TF0' || $info->type == 'TFD' || $info->type == 'TFE') {
             $element->formatGroup = 'fm';
+        } elseif ($info->type == 'MOD') {
+            $element->formatGroup = 'gs';
         }
 
         $element->persistElementData();

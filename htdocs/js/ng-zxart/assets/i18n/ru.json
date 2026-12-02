@@ -862,7 +862,8 @@
       "digitalbeeper": "Цифровой Beeper",
       "beeperdigitalbeeper": "Beeper + Digital Beeper",
       "aycovox": "AY+Covox",
-      "fm": "TurboSound FM (6 каналов YM2203)"
+      "fm": "TurboSound FM (6 каналов YM2203)",
+      "gs": "GS-модуль (4 канала)"
     },
     "list": {
       "hint": "через запятую"
@@ -938,9 +939,8 @@
     "file-name": "Имя файла",
     "converter": "Рендер аудио",
     "downloads": "Скачать",
-    "in-module": "В модуле",
-    "internal-title": "title",
-    "internal-author": "author",
+    "internal-title": "Внутреннее название",
+    "internal-author": "Внутренний автор",
     "votes": "голосов",
     "plays": "прослушиваний",
     "tags": "Теги",

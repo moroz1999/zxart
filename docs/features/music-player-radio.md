@@ -41,7 +41,7 @@ Use legacy parity criteria for presets:
 - `press`: prod category = Press (including subcategories) + min rating = averageVote + 0.2
 - `ay`: formatGroup in [ay, aycovox, aydigitalay, ts] + min rating = averageVote + 0.2
 - `beeper`: formatGroup in [beeper, aybeeper] + min rating = averageVote + 0.2
-- `exotic`: formatGroup in [digitalbeeper, tsfm, fm, digitalay, saa] + min rating = averageVote + 0.2
+- `exotic`: formatGroup in [digitalbeeper, tsfm, fm, digitalay, saa, gs] + min rating = averageVote + 0.2
 - `discover`: not voted by current user + best votes = 100
 - `underground`: plays < 10 + best votes = 500
 - `lastyear`: if month < 3 use years [Y-1, Y], otherwise [Y], plus min rating = averageVote + 0.2

@@ -20,19 +20,6 @@
       <zx-prod-context *ngIf="details.release" [context]="details.release"></zx-prod-context>
     </zx-callout>
 
-    <!-- Embedded module metadata parsed from the file -->
-    <zx-stack *ngIf="details.internalTitle || details.internalAuthor" spacing="xs">
-      <span appText="caption" tone="muted">{{ 'tune-details.in-module' | translate }}</span>
-      <zx-inline *ngIf="details.internalTitle" spacing="xs" align="baseline" [wrap]="true">
-        <span appText="caption" tone="muted">{{ 'tune-details.internal-title' | translate }}:</span>
-        <span appText="caption">{{ details.internalTitle }}</span>
-      </zx-inline>
-      <zx-inline *ngIf="details.internalAuthor" spacing="xs" align="baseline" [wrap]="true">
-        <span appText="caption" tone="muted">{{ 'tune-details.internal-author' | translate }}:</span>
-        <span appText="caption">{{ details.internalAuthor }}</span>
-      </zx-inline>
-    </zx-stack>
-
     <zx-preformatted *ngIf="details.description" [content]="details.description" appText="mono" tone="primary"></zx-preformatted>
 
     <zx-added-by

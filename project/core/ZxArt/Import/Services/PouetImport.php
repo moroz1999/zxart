@@ -151,6 +151,7 @@ class PouetImport extends errorLogger
         '1-bit / beeper music' => 'music',
         'all 18 tracks' => 'music',
         'original music' => 'music',
+        'music conversion' => 'music',
         'music' => 'music',
         'msx' => 'music',
         'musics' => 'music',
@@ -187,6 +188,7 @@ class PouetImport extends errorLogger
         'story' => 'story',
         'script' => 'story',
         'txt' => 'text',
+        'readme' => 'text',
         'lyrics' => 'story',
         'text)' => 'text',
         'scrolltext' => 'text',
@@ -713,7 +715,7 @@ class PouetImport extends errorLogger
         if (!$string) {
             $this->markProgress('prod ' . $id . ' download attempt 3');
 
-            sleep(20);
+            sleep(30);
             $string = $this->attemptDownload($link);
         }
         if ($string) {

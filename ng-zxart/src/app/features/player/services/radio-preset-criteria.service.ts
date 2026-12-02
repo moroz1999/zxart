@@ -45,7 +45,7 @@ export class RadioPresetCriteriaService {
             return {
               ...EMPTY_RADIO_CRITERIA,
               minRating,
-              formatGroupsInclude: ['digitalbeeper', 'tsfm', 'fm', 'digitalay', 'saa'],
+              formatGroupsInclude: ['digitalbeeper', 'tsfm', 'fm', 'digitalay', 'saa', 'gs'],
             };
           case 'discover':
             return {

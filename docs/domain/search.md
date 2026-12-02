@@ -32,7 +32,8 @@ Graphics can be narrowed by title, year range, rating, competition place, screen
 format, and by whether the picture was made live at a party, is inspired by
 another work, is one of a series, or belongs to a production. Tags can be
 required or excluded, and authors can be narrowed by the country and city they
-live in. The results are either the pictures themselves or the authors who made
+live in; a work published under an alias counts as its author's, both for the
+place and for finding the author through the work. The results are either the pictures themselves or the authors who made
 them, and either can be ordered and paged. Every set of results can also be
 fetched through the public export API or downloaded as one archive.
 

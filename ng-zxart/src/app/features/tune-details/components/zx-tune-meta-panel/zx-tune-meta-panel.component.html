@@ -4,6 +4,12 @@
       <zx-item-data-item *ngIf="tune.year" [label]="'tune-details.year' | translate">
         {{ tune.year }}
       </zx-item-data-item>
+      <zx-item-data-item *ngIf="tune.internalTitle" [label]="'tune-details.internal-title' | translate">
+        {{ tune.internalTitle }}
+      </zx-item-data-item>
+      <zx-item-data-item *ngIf="tune.internalAuthor" [label]="'tune-details.internal-author' | translate">
+        {{ tune.internalAuthor }}
+      </zx-item-data-item>
       <zx-item-data-item [label]="'tune-details.format' | translate">
         <a routerLink="/music/search"
            [queryParams]="{format: tune.format}"

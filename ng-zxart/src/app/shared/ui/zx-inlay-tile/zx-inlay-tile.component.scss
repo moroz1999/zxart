@@ -1,6 +1,8 @@
+@use 'shared/breakpoints' as bp;
+
 :host {
   display: block;
-  width: min-content;
+  width: fit-content;
   max-width: 100%;
   background: var(--zx-inlay-tile-bg);
   border: 1px solid var(--zx-inlay-tile-border);
@@ -21,10 +23,18 @@
     display: block;
     width: auto;
     height: var(--zx-inlay-tile-img-height);
+
+    @include bp.media-breakpoint-down(md) {
+      max-width: 100%;
+      height: auto;
+      max-height: var(--zx-inlay-tile-img-height);
+    }
   }
 }
 
 .inlay-tile__meta {
+  /* The image alone sets the tile width; the text wraps to it. */
+  contain: inline-size;
   padding: var(--zx-inlay-tile-meta-py) var(--zx-inlay-tile-meta-px);
   border-top: 1px solid var(--zx-inlay-tile-meta-border);
   background: var(--zx-inlay-tile-meta-bg);

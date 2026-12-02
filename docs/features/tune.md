@@ -58,7 +58,7 @@ field.
 `formatGroup` options come from `getFormatGroups()` on the element through the
 `enums` map of `/formdata/`, as a `clientLabels` enum, so the labels are the
 SPA's own `player.formatGroup.*` translations. The conversion service overrides
-the stored value for the families it recognises itself (TS, SAA, digital AY, FM).
+the stored value for the families it recognises itself (TS, SAA, digital AY, FM, GS for MOD).
 `/tune-details/` exposes it as `formatGroup`; the file format is exposed as
 `format`.
 

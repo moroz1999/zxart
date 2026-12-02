@@ -38,7 +38,7 @@ trait MusicSettingsProvider
      *
      * @return string[]
      *
-     * @psalm-return list{'ay', 'beeper', 'digitalbeeper', 'beeperdigitalbeeper', 'digitalay', 'ts', 'fm', 'tsfm', 'aybeeper', 'aydigitalay', 'aycovox', 'saa'}
+     * @psalm-return list{'ay', 'beeper', 'digitalbeeper', 'beeperdigitalbeeper', 'digitalay', 'ts', 'fm', 'tsfm', 'aybeeper', 'aydigitalay', 'aycovox', 'saa', 'gs'}
      */
     public function getFormatGroups(): array
     {
@@ -55,6 +55,7 @@ trait MusicSettingsProvider
             'aydigitalay',
             'aycovox',
             'saa',
+            'gs',
         ];
     }
 

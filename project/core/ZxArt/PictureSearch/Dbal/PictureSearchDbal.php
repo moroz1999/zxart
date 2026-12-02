@@ -12,7 +12,7 @@ use tagsManager;
 use ZxArt\PictureSearch\Dto\PictureSearchQuery;
 
 /**
- * Builds the graphics-search SQL directly against the picture, author and
+ * Builds the graphics-search SQL directly against the picture, author, alias and
  * structure-link tables. Filtering lives here; ordering, pagination and element
  * loading are applied by the caller on the returned query.
  */
@@ -20,6 +20,7 @@ readonly final class PictureSearchDbal
 {
     private const string PICTURES_TABLE = 'module_zxpicture';
     private const string AUTHORS_TABLE = 'module_author';
+    private const string ALIASES_TABLE = 'module_authoralias';
     private const string LINKS_TABLE = 'structure_links';
     private const string AUTHOR_PICTURE_LINK = 'authorPicture';
     private const int MIN_YEAR = 1970;
@@ -61,11 +62,16 @@ readonly final class PictureSearchDbal
         if ($this->hasContentFilters($query)) {
             $contentQuery = $this->db->table(self::PICTURES_TABLE)->select('id');
             $this->applyContentFilters($contentQuery, $query);
-            $builder->whereIn('id', function (Builder $sub) use ($contentQuery) {
-                $sub->select(self::LINKS_TABLE . '.parentStructureId')
-                    ->from(self::LINKS_TABLE)
-                    ->where(self::LINKS_TABLE . '.type', '=', self::AUTHOR_PICTURE_LINK)
-                    ->whereIn(self::LINKS_TABLE . '.childStructureId', $contentQuery);
+            $creditedIds = $this->db->table(self::LINKS_TABLE)
+                ->select(self::LINKS_TABLE . '.parentStructureId')
+                ->where(self::LINKS_TABLE . '.type', '=', self::AUTHOR_PICTURE_LINK)
+                ->whereIn(self::LINKS_TABLE . '.childStructureId', $contentQuery);
+            // a picture credited to an alias counts for the alias's author
+            $builder->where(function (Builder $where) use ($creditedIds) {
+                $where->whereIn('id', $creditedIds)
+                    ->orWhereIn('id', $this->db->table(self::ALIASES_TABLE)
+                        ->select('authorId')
+                        ->whereIn('id', $creditedIds));
             });
         }
         return $builder;
@@ -123,20 +129,26 @@ readonly final class PictureSearchDbal
         if ($countryIds === [] && $cityIds === []) {
             return;
         }
-        $builder->whereIn('id', function (Builder $sub) use ($countryIds, $cityIds) {
+        $authorIds = $this->db->table(self::AUTHORS_TABLE)
+            ->select('id')
+            ->where('languageId', '=', $this->getCurrentLanguageId());
+        if ($countryIds !== []) {
+            $authorIds->whereIn('country', $countryIds);
+        }
+        if ($cityIds !== []) {
+            $authorIds->whereIn('city', $cityIds);
+        }
+        // an alias has no place of its own: it is where its author is
+        $aliasIds = $this->db->table(self::ALIASES_TABLE)
+            ->select('id')
+            ->whereIn('authorId', $authorIds);
+        $builder->whereIn('id', function (Builder $sub) use ($authorIds, $aliasIds) {
             $sub->select(self::LINKS_TABLE . '.childStructureId')
                 ->from(self::LINKS_TABLE)
                 ->where(self::LINKS_TABLE . '.type', '=', self::AUTHOR_PICTURE_LINK)
-                ->whereIn(self::LINKS_TABLE . '.parentStructureId', function (Builder $authorSub) use ($countryIds, $cityIds) {
-                    $authorSub->select('id')
-                        ->from(self::AUTHORS_TABLE)
-                        ->where('languageId', '=', $this->getCurrentLanguageId());
-                    if ($countryIds !== []) {
-                        $authorSub->whereIn('country', $countryIds);
-                    }
-                    if ($cityIds !== []) {
-                        $authorSub->whereIn('city', $cityIds);
-                    }
+                ->where(function (Builder $credited) use ($authorIds, $aliasIds) {
+                    $credited->whereIn(self::LINKS_TABLE . '.parentStructureId', $authorIds)
+                        ->orWhereIn(self::LINKS_TABLE . '.parentStructureId', $aliasIds);
                 });
         });
     }

@@ -23,7 +23,7 @@ formats. A tune is a standalone musical work.
   site names a group the same way — the upload form, the tune page, the music
   search, an author's music and the radio — and the tune page links from it to
   the music search narrowed to that sound. Some families are recognised from
-  the file itself (TurboSound, SAA, digital AY and FM) and the recognised value
+  the file itself (TurboSound, SAA, digital AY, FM and General Sound modules) and the recognised value
   wins over the one that was picked.
 
 #### Sound Characteristics
