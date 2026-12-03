@@ -73,8 +73,9 @@ class GroupProds extends LoggedControllerApplication
                 'availableCategories' => $result['availableCategories'],
             ]);
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('GroupProds::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('GroupProds::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('GroupProds::execute', $e);
             $this->assignError('Internal server error');

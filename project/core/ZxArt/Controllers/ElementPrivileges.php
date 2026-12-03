@@ -52,8 +52,9 @@ class ElementPrivileges extends LoggedControllerApplication
             $dto = $this->elementPrivilegesService->getPrivileges($elementId, $requestedPrivileges, $expectedType);
             $this->renderer->assign('body', $dto->privileges);
         } catch (TagsException $e) {
-            $this->logThrowable('ElementPrivileges::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('ElementPrivileges::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('ElementPrivileges::execute', $e);
             $this->assignError('Internal server error');

@@ -101,8 +101,9 @@ class Formdata extends LoggedControllerApplication
                 $this->logThrowable('Formdata::execute create', $e);
                 $this->assignError($e->getMessage(), 422);
             } catch (FormCreateException $e) {
-                $this->logThrowable('Formdata::execute create', $e);
-                $this->assignError($e->getMessage(), $e->getStatusCode());
+                $statusCode = $e->getStatusCode();
+                $this->logThrowable('Formdata::execute create', $e, $statusCode);
+                $this->assignError($e->getMessage(), $statusCode);
             } catch (Throwable $e) {
                 $this->logThrowable('Formdata::execute create', $e);
                 $this->assignError('Internal server error', 500);

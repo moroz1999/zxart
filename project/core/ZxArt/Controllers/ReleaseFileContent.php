@@ -43,8 +43,9 @@ final class ReleaseFileContent extends LoggedControllerApplication
             $dto = $this->releaseFileContentService->getContent($releaseId, $fileId);
             $this->renderer->assign('body', $this->objectMapper->map($dto, ReleaseFileContentRestDto::class));
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('ReleaseFileContent::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('ReleaseFileContent::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('ReleaseFileContent::execute', $e);
             $this->assignError('Internal server error');

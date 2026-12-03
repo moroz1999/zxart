@@ -42,8 +42,9 @@ class ReleaseScreenshots extends LoggedControllerApplication
             $dto = $this->prodMediaService->getReleaseScreenshots($releaseId);
             $this->renderer->assign('body', $this->objectMapper->map($dto, ProdFilesRestDto::class));
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('ReleaseScreenshots::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('ReleaseScreenshots::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('ReleaseScreenshots::execute', $e);
             $this->assignError('Internal server error');

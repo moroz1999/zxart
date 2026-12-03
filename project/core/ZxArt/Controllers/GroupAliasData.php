@@ -79,8 +79,9 @@ final class GroupAliasData extends LoggedControllerApplication
             $this->logThrowable('GroupAliasData::execute', $exception);
             $this->assignError($exception->getMessage(), 400);
         } catch (GroupAliasDataException $exception) {
-            $this->logThrowable('GroupAliasData::execute', $exception);
-            $this->assignError($exception->getMessage(), $exception->getStatusCode());
+            $statusCode = $exception->getStatusCode();
+            $this->logThrowable('GroupAliasData::execute', $exception, $statusCode);
+            $this->assignError($exception->getMessage(), $statusCode);
         } catch (Throwable $throwable) {
             $this->logThrowable('GroupAliasData::execute', $throwable);
             $this->assignError('Internal server error', 500);

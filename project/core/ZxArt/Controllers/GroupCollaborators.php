@@ -54,8 +54,9 @@ final class GroupCollaborators extends LoggedControllerApplication
                 ),
             ]);
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('GroupCollaborators::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('GroupCollaborators::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('GroupCollaborators::execute', $e);
             $this->assignError('Internal server error');

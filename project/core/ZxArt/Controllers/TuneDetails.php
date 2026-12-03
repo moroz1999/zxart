@@ -48,8 +48,9 @@ class TuneDetails extends LoggedControllerApplication
             $dto = $this->tuneDetailsService->getDetails($tuneId);
             $this->renderer->assign('body', $this->objectMapper->map($dto, TuneDetailsRestDto::class));
         } catch (TuneDetailsException $e) {
-            $this->logThrowable('TuneDetails::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('TuneDetails::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('TuneDetails::execute', $e);
             $this->assignError('Internal server error');

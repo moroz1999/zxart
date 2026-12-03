@@ -11,6 +11,8 @@ use Throwable;
 
 abstract class LoggedControllerApplication extends controllerApplication
 {
+    private const int HTTP_NOT_FOUND = 404;
+
     public function __construct(
         controller $controller,
         protected readonly Logger $logger,
@@ -40,8 +42,12 @@ abstract class LoggedControllerApplication extends controllerApplication
         $structureManager->setElementPathRestrictionId($languagesManager->getCurrentLanguageId());
     }
 
-    protected function logThrowable(string $location, Throwable $throwable): void
+    protected function logThrowable(string $location, Throwable $throwable, ?int $responseStatus = null): void
     {
+        if ($responseStatus === self::HTTP_NOT_FOUND) {
+            return;
+        }
+
         $this->logger->error(
             $location . ': ' . $throwable->getMessage() . "\n"
             . $throwable->getTraceAsString() . "\n"

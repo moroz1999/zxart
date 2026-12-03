@@ -79,8 +79,9 @@ final class AuthorData extends LoggedControllerApplication
             $this->logThrowable('AuthorData::execute', $exception);
             $this->assignError($exception->getMessage(), 400);
         } catch (AuthorDataException $exception) {
-            $this->logThrowable('AuthorData::execute', $exception);
-            $this->assignError($exception->getMessage(), $exception->getStatusCode());
+            $statusCode = $exception->getStatusCode();
+            $this->logThrowable('AuthorData::execute', $exception, $statusCode);
+            $this->assignError($exception->getMessage(), $statusCode);
         } catch (Throwable $throwable) {
             $this->logThrowable('AuthorData::execute', $throwable);
             $this->assignError('Internal server error', 500);

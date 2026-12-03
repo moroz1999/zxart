@@ -93,8 +93,9 @@ final class ProdData extends LoggedControllerApplication
             $this->logThrowable('ProdData::execute', $exception);
             $this->assignError($exception->getMessage(), 400);
         } catch (ProdDataException $exception) {
-            $this->logThrowable('ProdData::execute', $exception);
-            $this->assignError($exception->getMessage(), $exception->getStatusCode());
+            $statusCode = $exception->getStatusCode();
+            $this->logThrowable('ProdData::execute', $exception, $statusCode);
+            $this->assignError($exception->getMessage(), $statusCode);
         } catch (Throwable $throwable) {
             $this->logThrowable('ProdData::execute', $throwable);
             $this->assignError('Internal server error', 500);

@@ -2,9 +2,9 @@
 
 Canonical public routes render `index.spa.tpl`. Historical structure URLs are
 resolved by the backend and redirected to clean SPA URLs with HTTP 301. Unknown
-routes and missing entity pages are logged by the backend and return the
-Angular shell with HTTP 404. On initial and in-app navigation, an entity route
-uses its primary request to decide which page to open.
+routes and missing entity pages return the Angular shell with HTTP 404.
+On initial and in-app navigation, an entity route uses its primary request to
+decide which page to open.
 
 The Smarty shell body contains only the `<app-root>` host. Its head contains the
 Angular assets and server-rendered crawler metadata. After client-side navigation,

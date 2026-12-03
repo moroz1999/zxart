@@ -44,8 +44,9 @@ final class GroupRatings extends LoggedControllerApplication
             $dto = $this->activityService->getRatings($groupId, $page, $perPage);
             $this->renderer->assign('body', $this->objectMapper->map($dto, AuthorRatingsListRestDto::class));
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('GroupRatings::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('GroupRatings::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('GroupRatings::execute', $e);
             $this->assignError('Internal server error');

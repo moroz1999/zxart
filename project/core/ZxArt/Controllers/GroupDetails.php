@@ -42,8 +42,9 @@ class GroupDetails extends LoggedControllerApplication
             $dto = $this->groupDetailsService->getDetails($groupId);
             $this->renderer->assign('body', $this->objectMapper->map($dto, GroupCoreRestDto::class));
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('GroupDetails::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('GroupDetails::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('GroupDetails::execute', $e);
             $this->assignError('Internal server error');

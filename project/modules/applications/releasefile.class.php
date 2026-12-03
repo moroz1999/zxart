@@ -68,7 +68,6 @@ class releasefileApplication extends controllerApplication
                 $this->renderer->fileNotFound();
             }
         } else {
-            $this->logError('Release download element is not loaded: ' . $this->id);
             $this->renderer->fileNotFound();
         }
     }

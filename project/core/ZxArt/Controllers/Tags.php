@@ -46,8 +46,9 @@ class Tags extends LoggedControllerApplication
                 $this->handleGet();
             }
         } catch (TagsException $e) {
-            $this->logThrowable('Tags::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('Tags::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (SerializerException $exception) {
             $this->assignError($exception->getMessage(), 400);
         } catch (Throwable $e) {

@@ -59,8 +59,6 @@ class publicApplication extends controllerApplication implements ThemeCodeProvid
                 && $this->isPlaylistAvailable($requestUri)
                 && $this->isManagedRecordAvailable($requestUri);
             if (!$pageExists) {
-                $this->log404Error($requestUri);
-                $this->deleteOld404();
                 CmsHttpResponse::getInstance()->setStatusCode('404');
             }
             $this->renderSpa($requestUri, !$pageExists);
@@ -296,8 +294,6 @@ class publicApplication extends controllerApplication implements ThemeCodeProvid
             return;
         }
 
-        $this->log404Error($requestUri);
-        $this->deleteOld404();
         CmsHttpResponse::getInstance()->setStatusCode('404');
         $this->renderSpa($requestUri, true);
     }
@@ -364,36 +360,6 @@ class publicApplication extends controllerApplication implements ThemeCodeProvid
         }
 
         return null;
-    }
-
-    private function log404Error(string $errorUrl): void
-    {
-        $referer = (string)($this->getService(requestHeadersManager::class)->getReferer() ?: '');
-        $database = $this->getService('db');
-        $row = $database->table('404_log')->where('errorUrl', '=', $errorUrl)->take(1)->get();
-        $record = array_shift($row);
-        if ($record) {
-            $database->table('404_log')->whereId($record['id'])->increment('count', 1, [
-                'date' => time(),
-                'httpReferer' => $referer,
-            ]);
-            return;
-        }
-
-        $database->table('404_log')->insert([
-            'errorUrl' => $errorUrl,
-            'count' => 1,
-            'httpReferer' => $referer,
-            'date' => time(),
-        ]);
-    }
-
-    private function deleteOld404(): void
-    {
-        $this->getService('db')->table('404_log')
-            ->where('date', '<', time() - 3600 * 24 * 7)
-            ->where('redirectionId', '=', 0)
-            ->delete();
     }
 
     #[Override]

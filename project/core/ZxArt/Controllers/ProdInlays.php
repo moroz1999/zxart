@@ -42,8 +42,9 @@ class ProdInlays extends LoggedControllerApplication
             $dto = $this->prodMediaService->getProdCovers($elementId);
             $this->renderer->assign('body', $this->objectMapper->map($dto, ProdCoversRestDto::class));
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('ProdInlays::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('ProdInlays::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('ProdInlays::execute', $e);
             $this->assignError('Internal server error');

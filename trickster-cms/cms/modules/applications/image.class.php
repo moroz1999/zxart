@@ -77,9 +77,9 @@ class imageApplication extends controllerApplication
                 try {
                     $this->renderer->display();
                     $result = true;
-                } catch (SourceFileException $e) {
-                    $this->logError($controller->fullURL . ' ' . $e->getMessage());
+                } catch (SourceFileException) {
                     $this->renderer->fileNotFound();
+                    return;
                 }
             }
         }

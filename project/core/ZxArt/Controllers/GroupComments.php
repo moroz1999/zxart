@@ -45,8 +45,9 @@ final class GroupComments extends LoggedControllerApplication
             $dto = $this->activityService->getComments($groupId, $page, $perPage, $languageCode);
             $this->renderer->assign('body', $this->objectMapper->map($dto, CommentsListRestDto::class));
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('GroupComments::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('GroupComments::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('GroupComments::execute', $e);
             $this->assignError('Internal server error');

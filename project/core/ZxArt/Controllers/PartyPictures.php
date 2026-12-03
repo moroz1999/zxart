@@ -52,8 +52,9 @@ class PartyPictures extends LoggedControllerApplication
                 $dtos,
             ));
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('PartyPictures::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('PartyPictures::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('PartyPictures::execute', $e);
             $this->assignError('Internal server error');

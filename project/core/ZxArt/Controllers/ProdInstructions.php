@@ -42,8 +42,9 @@ class ProdInstructions extends LoggedControllerApplication
             $dto = $this->prodMediaService->getProdInstructions($elementId);
             $this->renderer->assign('body', $this->objectMapper->map($dto, ProdReleaseInstructionsRestDto::class));
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('ProdInstructions::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('ProdInstructions::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('ProdInstructions::execute', $e);
             $this->assignError('Internal server error');

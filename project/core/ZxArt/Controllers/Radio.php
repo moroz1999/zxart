@@ -99,7 +99,6 @@ class Radio extends LoggedControllerApplication
         } catch (SerializerException $exception) {
             $this->assignError($exception->getMessage(), 400);
         } catch (RadioTuneNotFoundException $exception) {
-            $this->logThrowable('Radio::handleNextTune', $exception);
             $this->assignError($exception->getMessage(), 404);
         } catch (Throwable $e) {
             $this->logThrowable('Radio::handleNextTune', $e);

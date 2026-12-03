@@ -54,8 +54,9 @@ final class PartyData extends LoggedControllerApplication
             };
             $this->renderer->assign('body', $this->objectMapper->map($result, PartyDataResultRestDto::class));
         } catch (PartyDataException $exception) {
-            $this->logThrowable('PartyData::execute', $exception);
-            $this->assignError($exception->getMessage(), $exception->getStatusCode());
+            $statusCode = $exception->getStatusCode();
+            $this->logThrowable('PartyData::execute', $exception, $statusCode);
+            $this->assignError($exception->getMessage(), $statusCode);
         } catch (Throwable $throwable) {
             $this->logThrowable('PartyData::execute', $throwable);
             $this->assignError('Internal server error', 500);

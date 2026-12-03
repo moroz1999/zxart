@@ -42,8 +42,9 @@ class AuthorMentions extends LoggedControllerApplication
             $dto = $this->authorMentionsService->getMentions($elementId);
             $this->renderer->assign('body', $this->objectMapper->map($dto, PressArticlesRestDto::class));
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('AuthorMentions::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('AuthorMentions::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('AuthorMentions::execute', $e);
             $this->assignError('Internal server error');

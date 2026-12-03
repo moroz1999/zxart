@@ -54,8 +54,9 @@ class PartyProds extends LoggedControllerApplication
                 $this->partyProdsService->getProds($partyId, $compoType),
             ));
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('PartyProds::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('PartyProds::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('PartyProds::execute', $e);
             $this->assignError('Internal server error');

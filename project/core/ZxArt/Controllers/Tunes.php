@@ -113,7 +113,6 @@ class Tunes extends LoggedControllerApplication
             CmsHttpResponse::getInstance()->setStatusCode('400');
             $this->renderer->assign('body', ['errorMessage' => $exception->getMessage()]);
         } catch (TuneNotFoundException $exception) {
-            $this->logThrowable('Tunes::handlePlay', $exception);
             CmsHttpResponse::getInstance()->setStatusCode('404');
             $this->renderer->assign('body', ['errorMessage' => $exception->getMessage()]);
         } catch (Throwable $e) {

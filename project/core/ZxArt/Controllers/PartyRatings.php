@@ -44,8 +44,9 @@ final class PartyRatings extends LoggedControllerApplication
             $dto = $this->activityService->getRatings($partyId, $page, $perPage);
             $this->renderer->assign('body', $this->objectMapper->map($dto, AuthorRatingsListRestDto::class));
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('PartyRatings::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('PartyRatings::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('PartyRatings::execute', $e);
             $this->assignError('Internal server error');

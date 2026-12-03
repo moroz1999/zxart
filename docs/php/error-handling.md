@@ -1,8 +1,12 @@
 # Error Handling
 
+Expected HTTP 404 responses are returned without an application log entry.
+Pass the response status to `logThrowable()` when a controller turns a caught
+exception into an HTTP response. Unexpected exceptions still log their trace.
+
 ## Never swallow exceptions silently
 
-`catch (\Throwable) {}` with an empty body is forbidden. If you catch an exception, always log it.
+`catch (\Throwable) {}` with an empty body is forbidden. Log caught failures.
 
 **Wrong:**
 ```php
@@ -36,7 +40,7 @@ This applies even when the operation is non-critical and the catch block falls b
 
 All runtime logs land in `temporary/logs/` at the project root. When debugging a 500 / unexpected response, that's the first place to look.
 
-- `temporary/logs/<YYYY-MM-DD>.log` — daily Monolog output. Both controller-level errors logged through DI `Monolog\Logger` (e.g. `ProdDetails::execute: ...` lines from `LoggedControllerApplication::assignError()`) and `ErrorLog::getInstance()` writes (legacy code) end up here. Each entry includes `IP`, `Referer`, and the failing `URL`, which is enough to find the offending request quickly.
+- `temporary/logs/<YYYY-MM-DD>.log` — daily Monolog output. Both controller-level errors logged through `LoggedControllerApplication::logThrowable()` and legacy `ErrorLog::getInstance()` writes end up here. Each entry includes `IP`, `Referer`, and the failing `URL`.
 - `temporary/logs/db_<timestamp>.log` — per-request SQL trace, written by `DbLoggableApplication`. One file per request whose application opted in. Useful when you need to see the actual queries a 500 ran before crashing.
 - Inside Docker the same directory mounts at `/var/www/html/temporary/logs/`. Trace lines printed by the container reference that path; the host-side equivalent is `temporary/logs/`.
 

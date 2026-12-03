@@ -45,8 +45,9 @@ final class PartyComments extends LoggedControllerApplication
             $dto = $this->activityService->getComments($partyId, $page, $perPage, $languageCode);
             $this->renderer->assign('body', $this->objectMapper->map($dto, CommentsListRestDto::class));
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('PartyComments::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('PartyComments::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('PartyComments::execute', $e);
             $this->assignError('Internal server error');

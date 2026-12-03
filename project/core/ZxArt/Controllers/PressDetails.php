@@ -51,8 +51,9 @@ class PressDetails extends LoggedControllerApplication
             $dto = $this->pressDetailsService->getDetails($this->getArticleId());
             $this->renderer->assign('body', $this->objectMapper->map($dto, PressDetailsRestDto::class));
         } catch (PressDetailsException $e) {
-            $this->logThrowable('PressDetails::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('PressDetails::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('PressDetails::execute', $e);
             $this->assignError('Internal server error');

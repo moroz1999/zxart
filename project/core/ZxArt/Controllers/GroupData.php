@@ -84,8 +84,9 @@ final class GroupData extends LoggedControllerApplication
             $this->logThrowable('GroupData::execute', $exception);
             $this->assignError($exception->getMessage(), 400);
         } catch (GroupDataException $exception) {
-            $this->logThrowable('GroupData::execute', $exception);
-            $this->assignError($exception->getMessage(), $exception->getStatusCode());
+            $statusCode = $exception->getStatusCode();
+            $this->logThrowable('GroupData::execute', $exception, $statusCode);
+            $this->assignError($exception->getMessage(), $statusCode);
         } catch (Throwable $throwable) {
             $this->logThrowable('GroupData::execute', $throwable);
             $this->assignError('Internal server error', 500);

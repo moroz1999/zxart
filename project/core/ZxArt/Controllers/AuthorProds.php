@@ -63,8 +63,9 @@ class AuthorProds extends LoggedControllerApplication
                 'availableRoles' => $result['availableRoles'],
             ]);
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('AuthorProds::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('AuthorProds::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('AuthorProds::execute', $e);
             $this->assignError('Internal server error');

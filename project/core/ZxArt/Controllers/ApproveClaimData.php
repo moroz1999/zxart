@@ -52,8 +52,9 @@ class ApproveClaimData extends LoggedControllerApplication
 
             $this->renderer->assign('body', $this->objectMapper->map($claim, ClaimApprovalRestDto::class));
         } catch (ClaimApprovalException $exception) {
-            $this->logThrowable('ApproveClaimData::execute', $exception);
-            $this->assignError($exception->getMessage(), $exception->getStatusCode());
+            $statusCode = $exception->getStatusCode();
+            $this->logThrowable('ApproveClaimData::execute', $exception, $statusCode);
+            $this->assignError($exception->getMessage(), $statusCode);
         } catch (Throwable $throwable) {
             $this->logThrowable('ApproveClaimData::execute', $throwable);
             $this->assignError('Internal server error', 500);

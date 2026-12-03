@@ -53,7 +53,6 @@ class screenshotApplication extends controllerApplication
                 $this->renderer->fileNotFound();
             }
         } else {
-            $this->logError('Release screenshot is not loaded: ' . $this->id);
             $this->renderer->fileNotFound();
         }
     }

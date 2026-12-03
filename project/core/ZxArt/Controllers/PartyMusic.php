@@ -52,8 +52,9 @@ class PartyMusic extends LoggedControllerApplication
                 $dtos,
             ));
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('PartyMusic::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('PartyMusic::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('PartyMusic::execute', $e);
             $this->assignError('Internal server error');

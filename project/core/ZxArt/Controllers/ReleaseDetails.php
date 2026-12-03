@@ -42,8 +42,9 @@ class ReleaseDetails extends LoggedControllerApplication
             $dto = $this->releaseDetailsService->getDetails($releaseId);
             $this->renderer->assign('body', $this->objectMapper->map($dto, ReleaseDetailsRestDto::class));
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('ReleaseDetails::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('ReleaseDetails::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('ReleaseDetails::execute', $e);
             $this->assignError('Internal server error');

@@ -43,8 +43,9 @@ final class ProdScreenshotMove extends LoggedControllerApplication
             $dto = $this->screenshotMoveService->move($elementId, $fileId, $direction);
             $this->renderer->assign('body', $this->objectMapper->map($dto, ProdFilesRestDto::class));
         } catch (ProdDetailsException $exception) {
-            $this->logThrowable('ProdScreenshotMove::execute', $exception);
-            $this->assignError($exception->getMessage(), $exception->getStatusCode());
+            $statusCode = $exception->getStatusCode();
+            $this->logThrowable('ProdScreenshotMove::execute', $exception, $statusCode);
+            $this->assignError($exception->getMessage(), $statusCode);
         } catch (Throwable $exception) {
             $this->logThrowable('ProdScreenshotMove::execute', $exception);
             $this->assignError('Internal server error');

@@ -44,8 +44,9 @@ class AuthorAliasForm extends LoggedControllerApplication
         try {
             $this->getForm();
         } catch (AuthorAliasFormException $exception) {
-            $this->logThrowable('AuthorAliasForm::execute', $exception);
-            $this->assignError($exception->getMessage(), $exception->getStatusCode());
+            $statusCode = $exception->getStatusCode();
+            $this->logThrowable('AuthorAliasForm::execute', $exception, $statusCode);
+            $this->assignError($exception->getMessage(), $statusCode);
         } catch (Throwable $exception) {
             $this->logThrowable('AuthorAliasForm::execute', $exception);
             $this->assignError('Internal server error', 500);

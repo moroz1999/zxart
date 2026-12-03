@@ -65,8 +65,9 @@ class PartyOverview extends LoggedControllerApplication
                 ),
             ]);
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('PartyOverview::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('PartyOverview::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('PartyOverview::execute', $e);
             $this->assignError('Internal server error');

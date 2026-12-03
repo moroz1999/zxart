@@ -54,8 +54,9 @@ final class PictureData extends LoggedControllerApplication
             };
             $this->renderer->assign('body', $this->objectMapper->map($result, PictureDataResultRestDto::class));
         } catch (PictureDataException $exception) {
-            $this->logThrowable('PictureData::execute', $exception);
-            $this->assignError($exception->getMessage(), $exception->getStatusCode());
+            $statusCode = $exception->getStatusCode();
+            $this->logThrowable('PictureData::execute', $exception, $statusCode);
+            $this->assignError($exception->getMessage(), $statusCode);
         } catch (Throwable $throwable) {
             $this->logThrowable('PictureData::execute', $throwable);
             $this->assignError('Internal server error', 500);

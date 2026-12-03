@@ -42,8 +42,9 @@ class ProdCompilationItems extends LoggedControllerApplication
             $dto = $this->prodRelatedProdsService->getCompilationItems($elementId);
             $this->renderer->assign('body', $this->objectMapper->map($dto, ProdSummariesRestDto::class));
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('ProdCompilationItems::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('ProdCompilationItems::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('ProdCompilationItems::execute', $e);
             $this->assignError('Internal server error');

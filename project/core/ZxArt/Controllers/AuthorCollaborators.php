@@ -54,8 +54,9 @@ final class AuthorCollaborators extends LoggedControllerApplication
                 ),
             ]);
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('AuthorCollaborators::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('AuthorCollaborators::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('AuthorCollaborators::execute', $e);
             $this->assignError('Internal server error');

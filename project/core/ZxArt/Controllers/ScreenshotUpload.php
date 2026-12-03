@@ -47,8 +47,9 @@ final class ScreenshotUpload extends LoggedControllerApplication
             $dto = $this->screenshotUploadService->upload($this->getValidatedElementId());
             $this->renderer->assign('body', $this->objectMapper->map($dto, ProdFilesRestDto::class));
         } catch (ScreenshotUploadException $exception) {
-            $this->logThrowable('ScreenshotUpload::execute', $exception);
-            $this->assignError($exception->getMessage(), $exception->getStatusCode());
+            $statusCode = $exception->getStatusCode();
+            $this->logThrowable('ScreenshotUpload::execute', $exception, $statusCode);
+            $this->assignError($exception->getMessage(), $statusCode);
         } catch (Throwable $exception) {
             $this->logThrowable('ScreenshotUpload::execute', $exception);
             $this->assignError('Internal server error');

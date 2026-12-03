@@ -48,8 +48,9 @@ class PictureDetails extends LoggedControllerApplication
             $dto = $this->pictureDetailsService->getDetails($pictureId);
             $this->renderer->assign('body', $this->objectMapper->map($dto, PictureDetailsRestDto::class));
         } catch (PictureDetailsException $e) {
-            $this->logThrowable('PictureDetails::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('PictureDetails::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('PictureDetails::execute', $e);
             $this->assignError('Internal server error');

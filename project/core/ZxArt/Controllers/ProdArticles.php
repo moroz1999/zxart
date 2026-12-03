@@ -42,8 +42,9 @@ class ProdArticles extends LoggedControllerApplication
             $dto = $this->prodArticlesService->getArticles($elementId);
             $this->renderer->assign('body', $this->objectMapper->map($dto, PressArticlesRestDto::class));
         } catch (ProdDetailsException $e) {
-            $this->logThrowable('ProdArticles::execute', $e);
-            $this->assignError($e->getMessage(), $e->getStatusCode());
+            $statusCode = $e->getStatusCode();
+            $this->logThrowable('ProdArticles::execute', $e, $statusCode);
+            $this->assignError($e->getMessage(), $statusCode);
         } catch (Throwable $e) {
             $this->logThrowable('ProdArticles::execute', $e);
             $this->assignError('Internal server error');

@@ -54,8 +54,9 @@ final class PressData extends LoggedControllerApplication
             };
             $this->renderer->assign('body', $this->objectMapper->map($result, PressDataResultRestDto::class));
         } catch (PressDataException $exception) {
-            $this->logThrowable('PressData::execute', $exception);
-            $this->assignError($exception->getMessage(), $exception->getStatusCode());
+            $statusCode = $exception->getStatusCode();
+            $this->logThrowable('PressData::execute', $exception, $statusCode);
+            $this->assignError($exception->getMessage(), $statusCode);
         } catch (Throwable $throwable) {
             $this->logThrowable('PressData::execute', $throwable);
             $this->assignError('Internal server error', 500);

@@ -79,8 +79,9 @@ final class AuthorAliasData extends LoggedControllerApplication
             $this->logThrowable('AuthorAliasData::execute', $exception);
             $this->assignError($exception->getMessage(), 400);
         } catch (AuthorAliasDataException $exception) {
-            $this->logThrowable('AuthorAliasData::execute', $exception);
-            $this->assignError($exception->getMessage(), $exception->getStatusCode());
+            $statusCode = $exception->getStatusCode();
+            $this->logThrowable('AuthorAliasData::execute', $exception, $statusCode);
+            $this->assignError($exception->getMessage(), $statusCode);
         } catch (Throwable $throwable) {
             $this->logThrowable('AuthorAliasData::execute', $throwable);
             $this->assignError('Internal server error', 500);
