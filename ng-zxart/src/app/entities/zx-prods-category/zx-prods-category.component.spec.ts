@@ -1,0 +1,140 @@
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {ActivatedRoute, Params, Router} from '@angular/router';
+import {TranslateModule} from '@ngx-translate/core';
+import {SvgIconRegistryService} from 'angular-svg-icon';
+import {BehaviorSubject, Subject} from 'rxjs';
+import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {ElementsService} from '../../shared/services/elements.service';
+import {ZxProdCategory} from './models/zx-prod-category';
+import {ZxProdCategoryDto} from './models/zx-prod-category-dto';
+import {ZxProdsCategoryComponent} from './zx-prods-category.component';
+
+const CATALOGUE_ID = 100;
+const GAMES_ID = 92177;
+const DEMOS_ID = 204819;
+
+interface CategoryRequest {
+  categoryId: number;
+  reply: Subject<ZxProdCategory>;
+}
+
+function category(id: number): ZxProdCategory {
+  return new ZxProdCategory({
+    id,
+    h1: `Category ${id}`,
+    title: `Category ${id}`,
+    structureType: 'zxProdCategory',
+    prodsAmount: 500,
+    selectorValues: {
+      page: 1, letter: '', years: [], statuses: [], countries: [], hw: [], formats: [], releaseTypes: [],
+      languages: [], releases: false, includeSubcategoriesProds: true,
+    },
+  } as unknown as ZxProdCategoryDto);
+}
+
+describe('ZxProdsCategoryComponent', () => {
+  let queryParams: BehaviorSubject<Params>;
+  let requests: CategoryRequest[];
+  let navigate: ReturnType<typeof vi.fn>;
+  let fixture: ComponentFixture<ZxProdsCategoryComponent>;
+
+  function open(params: Params): void {
+    queryParams = new BehaviorSubject<Params>(params);
+    TestBed.configureTestingModule({
+      imports: [ZxProdsCategoryComponent, TranslateModule.forRoot()],
+      providers: [
+        {provide: ActivatedRoute, useValue: {queryParams}},
+        {provide: Router, useValue: {navigate}},
+        {provide: SvgIconRegistryService, useValue: {loadSvg: () => undefined}},
+        {
+          provide: ElementsService,
+          useValue: {
+            getModel: (categoryId: number) => {
+              const reply = new Subject<ZxProdCategory>();
+              requests.push({categoryId, reply});
+              return reply;
+            },
+          },
+        },
+      ],
+    });
+    TestBed.overrideComponent(ZxProdsCategoryComponent, {set: {template: '', imports: []}});
+    fixture = TestBed.createComponent(ZxProdsCategoryComponent);
+    fixture.componentInstance.rootType = 'zxProdCategoriesCatalogue';
+    fixture.detectChanges();
+  }
+
+  function answer(request: CategoryRequest, id: number): void {
+    request.reply.next(category(id));
+    request.reply.complete();
+  }
+
+  beforeEach(() => {
+    requests = [];
+    navigate = vi.fn();
+  });
+
+  it('opens the catalogue root after a category that was opened first', () => {
+    open({cat: String(GAMES_ID)});
+    answer(requests[0], GAMES_ID);
+
+    queryParams.next({});
+
+    // Without an id the backend resolves the catalogue root by its type.
+    expect(requests.map(request => request.categoryId)).toEqual([GAMES_ID, 0]);
+  });
+
+  it('opens the catalogue root again after browsing from it into a category', () => {
+    open({});
+    answer(requests[0], CATALOGUE_ID);
+    queryParams.next({cat: String(GAMES_ID)});
+    answer(requests[1], GAMES_ID);
+
+    queryParams.next({});
+    answer(requests[2], CATALOGUE_ID);
+
+    expect(fixture.componentInstance.model.id).toBe(CATALOGUE_ID);
+  });
+
+  it('keeps the category opened first in filter and pagination links', () => {
+    open({cat: String(GAMES_ID)});
+    answer(requests[0], GAMES_ID);
+
+    expect(fixture.componentInstance.paginationQueryParams['cat']).toBe(GAMES_ID);
+
+    fixture.componentInstance.yearsChanged(['1987']);
+    expect(navigate).toHaveBeenLastCalledWith([], expect.objectContaining({
+      queryParams: {years: '1987', cat: GAMES_ID},
+    }));
+  });
+
+  it('keeps the catalogue root free of a category in filter links', () => {
+    open({});
+    answer(requests[0], CATALOGUE_ID);
+
+    fixture.componentInstance.yearsChanged(['1987']);
+    expect(navigate).toHaveBeenLastCalledWith([], expect.objectContaining({queryParams: {years: '1987'}}));
+  });
+
+  it('ignores the answer for a category that has been left', () => {
+    open({cat: String(GAMES_ID)});
+    queryParams.next({cat: String(DEMOS_ID)});
+
+    answer(requests[0], GAMES_ID);
+    expect(fixture.componentInstance.loading).toBe(true);
+
+    answer(requests[1], DEMOS_ID);
+    expect(fixture.componentInstance.model.id).toBe(DEMOS_ID);
+    expect(fixture.componentInstance.loading).toBe(false);
+  });
+
+  it('keeps the latest category when the answers arrive out of order', () => {
+    open({cat: String(GAMES_ID)});
+    queryParams.next({cat: String(DEMOS_ID)});
+
+    answer(requests[1], DEMOS_ID);
+    answer(requests[0], GAMES_ID);
+
+    expect(fixture.componentInstance.model.id).toBe(DEMOS_ID);
+  });
+});

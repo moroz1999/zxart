@@ -116,11 +116,9 @@ export class ZxProdsCategoryComponent implements OnInit, OnDestroy {
         return this.layout === 'inlays';
     }
 
-    @Input() elementId: number = 0;
     /**
-     * SPA collection mount point without a hardcoded id: the backend resolves the
-     * catalogue root by this structure type. The `cat` query param then overrides
-     * it per category.
+     * Structure type of the catalogue root. The backend resolves the root by it
+     * whenever the URL names no category.
      */
     @Input() rootType = '';
     /** The routed collection page owns its page-level heading. */
@@ -132,8 +130,9 @@ export class ZxProdsCategoryComponent implements OnInit, OnDestroy {
      */
     @Output() categoryPathChange = new EventEmitter<CategorySelectorDto[]>();
 
-    /** Catalogue root id; resolved from the loaded root model, or from the `cat` query param. */
-    private rootElementId = 0;
+    /** Browsed category from the `cat` query param; 0 is the catalogue root. */
+    private categoryId = 0;
+    private loadSub?: Subscription;
     private routerSub?: Subscription;
     private langSub?: Subscription;
 
@@ -168,7 +167,6 @@ export class ZxProdsCategoryComponent implements OnInit, OnDestroy {
             this.iconReg.loadSvg(`${environment.svgUrl}${name}.svg`, name)?.subscribe();
         }
         // Category (`cat`), filters and page all live in the URL query params.
-        this.rootElementId = this.elementId;
         this.routerSub = this.route.queryParams.subscribe(params => this.applyQueryParams(params));
         // Categories, legal statuses and release types are named by the backend in
         // the language of the request, so a switch has to fetch the page again;
@@ -182,13 +180,14 @@ export class ZxProdsCategoryComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
+        this.loadSub?.unsubscribe();
         this.routerSub?.unsubscribe();
         this.langSub?.unsubscribe();
     }
 
     /** Reads the full filter state from the URL query params and loads the page. */
     private applyQueryParams(params: Params): void {
-        this.elementId = params['cat'] ? +params['cat'] : this.rootElementId;
+        this.categoryId = params['cat'] ? +params['cat'] : 0;
         this.years = this.splitParam(params['years']);
         this.hw = this.splitParam(params['hw']);
         this.languages = this.splitParam(params['languages']);
@@ -239,8 +238,8 @@ export class ZxProdsCategoryComponent implements OnInit, OnDestroy {
         if (!includePage) {
             delete queryParams['page'];
         }
-        if (this.elementId !== this.rootElementId) {
-            queryParams['cat'] = this.elementId;
+        if (this.categoryId) {
+            queryParams['cat'] = this.categoryId;
         }
         return queryParams;
     }
@@ -340,20 +339,11 @@ export class ZxProdsCategoryComponent implements OnInit, OnDestroy {
     private loadData(): void {
         this.loading = true;
         const parameters = this.gatherParameters();
-        this.elementsService.getModel<ZxProdCategoryDto, ZxProdCategory>(this.elementId, ZxProdCategory, parameters, 'zxProdsList', this.rootType).subscribe(
+        this.loadSub?.unsubscribe();
+        this.loadSub = this.elementsService.getModel<ZxProdCategoryDto, ZxProdCategory>(this.categoryId, ZxProdCategory, parameters, 'zxProdsList', this.rootType).subscribe(
             model => {
                 this.model = model;
                 this.buildClientLabelSelectors();
-                // Type-resolved root: adopt its real id so category navigation and the
-                // `cat != root` URL check work without a hardcoded wrapper id.
-                if (model.id) {
-                    if (!this.rootElementId) {
-                        this.rootElementId = model.id;
-                    }
-                    if (!this.elementId) {
-                        this.elementId = model.id;
-                    }
-                }
                 this.pagesAmount = Math.ceil(this.model.prodsAmount / this.elementsOnPage);
                 this.currentPage = this.model.selectorValues.page;
                 this.letter = this.model.selectorValues.letter;
@@ -472,7 +462,7 @@ export class ZxProdsCategoryComponent implements OnInit, OnDestroy {
 
     categoryChanged(categoryId: number) {
         this.resetSelectors();
-        this.elementId = categoryId;
+        this.categoryId = categoryId;
         this.fetchModel();
     }
 
