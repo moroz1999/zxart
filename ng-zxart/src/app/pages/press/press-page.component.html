@@ -1,10 +1,9 @@
-<zx-page-layout>
+<zx-page-layout *ngIf="state$ | async as state">
   <zx-inline zxPageHeader spacing="sm" align="center">
-    <h1 zxPageHeader appHeading="display">{{ title }}</h1>
-    <zx-press-editing-controls [elementId]="(elementId$ | async) ?? 0"></zx-press-editing-controls>
+    <h1 zxPageHeader appHeading="display">{{ state.details?.title }}</h1>
+    <zx-press-editing-controls [elementId]="elementId"></zx-press-editing-controls>
   </zx-inline>
-  <zx-press-details-view
-    [elementId]="(elementId$ | async) ?? 0"
-    (pageTitleChange)="title = $event"
-  ></zx-press-details-view>
+  <zx-press-details-skeleton *ngIf="state.loading"></zx-press-details-skeleton>
+  <div *ngIf="!state.loading && !state.details" appText="body" tone="danger">{{ 'press-details.error-load' | translate }}</div>
+  <zx-press-details-view *ngIf="state.details as details" [details]="details"></zx-press-details-view>
 </zx-page-layout>

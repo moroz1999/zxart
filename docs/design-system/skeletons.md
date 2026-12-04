@@ -12,8 +12,10 @@ Do not add a facade skeleton component that imports multiple variants.
 - `zx-article-preview-skeleton`
 - `zx-breadcrumbs-skeleton`
 - `zx-card-skeleton`
+- `zx-author-details-skeleton`
 - `zx-authors-table-skeleton`
 - `zx-comment-skeleton`
+- `zx-group-details-skeleton`
 - `zx-groups-table-skeleton`
 - `zx-picture-card-skeleton`
 - `zx-picture-details-skeleton`
@@ -21,6 +23,7 @@ Do not add a facade skeleton component that imports multiple variants.
 - `zx-picture-related-section-skeleton`
 - `zx-press-details-skeleton`
 - `zx-parties-list-skeleton`
+- `zx-party-details-skeleton`
 - `zx-prod-details-skeleton`
 - `zx-prods-list-skeleton`
 - `zx-prods-category-skeleton`

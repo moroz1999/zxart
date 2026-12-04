@@ -1,0 +1,23 @@
+<div class="party-details-skeleton__hero">
+  <zx-skeleton-bone class="party-details-skeleton__logo"></zx-skeleton-bone>
+  <zx-stack spacing="sm" class="party-details-skeleton__header-body">
+    <zx-skeleton-bone class="party-details-skeleton__title"></zx-skeleton-bone>
+    <zx-skeleton-bone class="party-details-skeleton__meta"></zx-skeleton-bone>
+    <zx-skeleton-bone class="party-details-skeleton__line"></zx-skeleton-bone>
+    <zx-skeleton-bone class="party-details-skeleton__button"></zx-skeleton-bone>
+  </zx-stack>
+</div>
+
+<zx-stack spacing="lg">
+  <zx-inline gap="sm" class="party-details-skeleton__tabs">
+    <zx-skeleton-bone
+      *ngFor="let tab of skeletonTabs; index as i"
+      class="party-details-skeleton__tab"
+      [style.animation-delay.ms]="i * 80">
+    </zx-skeleton-bone>
+  </zx-inline>
+
+  <zx-panel variant="elevated">
+    <zx-prods-list-skeleton [count]="4"></zx-prods-list-skeleton>
+  </zx-panel>
+</zx-stack>

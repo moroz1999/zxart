@@ -1,12 +1,8 @@
-import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges} from '@angular/core';
+import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import {TranslateModule, TranslateService} from '@ngx-translate/core';
-import {Observable, of} from 'rxjs';
-import {shareReplay, tap} from 'rxjs/operators';
+import {TranslateModule} from '@ngx-translate/core';
 import {TuneDetailsDto, TuneDownloadDto} from '../../models/tune-details.dto';
-import {TuneDetailsApiService} from '../../services/tune-details-api.service';
 
-import {BreadcrumbService} from '../../../../shared/services/breadcrumb.service';
 import {ZxPanelComponent} from '../../../../shared/ui/zx-panel/zx-panel.component';
 import {ZxStackComponent} from '../../../../shared/ui/zx-stack/zx-stack.component';
 import {ZxInlineComponent} from '../../../../shared/ui/zx-inline/zx-inline.component';
@@ -34,11 +30,9 @@ import {ZxTuneMetaPanelComponent} from '../zx-tune-meta-panel/zx-tune-meta-panel
 import {ZxTuneDownloadsPanelComponent} from '../zx-tune-downloads-panel/zx-tune-downloads-panel.component';
 import {ZxTuneRelatedSectionComponent} from '../zx-tune-related-section/zx-tune-related-section.component';
 import {ZxTuneEditingControlsComponent} from '../zx-tune-editing-controls/zx-tune-editing-controls.component';
-import {ZxTuneDetailsSkeletonComponent} from '../zx-tune-details-skeleton/zx-tune-details-skeleton.component';
 
 import {CommentsListComponent} from '../../../comments/components/comments-list/comments-list.component';
 import {RatingsListComponent} from '../../../ratings/components/ratings-list/ratings-list.component';
-import {PageMetadataService} from '../../../../shared/services/page-metadata.service';
 
 
 @Component({
@@ -73,7 +67,6 @@ import {PageMetadataService} from '../../../../shared/services/page-metadata.ser
     ZxTuneDownloadsPanelComponent,
     ZxTuneRelatedSectionComponent,
     ZxTuneEditingControlsComponent,
-    ZxTuneDetailsSkeletonComponent,
     CommentsListComponent,
     RatingsListComponent,
   ],
@@ -81,46 +74,8 @@ import {PageMetadataService} from '../../../../shared/services/page-metadata.ser
   styleUrls: ['./zx-tune-details.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ZxTuneDetailsComponent implements OnChanges {
-  @Input() elementId = 0;
-  @Output() pageTitleChange = new EventEmitter<string>();
-
-  details$: Observable<TuneDetailsDto | null> = of(null);
-
-  constructor(
-    private readonly api: TuneDetailsApiService,
-    private readonly breadcrumbService: BreadcrumbService,
-    private readonly translate: TranslateService,
-    private readonly pageMetadataService: PageMetadataService,
-  ) {}
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (!changes['elementId']) {
-      return;
-    }
-    if (!this.elementId || +this.elementId <= 0) {
-      this.details$ = of(null);
-      return;
-    }
-    this.details$ = this.api.getDetails(+this.elementId).pipe(
-      tap(details => {
-        if (details) {
-          this.pageTitleChange.emit(details.title);
-          this.pageMetadataService.applyEntityMetadata(details.metadata);
-          this.breadcrumbService.setEntityTrail({
-            items: [
-              {title: this.translate.instant('menu.music'), url: '/music'},
-              ...(details.authors.length ? [{title: details.authors[0].name, url: details.authors[0].url}] : []),
-            ],
-            currentTitle: details.title,
-          });
-        } else {
-          this.breadcrumbService.setNotFoundTrail();
-        }
-      }),
-      shareReplay(1),
-    );
-  }
+export class ZxTuneDetailsComponent {
+  @Input({required: true}) details!: TuneDetailsDto;
 
   formatSearchUrl(details: TuneDetailsDto): string {
     return `/music/search?format=${encodeURIComponent(details.format)}`;

@@ -15,7 +15,7 @@ export class PressDetailsApiService {
   /**
    * Stays subscribed to the language: the article title, introduction and text
    * are multi-language fields, so a language switch refetches the article.
-   * Consumers must therefore unsubscribe — the read view does so through the
+   * Consumers must therefore unsubscribe — the page does so through the
    * `async` pipe.
    */
   getDetails(articleId: number): Observable<PressDetailsDto | null> {

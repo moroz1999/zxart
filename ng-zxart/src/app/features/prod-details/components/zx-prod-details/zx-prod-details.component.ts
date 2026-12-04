@@ -1,15 +1,8 @@
-import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges} from '@angular/core';
+import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import {Observable, of} from 'rxjs';
-import {shareReplay, tap} from 'rxjs/operators';
-import {PageMetadataService} from '../../../../shared/services/page-metadata.service';
-import {
-  ZxProdDetailsSkeletonComponent
-} from '../../../../shared/ui/zx-skeleton/components/zx-prod-details-skeleton/zx-prod-details-skeleton.component';
 import {
   ZxRowSkeletonComponent
 } from '../../../../shared/ui/zx-skeleton/components/zx-row-skeleton/zx-row-skeleton.component';
-import {ProdCoreApiService} from '../../services/prod-core-api.service';
 import {ProdCoreDto} from '../../models/prod-core.dto';
 import {ZxProdHeroComponent} from '../zx-prod-hero/zx-prod-hero.component';
 import {ZxProdDescriptionComponent} from '../zx-prod-description/zx-prod-description.component';
@@ -44,8 +37,7 @@ import {ZxTabComponent} from '../../../../shared/ui/zx-tabs/zx-tab.component';
 import {ZxTabContentDirective} from '../../../../shared/ui/zx-tabs/zx-tab-content.directive';
 import {CommentsListComponent} from '../../../comments/components/comments-list/comments-list.component';
 import {RatingsListComponent} from '../../../ratings/components/ratings-list/ratings-list.component';
-import {TranslateModule, TranslateService} from '@ngx-translate/core';
-import {BreadcrumbService} from '../../../../shared/services/breadcrumb.service';
+import {TranslateModule} from '@ngx-translate/core';
 import {TextDirective} from '../../../../shared/ui/typography/directives/text.directive';
 import {TagsListComponent} from '../../../../shared/lib/tags-list/tags-list.component';
 import {ZxProdInstructionsSectionComponent} from '../zx-prod-instructions-section/zx-prod-instructions-section.component';
@@ -61,7 +53,6 @@ const LEGACY_COVERS_TAB_ID = 'inlays';
   standalone: true,
   imports: [
     CommonModule,
-    ZxProdDetailsSkeletonComponent,
     ZxRowSkeletonComponent,
     ZxProdHeroComponent,
     ZxProdDescriptionComponent,
@@ -97,49 +88,10 @@ const LEGACY_COVERS_TAB_ID = 'inlays';
   styleUrls: ['./zx-prod-details.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ZxProdDetailsComponent implements OnChanges {
-  @Input() elementId = 0;
+export class ZxProdDetailsComponent {
+  @Input({required: true}) core!: ProdCoreDto;
   /** Active tab id from the route (`prod/:id/:tab`); null = default tab. */
   @Input() activeTab: string | null = null;
-  @Output() pageTitleChange = new EventEmitter<string>();
-
-  core$: Observable<ProdCoreDto | null> = of(null);
-
-  constructor(
-    private readonly api: ProdCoreApiService,
-    private readonly pageMetadataService: PageMetadataService,
-    private readonly breadcrumbService: BreadcrumbService,
-    private readonly translate: TranslateService,
-  ) {}
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (!changes['elementId']) {
-      return;
-    }
-    if (!this.elementId || +this.elementId <= 0) {
-      this.core$ = of(null);
-      return;
-    }
-    this.core$ = this.api.getCore(+this.elementId).pipe(
-      tap(core => {
-        if (core) {
-          this.pageTitleChange.emit(core.h1);
-          this.pageMetadataService.applyEntityMetadata(core.metadata);
-          const categories = core.categoriesPaths.length ? core.categoriesPaths[0].categories : [];
-          this.breadcrumbService.setEntityTrail({
-            items: [
-              {title: this.translate.instant('menu.software'), url: '/prods'},
-              ...categories.map(category => ({title: category.title, url: '/prods', queryParams: {cat: category.id}})),
-            ],
-            currentTitle: core.title,
-          });
-        } else {
-          this.breadcrumbService.setNotFoundTrail();
-        }
-      }),
-      shareReplay(1),
-    );
-  }
 
   getMainTabIndex(core: ProdCoreDto): number {
     const tabs = this.getMainTabs(core);
@@ -182,7 +134,7 @@ export class ZxProdDetailsComponent implements OnChanges {
   }
 
   private getTabHref(tabId: string): string {
-    return `/prod/${this.elementId}/${encodeURIComponent(tabId)}`;
+    return `/prod/${this.core.elementId}/${encodeURIComponent(tabId)}`;
   }
 
   private getMainTabs(core: ProdCoreDto): ProdMainTabId[] {

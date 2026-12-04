@@ -1,46 +1,40 @@
-<ng-container *ngIf="details$ | async as details; else loading">
-  <zx-release-hero [details]="details"></zx-release-hero>
+<zx-release-hero [details]="details"></zx-release-hero>
 
-  <zx-stack spacing="xl">
-    <section *ngIf="details.description">
-      <h2 appHeading="headline">{{ 'release-details.description' | translate }}</h2>
-      <zx-preformatted [content]="details.description" [html]="true" appText="mono" tone="primary"></zx-preformatted>
-    </section>
+<zx-stack spacing="xl">
+  <section *ngIf="details.description">
+    <h2 appHeading="headline">{{ 'release-details.description' | translate }}</h2>
+    <zx-preformatted [content]="details.description" [html]="true" appText="mono" tone="primary"></zx-preformatted>
+  </section>
 
-    <zx-release-screenshots-section
-      *ngIf="details.tabs.hasScreenshots"
-      [elementId]="details.id"
-      [screenshots]="details.screenshots"
-      [canReorder]="details.canReorderScreenshots">
-    </zx-release-screenshots-section>
+  <zx-release-screenshots-section
+    *ngIf="details.tabs.hasScreenshots"
+    [elementId]="details.id"
+    [screenshots]="details.screenshots"
+    [canReorder]="details.canReorderScreenshots">
+  </zx-release-screenshots-section>
 
-    <zx-prod-pictures-section
-      *ngIf="details.tabs.hasPictures"
-      [elementId]="details.id">
-    </zx-prod-pictures-section>
+  <zx-prod-pictures-section
+    *ngIf="details.tabs.hasPictures"
+    [elementId]="details.id">
+  </zx-prod-pictures-section>
 
-    <zx-release-inlays-section
-      *ngIf="details.tabs.hasCovers"
-      [groups]="details.covers">
-    </zx-release-inlays-section>
+  <zx-release-inlays-section
+    *ngIf="details.tabs.hasCovers"
+    [groups]="details.covers">
+  </zx-release-inlays-section>
 
-    <zx-release-instructions-section
-      *ngIf="details.tabs.hasInstructions"
-      [instructions]="details.instructions">
-    </zx-release-instructions-section>
+  <zx-release-instructions-section
+    *ngIf="details.tabs.hasInstructions"
+    [instructions]="details.instructions">
+  </zx-release-instructions-section>
 
-    <zx-release-file-structure
-      *ngIf="details.tabs.hasStructure"
-      [releaseId]="details.id"
-      [items]="details.fileStructure">
-    </zx-release-file-structure>
+  <zx-release-file-structure
+    *ngIf="details.tabs.hasStructure"
+    [releaseId]="details.id"
+    [items]="details.fileStructure">
+  </zx-release-file-structure>
 
-    <zx-ratings-list-view [elementId]="details.id"></zx-ratings-list-view>
+  <zx-ratings-list-view [elementId]="details.id"></zx-ratings-list-view>
 
-    <zx-comments-list-view [elementId]="details.id"></zx-comments-list-view>
-  </zx-stack>
-</ng-container>
-
-<ng-template #loading>
-  <zx-release-details-skeleton></zx-release-details-skeleton>
-</ng-template>
+  <zx-comments-list-view [elementId]="details.id"></zx-comments-list-view>
+</zx-stack>

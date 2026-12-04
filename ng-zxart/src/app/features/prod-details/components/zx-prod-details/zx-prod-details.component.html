@@ -1,201 +1,195 @@
-<ng-container *ngIf="core$ | async as core; else loading">
-  <zx-prod-hero [core]="core"></zx-prod-hero>
+<zx-prod-hero [core]="core"></zx-prod-hero>
 
-  <zx-stack spacing="xl" class="prod-details">
-    <zx-panel *ngIf="core.tabs.hasScreenshots" padding="md" variant="elevated">
-      <zx-prod-screenshots-section [elementId]="core.elementId"></zx-prod-screenshots-section>
-    </zx-panel>
+<zx-stack spacing="xl" class="prod-details">
+  <zx-panel *ngIf="core.tabs.hasScreenshots" padding="md" variant="elevated">
+    <zx-prod-screenshots-section [elementId]="core.elementId"></zx-prod-screenshots-section>
+  </zx-panel>
 
-    <zx-panel
-      *ngIf="core.generatedDescription || core.tags.length"
-      [title]="'prod-details.about' | translate"
-      titleLevel="h2"
-      variant="elevated">
-      <zx-stack spacing="md">
-        <div *ngIf="core.generatedDescription" appText="body" tone="primary" [innerHTML]="core.generatedDescription"></div>
-        <zx-tags-list
-          [tags]="core.tags"
-          [elementId]="core.elementId"
-          tagBasePath="/prods/tags"
-          [label]="'prod-details.tags' | translate"
-          [editAriaLabel]="'tags-quick-form.title' | translate"
-          [bordered]="true"
-        ></zx-tags-list>
-      </zx-stack>
-    </zx-panel>
+  <zx-panel
+    *ngIf="core.generatedDescription || core.tags.length"
+    [title]="'prod-details.about' | translate"
+    titleLevel="h2"
+    variant="elevated">
+    <zx-stack spacing="md">
+      <div *ngIf="core.generatedDescription" appText="body" tone="primary" [innerHTML]="core.generatedDescription"></div>
+      <zx-tags-list
+        [tags]="core.tags"
+        [elementId]="core.elementId"
+        tagBasePath="/prods/tags"
+        [label]="'prod-details.tags' | translate"
+        [editAriaLabel]="'tags-quick-form.title' | translate"
+        [bordered]="true"
+      ></zx-tags-list>
+    </zx-stack>
+  </zx-panel>
 
-    <zx-tabs [initialActiveIndex]="getMainTabIndex(core)">
-      <zx-tab
-        *ngIf="core.tabs.hasReleases"
-        [label]="'prod-details.tab.releases' | translate"
-        [href]="getMainTabHref('releases')">
-        <ng-template zxTabContent>
-          @defer (on idle) {
-            <zx-prod-releases-section
-              [elementId]="core.elementId">
-            </zx-prod-releases-section>
-          } @placeholder {
-            <zx-row-skeleton [count]="3"></zx-row-skeleton>
-          }
-        </ng-template>
-      </zx-tab>
+  <zx-tabs [initialActiveIndex]="getMainTabIndex(core)">
+    <zx-tab
+      *ngIf="core.tabs.hasReleases"
+      [label]="'prod-details.tab.releases' | translate"
+      [href]="getMainTabHref('releases')">
+      <ng-template zxTabContent>
+        @defer (on idle) {
+          <zx-prod-releases-section
+            [elementId]="core.elementId">
+          </zx-prod-releases-section>
+        } @placeholder {
+          <zx-row-skeleton [count]="3"></zx-row-skeleton>
+        }
+      </ng-template>
+    </zx-tab>
 
-      <zx-tab
-        *ngIf="core.tabs.hasDescription || core.tabs.hasCovers || core.tabs.hasMaps || core.tabs.hasRzx || core.tabs.hasPictures || core.tabs.hasTunes || core.tabs.hasInstructions || core.tabs.hasTextInstructions"
-        [label]="'prod-details.tab.media.title' | translate"
-        [href]="getMainTabHref('media')">
-        <ng-template zxTabContent>
-          @defer (on idle) {
-          <zx-tabs [initialActiveIndex]="getMediaTabIndex(core)">
-            <zx-tab
-              *ngIf="core.tabs.hasDescription"
-              [label]="'prod-details.tab.media.description' | translate"
-              [href]="getMediaTabHref('description')">
-              <ng-template zxTabContent>
-                <zx-panel variant="elevated">
-                  <zx-prod-description [elementId]="core.elementId"></zx-prod-description>
-                </zx-panel>
-              </ng-template>
-            </zx-tab>
-            <zx-tab
-              *ngIf="core.tabs.hasCovers"
-              [label]="'prod-details.tab.media.covers' | translate"
-              [href]="getMediaTabHref('covers')">
-              <ng-template zxTabContent>
-                <zx-prod-inlays-section [elementId]="core.elementId"></zx-prod-inlays-section>
-              </ng-template>
-            </zx-tab>
-            <zx-tab
-              *ngIf="core.tabs.hasMaps"
-              [label]="'prod-details.tab.media.maps' | translate"
-              [href]="getMediaTabHref('maps')">
-              <ng-template zxTabContent>
-                <zx-prod-maps-section [elementId]="core.elementId"></zx-prod-maps-section>
-              </ng-template>
-            </zx-tab>
-            <zx-tab
-              *ngIf="core.tabs.hasRzx"
-              [label]="'prod-details.tab.media.rzx' | translate"
-              [href]="getMediaTabHref('rzx')">
-              <ng-template zxTabContent>
-                <zx-prod-rzx-section [elementId]="core.elementId"></zx-prod-rzx-section>
-              </ng-template>
-            </zx-tab>
-            <zx-tab
-              *ngIf="core.tabs.hasPictures"
-              [label]="'prod-details.tab.media.graphics' | translate"
-              [href]="getMediaTabHref('graphics')">
-              <ng-template zxTabContent>
-                <zx-prod-pictures-section [elementId]="core.elementId"></zx-prod-pictures-section>
-              </ng-template>
-            </zx-tab>
-            <zx-tab
-              *ngIf="core.tabs.hasTunes"
-              [label]="'prod-details.tab.media.music' | translate"
-              [href]="getMediaTabHref('music')">
-              <ng-template zxTabContent>
-                <zx-prod-music-section [elementId]="core.elementId"></zx-prod-music-section>
-              </ng-template>
-            </zx-tab>
-            <zx-tab
-              *ngIf="core.tabs.hasInstructions || core.tabs.hasTextInstructions"
-              [label]="'prod-details.tab.media.instructions' | translate"
-              [href]="getMediaTabHref('instructions')">
-              <ng-template zxTabContent>
-                <zx-stack spacing="md">
-                  <zx-prod-instructions
-                    *ngIf="core.tabs.hasTextInstructions"
-                    [elementId]="core.elementId">
-                  </zx-prod-instructions>
-                  <zx-prod-instructions-section
-                    *ngIf="core.tabs.hasInstructions"
-                    [elementId]="core.elementId">
-                  </zx-prod-instructions-section>
-                </zx-stack>
-              </ng-template>
-            </zx-tab>
-          </zx-tabs>
-          } @placeholder {
-            <zx-row-skeleton [count]="3"></zx-row-skeleton>
-          }
-        </ng-template>
-      </zx-tab>
+    <zx-tab
+      *ngIf="core.tabs.hasDescription || core.tabs.hasCovers || core.tabs.hasMaps || core.tabs.hasRzx || core.tabs.hasPictures || core.tabs.hasTunes || core.tabs.hasInstructions || core.tabs.hasTextInstructions"
+      [label]="'prod-details.tab.media.title' | translate"
+      [href]="getMainTabHref('media')">
+      <ng-template zxTabContent>
+        @defer (on idle) {
+        <zx-tabs [initialActiveIndex]="getMediaTabIndex(core)">
+          <zx-tab
+            *ngIf="core.tabs.hasDescription"
+            [label]="'prod-details.tab.media.description' | translate"
+            [href]="getMediaTabHref('description')">
+            <ng-template zxTabContent>
+              <zx-panel variant="elevated">
+                <zx-prod-description [elementId]="core.elementId"></zx-prod-description>
+              </zx-panel>
+            </ng-template>
+          </zx-tab>
+          <zx-tab
+            *ngIf="core.tabs.hasCovers"
+            [label]="'prod-details.tab.media.covers' | translate"
+            [href]="getMediaTabHref('covers')">
+            <ng-template zxTabContent>
+              <zx-prod-inlays-section [elementId]="core.elementId"></zx-prod-inlays-section>
+            </ng-template>
+          </zx-tab>
+          <zx-tab
+            *ngIf="core.tabs.hasMaps"
+            [label]="'prod-details.tab.media.maps' | translate"
+            [href]="getMediaTabHref('maps')">
+            <ng-template zxTabContent>
+              <zx-prod-maps-section [elementId]="core.elementId"></zx-prod-maps-section>
+            </ng-template>
+          </zx-tab>
+          <zx-tab
+            *ngIf="core.tabs.hasRzx"
+            [label]="'prod-details.tab.media.rzx' | translate"
+            [href]="getMediaTabHref('rzx')">
+            <ng-template zxTabContent>
+              <zx-prod-rzx-section [elementId]="core.elementId"></zx-prod-rzx-section>
+            </ng-template>
+          </zx-tab>
+          <zx-tab
+            *ngIf="core.tabs.hasPictures"
+            [label]="'prod-details.tab.media.graphics' | translate"
+            [href]="getMediaTabHref('graphics')">
+            <ng-template zxTabContent>
+              <zx-prod-pictures-section [elementId]="core.elementId"></zx-prod-pictures-section>
+            </ng-template>
+          </zx-tab>
+          <zx-tab
+            *ngIf="core.tabs.hasTunes"
+            [label]="'prod-details.tab.media.music' | translate"
+            [href]="getMediaTabHref('music')">
+            <ng-template zxTabContent>
+              <zx-prod-music-section [elementId]="core.elementId"></zx-prod-music-section>
+            </ng-template>
+          </zx-tab>
+          <zx-tab
+            *ngIf="core.tabs.hasInstructions || core.tabs.hasTextInstructions"
+            [label]="'prod-details.tab.media.instructions' | translate"
+            [href]="getMediaTabHref('instructions')">
+            <ng-template zxTabContent>
+              <zx-stack spacing="md">
+                <zx-prod-instructions
+                  *ngIf="core.tabs.hasTextInstructions"
+                  [elementId]="core.elementId">
+                </zx-prod-instructions>
+                <zx-prod-instructions-section
+                  *ngIf="core.tabs.hasInstructions"
+                  [elementId]="core.elementId">
+                </zx-prod-instructions-section>
+              </zx-stack>
+            </ng-template>
+          </zx-tab>
+        </zx-tabs>
+        } @placeholder {
+          <zx-row-skeleton [count]="3"></zx-row-skeleton>
+        }
+      </ng-template>
+    </zx-tab>
 
-      <zx-tab
-        *ngIf="core.tabs.hasArticles"
-        [label]="'prod-details.tab.articles' | translate"
-        [href]="getMainTabHref('articles')">
-        <ng-template zxTabContent>
-          @defer (on idle) {
-            <zx-prod-articles-section [elementId]="core.elementId"></zx-prod-articles-section>
-          } @placeholder {
-            <zx-row-skeleton [count]="3"></zx-row-skeleton>
-          }
-        </ng-template>
-      </zx-tab>
+    <zx-tab
+      *ngIf="core.tabs.hasArticles"
+      [label]="'prod-details.tab.articles' | translate"
+      [href]="getMainTabHref('articles')">
+      <ng-template zxTabContent>
+        @defer (on idle) {
+          <zx-prod-articles-section [elementId]="core.elementId"></zx-prod-articles-section>
+        } @placeholder {
+          <zx-row-skeleton [count]="3"></zx-row-skeleton>
+        }
+      </ng-template>
+    </zx-tab>
 
-      <zx-tab
-        *ngIf="core.tabs.hasMentions || core.tabs.hasSeriesProds || core.tabs.isInSeries || core.tabs.hasCompilations"
-        [label]="'prod-details.tab.links.title' | translate"
-        [href]="getMainTabHref('links')">
-        <ng-template zxTabContent>
-          @defer (on idle) {
-          <zx-tabs [initialActiveIndex]="getLinksTabIndex(core)">
-            <zx-tab
-              *ngIf="core.tabs.hasMentions"
-              [label]="'prod-details.tab.links.mentions' | translate"
-              [href]="getLinksTabHref('mentions')">
-              <ng-template zxTabContent>
-                <zx-prod-mentions-section [elementId]="core.elementId"></zx-prod-mentions-section>
-              </ng-template>
-            </zx-tab>
-            <zx-tab
-              *ngIf="core.tabs.hasSeriesProds || core.tabs.isInSeries"
-              [label]="'prod-details.tab.links.series' | translate"
-              [href]="getLinksTabHref('series')">
-              <ng-template zxTabContent>
-                <zx-stack spacing="xl">
-                  <zx-prod-series-prods-section *ngIf="core.tabs.hasSeriesProds" [elementId]="core.elementId"></zx-prod-series-prods-section>
-                  <zx-prod-series-section *ngIf="core.tabs.isInSeries" [elementId]="core.elementId"></zx-prod-series-section>
-                </zx-stack>
-              </ng-template>
-            </zx-tab>
-            <zx-tab
-              *ngIf="core.tabs.hasCompilations"
-              [label]="'prod-details.tab.links.compilations' | translate"
-              [href]="getLinksTabHref('compilations')">
-              <ng-template zxTabContent>
-                <zx-stack spacing="xl">
-                  <zx-prod-compilations-section [elementId]="core.elementId"></zx-prod-compilations-section>
-                  <zx-prod-compilation-items-section [elementId]="core.elementId"></zx-prod-compilation-items-section>
-                </zx-stack>
-              </ng-template>
-            </zx-tab>
-          </zx-tabs>
-          } @placeholder {
-            <zx-row-skeleton [count]="3"></zx-row-skeleton>
-          }
-        </ng-template>
-      </zx-tab>
+    <zx-tab
+      *ngIf="core.tabs.hasMentions || core.tabs.hasSeriesProds || core.tabs.isInSeries || core.tabs.hasCompilations"
+      [label]="'prod-details.tab.links.title' | translate"
+      [href]="getMainTabHref('links')">
+      <ng-template zxTabContent>
+        @defer (on idle) {
+        <zx-tabs [initialActiveIndex]="getLinksTabIndex(core)">
+          <zx-tab
+            *ngIf="core.tabs.hasMentions"
+            [label]="'prod-details.tab.links.mentions' | translate"
+            [href]="getLinksTabHref('mentions')">
+            <ng-template zxTabContent>
+              <zx-prod-mentions-section [elementId]="core.elementId"></zx-prod-mentions-section>
+            </ng-template>
+          </zx-tab>
+          <zx-tab
+            *ngIf="core.tabs.hasSeriesProds || core.tabs.isInSeries"
+            [label]="'prod-details.tab.links.series' | translate"
+            [href]="getLinksTabHref('series')">
+            <ng-template zxTabContent>
+              <zx-stack spacing="xl">
+                <zx-prod-series-prods-section *ngIf="core.tabs.hasSeriesProds" [elementId]="core.elementId"></zx-prod-series-prods-section>
+                <zx-prod-series-section *ngIf="core.tabs.isInSeries" [elementId]="core.elementId"></zx-prod-series-section>
+              </zx-stack>
+            </ng-template>
+          </zx-tab>
+          <zx-tab
+            *ngIf="core.tabs.hasCompilations"
+            [label]="'prod-details.tab.links.compilations' | translate"
+            [href]="getLinksTabHref('compilations')">
+            <ng-template zxTabContent>
+              <zx-stack spacing="xl">
+                <zx-prod-compilations-section [elementId]="core.elementId"></zx-prod-compilations-section>
+                <zx-prod-compilation-items-section [elementId]="core.elementId"></zx-prod-compilation-items-section>
+              </zx-stack>
+            </ng-template>
+          </zx-tab>
+        </zx-tabs>
+        } @placeholder {
+          <zx-row-skeleton [count]="3"></zx-row-skeleton>
+        }
+      </ng-template>
+    </zx-tab>
 
-      <zx-tab
-        [label]="'prod-details.tab.discussion' | translate"
-        [href]="getMainTabHref('discussion')">
-        <ng-template zxTabContent>
-          @defer (on idle) {
-            <zx-grid desktopColumns="5" mobileColumns="1" gap="xl" align="start">
-              <zx-ratings-list-view zxGridItem zxGridDesktopSpan="2" [elementId]="core.elementId"></zx-ratings-list-view>
-              <zx-comments-list-view zxGridItem zxGridDesktopSpan="3" [elementId]="core.elementId"></zx-comments-list-view>
-            </zx-grid>
-          } @placeholder {
-            <zx-row-skeleton [count]="3"></zx-row-skeleton>
-          }
-        </ng-template>
-      </zx-tab>
-    </zx-tabs>
-  </zx-stack>
-</ng-container>
-
-<ng-template #loading>
-  <zx-prod-details-skeleton></zx-prod-details-skeleton>
-</ng-template>
+    <zx-tab
+      [label]="'prod-details.tab.discussion' | translate"
+      [href]="getMainTabHref('discussion')">
+      <ng-template zxTabContent>
+        @defer (on idle) {
+          <zx-grid desktopColumns="5" mobileColumns="1" gap="xl" align="start">
+            <zx-ratings-list-view zxGridItem zxGridDesktopSpan="2" [elementId]="core.elementId"></zx-ratings-list-view>
+            <zx-comments-list-view zxGridItem zxGridDesktopSpan="3" [elementId]="core.elementId"></zx-comments-list-view>
+          </zx-grid>
+        } @placeholder {
+          <zx-row-skeleton [count]="3"></zx-row-skeleton>
+        }
+      </ng-template>
+    </zx-tab>
+  </zx-tabs>
+</zx-stack>

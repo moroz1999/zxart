@@ -1,14 +1,8 @@
-import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges} from '@angular/core';
+import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import {TranslateModule, TranslateService} from '@ngx-translate/core';
-import {Observable, of, Subscription} from 'rxjs';
-import {filter, shareReplay, take, tap} from 'rxjs/operators';
+import {TranslateModule} from '@ngx-translate/core';
 import {PictureDetailsDto, PictureDownloadDto} from '../../models/picture-details.dto';
-import {PictureDetailsApiService} from '../../services/picture-details-api.service';
-import {AnalyticsService} from '../../../../shared/services/analytics.service';
-import {PageMetadataService} from '../../../../shared/services/page-metadata.service';
 
-import {BreadcrumbService} from '../../../../shared/services/breadcrumb.service';
 import {ZxPanelComponent} from '../../../../shared/ui/zx-panel/zx-panel.component';
 import {ZxStackComponent} from '../../../../shared/ui/zx-stack/zx-stack.component';
 import {ZxInlineComponent} from '../../../../shared/ui/zx-inline/zx-inline.component';
@@ -38,7 +32,6 @@ import {ZxPictureMaterialsSectionComponent} from '../zx-picture-materials-sectio
 import {ZxPictureStagesSectionComponent} from '../zx-picture-stages-section/zx-picture-stages-section.component';
 import {ZxPictureRelatedSectionComponent} from '../zx-picture-related-section/zx-picture-related-section.component';
 import {ZxPictureEditingControlsComponent} from '../zx-picture-editing-controls/zx-picture-editing-controls.component';
-import {ZxPictureDetailsSkeletonComponent} from '../zx-picture-details-skeleton/zx-picture-details-skeleton.component';
 
 import {CommentsListComponent} from '../../../comments/components/comments-list/comments-list.component';
 import {RatingsListComponent} from '../../../ratings/components/ratings-list/ratings-list.component';
@@ -78,7 +71,6 @@ import {RouterLink} from '@angular/router';@Component({
     ZxPictureStagesSectionComponent,
     ZxPictureRelatedSectionComponent,
     ZxPictureEditingControlsComponent,
-    ZxPictureDetailsSkeletonComponent,
     CommentsListComponent,
     RatingsListComponent,
   ],
@@ -86,64 +78,8 @@ import {RouterLink} from '@angular/router';@Component({
   styleUrls: ['./zx-picture-details.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ZxPictureDetailsComponent implements OnChanges, OnDestroy {
-  @Input() elementId = 0;
-  @Output() pageTitleChange = new EventEmitter<string>();
-
-  details$: Observable<PictureDetailsDto | null> = of(null);
-
-  private viewSubscription?: Subscription;
-
-  constructor(
-    private readonly api: PictureDetailsApiService,
-    private readonly analytics: AnalyticsService,
-    private readonly pageMetadataService: PageMetadataService,
-    private readonly breadcrumbService: BreadcrumbService,
-    private readonly translate: TranslateService,
-  ) {}
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (!changes['elementId']) {
-      return;
-    }
-
-    this.viewSubscription?.unsubscribe();
-    if (!this.elementId || +this.elementId <= 0) {
-      this.details$ = of(null);
-      return;
-    }
-    this.details$ = this.api.getDetails(+this.elementId).pipe(
-      tap(details => {
-        if (details) {
-          this.pageTitleChange.emit(details.title);
-          this.pageMetadataService.applyEntityMetadata(details.metadata);
-          this.breadcrumbService.setEntityTrail({
-            items: [
-              {title: this.translate.instant('menu.graphics'), url: '/pictures'},
-              ...(details.authors.length ? [{title: details.authors[0].name, url: details.authors[0].url}] : []),
-            ],
-            currentTitle: details.title,
-          });
-        } else {
-          this.breadcrumbService.setNotFoundTrail();
-        }
-      }),
-      shareReplay(1),
-    );
-
-    // Log the view once, after the details have loaded (replaces the legacy
-    // server-side/AJAX logging) and report the tracking goal as in legacy.
-    this.viewSubscription = this.details$
-      .pipe(filter((details): details is PictureDetailsDto => !!details), take(1))
-      .subscribe(details => {
-        this.api.logView(details.id).subscribe();
-        this.analytics.reachGoal('viewimage');
-      });
-  }
-
-  ngOnDestroy(): void {
-    this.viewSubscription?.unsubscribe();
-  }
+export class ZxPictureDetailsComponent {
+  @Input({required: true}) details!: PictureDetailsDto;
 
   formatSearchUrl(details: PictureDetailsDto): string {
     return `/pictures/search?pictureType=${encodeURIComponent(details.type)}`;

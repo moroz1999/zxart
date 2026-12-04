@@ -2,6 +2,7 @@ import {ApplicationConfig, importProvidersFrom} from '@angular/core';
 import {APP_BASE_HREF} from '@angular/common';
 import {
   provideRouter,
+  RouteReuseStrategy,
   withComponentInputBinding,
   withDisabledInitialNavigation,
 } from '@angular/router';
@@ -14,6 +15,7 @@ import {APP_ROUTES} from './app.routes';
 import {languageInterceptor} from './features/settings/interceptors/language.interceptor';
 import {GALLERY_OPENER} from './shared/models/gallery-opener';
 import {PictureGalleryService} from './features/picture-gallery/services/picture-gallery.service';
+import {RecordRouteReuseStrategy} from './shared/utils/record-route-reuse.strategy';
 import {environment} from '../environments/environment';
 
 export function HttpLoaderFactory(http: HttpClient): TranslateHttpLoader {
@@ -34,6 +36,7 @@ export const appConfig: ApplicationConfig = {
     {provide: APP_BASE_HREF, useValue: '/'},
     {provide: GALLERY_OPENER, useExisting: PictureGalleryService},
     provideRouter(APP_ROUTES, withDisabledInitialNavigation(), withComponentInputBinding()),
+    {provide: RouteReuseStrategy, useClass: RecordRouteReuseStrategy},
     provideHttpClient(withInterceptors([languageInterceptor])),
     // The animation engine is a tenth of the initial bundle and every animation
     // in the app belongs to something the visitor opens, so it loads in its own

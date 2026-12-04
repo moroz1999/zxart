@@ -341,11 +341,35 @@ routes) resolves the current user before the first render (auto-login) and appli
 the user's language once. Guards that must complete before rendering return an
 Observable that emits when ready.
 
-### Reused Parameterized Routes
+### Page Instance per Record
 
-Angular reuses a routed component when only a route parameter changes. A child
-detail component that receives the parameter through an input must reload its
-data when that input changes; initialization-only loading is not sufficient.
+A routed page lives for exactly one record. `RecordRouteReuseStrategy`
+(`shared/utils/`) reuses a routed component only while the route's own path
+parameters stay the same, so `/prod/42` → `/prod/43` creates a new page with all
+its sections. Sections and forms may therefore load once and keep state for the
+record they were created with; they must not reset themselves for another id.
+
+Query parameters and child-route parameters do not recreate the page: it
+observes those and updates in place.
+
+### The Page Owns the Record
+
+Data flows down. The routed page of an entity loads the record through its API
+service (the guard has already fetched the response), and everything that belongs
+to the page is produced there: the `<h1>`, the document metadata, the breadcrumb
+trail and the loading skeleton. The view below receives the loaded record as a
+required input and only renders it:
+
+```html
+<h1 zxPageHeader appHeading="display">{{ (core$ | async)?.h1 }}</h1>
+<zx-prod-details-view *ngIf="core$ | async as core; else loading" [core]="core"></zx-prod-details-view>
+```
+
+A child never loads the page's record and never reports its title back through an
+output. The response can arrive synchronously, and an output emitted while the
+child renders reaches a parent that has already been checked, so the heading
+stays stale. `core$` is shared with `shareReplay`, which keeps one request and one
+run of its side effects for all `async` pipes.
 
 #### Optional Trailing Route Segments
 

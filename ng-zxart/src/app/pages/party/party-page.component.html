@@ -1,8 +1,11 @@
 <zx-page-layout>
-  <h1 zxPageHeader appHeading="display">{{ title }}</h1>
+  <h1 zxPageHeader appHeading="display">{{ (core$ | async)?.title }}</h1>
   <zx-party-details-view
-    [elementId]="(elementId$ | async) ?? 0"
+    *ngIf="core$ | async as core; else loading"
+    [core]="core"
     [activeTab]="tab$ | async"
-    (pageTitleChange)="title = $event"
   ></zx-party-details-view>
+  <ng-template #loading>
+    <zx-party-details-skeleton></zx-party-details-skeleton>
+  </ng-template>
 </zx-page-layout>
