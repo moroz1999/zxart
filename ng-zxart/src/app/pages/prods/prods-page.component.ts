@@ -3,38 +3,36 @@ import {
   ChangeDetectorRef,
   Component,
   ElementRef,
-  EventEmitter,
   HostBinding,
-  Input,
   OnDestroy,
   OnInit,
-  Output,
   ViewChild
 } from '@angular/core';
 import {ActivatedRoute, Params, Router} from '@angular/router';
 import {Subscription} from 'rxjs';
 import {ElementsService, PostParameters} from '../../shared/services/elements.service';
-import {ZxProdCategory} from './models/zx-prod-category';
+import {ZxProdCategory} from '../../entities/zx-prods-category/models/zx-prod-category';
 import {Tag} from '../../shared/models/tag';
-import {ZxProdCategoryDto} from './models/zx-prod-category-dto';
-import {CategorySelectorDto} from './models/categories-selector-dto';
-import {SelectorDto} from './models/selector-dto';
+import {ZxProdCategoryDto} from '../../entities/zx-prods-category/models/zx-prod-category-dto';
+import {CategorySelectorDto} from '../../entities/zx-prods-category/models/categories-selector-dto';
+import {ZxProdsListLayout} from '../../entities/zx-prods-category/models/zx-prods-list-layout';
+import {SelectorDto} from '../../entities/zx-prods-category/models/selector-dto';
 import {environment} from '../../../environments/environment';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ZxPaginationComponent} from '../../shared/ui/zx-pagination/zx-pagination.component';
 import {
   CategoriesTreeSelectorComponent,
-} from './components/categories-tree-selector/categories-tree-selector.component';
-import {SortingSelectorComponent} from './components/sorting-selector/sorting-selector.component';
-import {DialogSelectorComponent} from './components/dialog-selector/dialog-selector.component';
+} from '../../entities/zx-prods-category/components/categories-tree-selector/categories-tree-selector.component';
+import {SortingSelectorComponent} from '../../entities/zx-prods-category/components/sorting-selector/sorting-selector.component';
+import {DialogSelectorComponent} from '../../entities/zx-prods-category/components/dialog-selector/dialog-selector.component';
 import {ZxNavChipsComponent} from '../../shared/ui/zx-nav-chips/zx-nav-chips.component';
 import {ZxNavChip} from '../../shared/ui/zx-nav-chips/nav-chip';
 import {ZxStackComponent} from '../../shared/ui/zx-stack/zx-stack.component';
 import {
   ZxProdsCategorySkeletonComponent,
 } from '../../shared/ui/zx-skeleton/components/zx-prods-category-skeleton/zx-prods-category-skeleton.component';
-import {ZxProdBlockComponent} from '../zx-prod-block/zx-prod-block.component';
-import {ZxProdRowComponent} from '../zx-prod-row/zx-prod-row.component';
+import {ZxProdBlockComponent} from '../../entities/zx-prod-block/zx-prod-block.component';
+import {ZxProdRowComponent} from '../../entities/zx-prod-row/zx-prod-row.component';
 import {FormsModule} from '@angular/forms';
 import {CommonModule} from '@angular/common';
 import {TagsSelectorComponent} from '../../shared/components/tags-selector/tags-selector.component';
@@ -44,13 +42,21 @@ import {ZxToggleComponent, ZxToggleOption} from '../../shared/ui/zx-toggle/zx-to
 import {SvgIconRegistryService} from 'angular-svg-icon';
 import {HeadingDirective} from '../../shared/ui/typography/directives/heading.directive';
 import {ZxLoadingStateDirective} from '../../shared/ui/zx-loading-state/zx-loading-state.directive';
+import {ZxEditButtonComponent} from '../../shared/ui/zx-edit-button/zx-edit-button.component';
+import {ZxInlineComponent} from '../../shared/ui/zx-inline/zx-inline.component';
+import {ZxPageLayoutComponent} from '../../shared/ui/zx-page-layout/zx-page-layout.component';
+import {BreadcrumbService} from '../../shared/services/breadcrumb.service';
+import {CurrentUserService} from '../../shared/services/current-user.service';
+import {PageMetadataService} from '../../shared/services/page-metadata.service';
 
-export type ZxProdsListLayout = 'loading' | 'screenshots' | 'inlays' | 'table';
+/** Structure type the backend resolves the catalogue root by when the URL names no category. */
+const CATALOGUE_TYPE = 'zxProdCategoriesCatalogue';
 
+/** Routed page for `/prods`: the software catalogue, browsed by category and filters. */
 @Component({
-    selector: 'zx-prods-category',
-    templateUrl: './zx-prods-category.component.html',
-    styleUrls: ['./zx-prods-category.component.scss'],
+    selector: 'zx-prods-page',
+    templateUrl: './prods-page.component.html',
+    styleUrls: ['./prods-page.component.scss'],
     imports: [
         TranslatePipe,
         ZxPaginationComponent,
@@ -70,11 +76,14 @@ export type ZxProdsListLayout = 'loading' | 'screenshots' | 'inlays' | 'table';
         ZxCheckboxFieldComponent,
         HeadingDirective,
         ZxLoadingStateDirective,
+        ZxEditButtonComponent,
+        ZxInlineComponent,
+        ZxPageLayoutComponent,
     ],
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ZxProdsCategoryComponent implements OnInit, OnDestroy {
+export class ProdsPageComponent implements OnInit, OnDestroy {
     public model!: ZxProdCategory;
     /** Language filter, labelled from the SPA's own translations and sorted by them. */
     public languagesSelector: SelectorDto = [];
@@ -116,19 +125,11 @@ export class ZxProdsCategoryComponent implements OnInit, OnDestroy {
         return this.layout === 'inlays';
     }
 
-    /**
-     * Structure type of the catalogue root. The backend resolves the root by it
-     * whenever the URL names no category.
-     */
-    @Input() rootType = '';
-    /** The routed collection page owns its page-level heading. */
-    @Input() showHeading = true;
-    /**
-     * The selected category chain, root-first and inclusive of the current
-     * category (empty at the catalogue root). Emitted after every load so the
-     * routed page can render it as breadcrumbs.
-     */
-    @Output() categoryPathChange = new EventEmitter<CategorySelectorDto[]>();
+    readonly isAuthenticated$ = this.currentUserService.isAuthenticated$;
+    /** Name of the browsed category; empty at the catalogue root. */
+    categoryTitle = '';
+    /** Batch upload link, carrying the browsed category so the form can prefill it. */
+    batchUploadUrl = '/prods/batch-upload';
 
     /** Browsed category from the `cat` query param; 0 is the catalogue root. */
     private categoryId = 0;
@@ -143,6 +144,9 @@ export class ZxProdsCategoryComponent implements OnInit, OnDestroy {
         private router: Router,
         private route: ActivatedRoute,
         private translate: TranslateService,
+        private currentUserService: CurrentUserService,
+        private breadcrumbService: BreadcrumbService,
+        private pageMetadata: PageMetadataService,
     ) {}
 
     /** Letter filter rendered as a chip strip; letters come from the backend, `''` is the "all" reset chip. */
@@ -231,6 +235,27 @@ export class ZxProdsCategoryComponent implements OnInit, OnDestroy {
             level = selected.children;
         }
         return path;
+    }
+
+    /**
+     * The browsed category names the heading and the document title and closes the
+     * breadcrumb trail; the catalogue root keeps the route-driven ones.
+     */
+    private applyPageContext(path: CategorySelectorDto[]): void {
+        const current = path.length ? path[path.length - 1] : null;
+        this.categoryTitle = current?.name ?? '';
+        this.batchUploadUrl = current ? `/prods/batch-upload?cat=${current.id}` : '/prods/batch-upload';
+        if (current === null) {
+            return;
+        }
+        this.pageMetadata.applyPlainTitle(current.name);
+        this.breadcrumbService.setEntityTrail({
+            items: [
+                {title: this.translate.instant('menu.software'), url: '/prods'},
+                ...path.slice(0, -1).map(category => ({title: category.name, url: '/prods', queryParams: {cat: category.id}})),
+            ],
+            currentTitle: current.name,
+        });
     }
 
     private buildRouteQueryParams(includePage: boolean): Params {
@@ -340,7 +365,7 @@ export class ZxProdsCategoryComponent implements OnInit, OnDestroy {
         this.loading = true;
         const parameters = this.gatherParameters();
         this.loadSub?.unsubscribe();
-        this.loadSub = this.elementsService.getModel<ZxProdCategoryDto, ZxProdCategory>(this.categoryId, ZxProdCategory, parameters, 'zxProdsList', this.rootType).subscribe(
+        this.loadSub = this.elementsService.getModel<ZxProdCategoryDto, ZxProdCategory>(this.categoryId, ZxProdCategory, parameters, 'zxProdsList', CATALOGUE_TYPE).subscribe(
             model => {
                 this.model = model;
                 this.buildClientLabelSelectors();
@@ -360,7 +385,7 @@ export class ZxProdsCategoryComponent implements OnInit, OnDestroy {
                 this.sorting = this.model.sortingSelector[0]?.values.find(item => item.selected)?.value;
 
                 this.paginationQueryParams = this.buildRouteQueryParams(false);
-                this.categoryPathChange.emit(this.selectedCategoryPath());
+                this.applyPageContext(this.selectedCategoryPath());
             },
             () => {
 

@@ -87,3 +87,36 @@ describe('MenuBlockComponent', () => {
     expect(component.isPopoverOpen(parent)).toBe(true);
   });
 });
+
+describe('MenuBlockComponent section highlighting', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    TestBed.resetTestingModule();
+  });
+
+  it.each([
+    ['/', []],
+    ['/prods', ['/prods']],
+    ['/prods/tags', ['/prods']],
+    ['/pictures/top/2020', ['/pictures']],
+    ['/artists', ['/pictures']],
+    ['/artists/a', ['/pictures']],
+    ['/music', ['/music']],
+    ['/musicians', ['/music']],
+    ['/musicians/a', ['/music']],
+    ['/authors/a', ['/authors']],
+    ['/stats', ['/about']],
+    ['/musical', []],
+  ])('marks the section of %s', async (url, sections) => {
+    stubHover(true);
+    TestBed.configureTestingModule({
+      imports: [MenuBlockComponent, TranslateModule.forRoot()],
+      providers: [provideRouter([{path: '**', children: []}]), provideNoopAnimations()],
+    });
+    const menu = TestBed.createComponent(MenuBlockComponent).componentInstance;
+
+    await TestBed.inject(Router).navigateByUrl(url);
+
+    expect(MAIN_MENU.filter(item => menu.isActive(item)).map(item => item.url)).toEqual(sections);
+  });
+});

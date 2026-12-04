@@ -139,7 +139,7 @@ export class MenuBlockComponent implements OnDestroy {
   }
 
   isActive(item: MenuEntry): boolean {
-    return this.routeService.isActive(item.url);
+    return this.routeService.isActive(item);
   }
 
   isInternal(url: string): boolean {

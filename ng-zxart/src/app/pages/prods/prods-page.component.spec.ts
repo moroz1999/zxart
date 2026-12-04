@@ -2,12 +2,15 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ActivatedRoute, Params, Router} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
 import {SvgIconRegistryService} from 'angular-svg-icon';
-import {BehaviorSubject, Subject} from 'rxjs';
+import {BehaviorSubject, of, Subject} from 'rxjs';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {BreadcrumbService} from '../../shared/services/breadcrumb.service';
+import {CurrentUserService} from '../../shared/services/current-user.service';
 import {ElementsService} from '../../shared/services/elements.service';
-import {ZxProdCategory} from './models/zx-prod-category';
-import {ZxProdCategoryDto} from './models/zx-prod-category-dto';
-import {ZxProdsCategoryComponent} from './zx-prods-category.component';
+import {PageMetadataService} from '../../shared/services/page-metadata.service';
+import {ZxProdCategory} from '../../entities/zx-prods-category/models/zx-prod-category';
+import {ZxProdCategoryDto} from '../../entities/zx-prods-category/models/zx-prod-category-dto';
+import {ProdsPageComponent} from './prods-page.component';
 
 const CATALOGUE_ID = 100;
 const GAMES_ID = 92177;
@@ -32,19 +35,22 @@ function category(id: number): ZxProdCategory {
   } as unknown as ZxProdCategoryDto);
 }
 
-describe('ZxProdsCategoryComponent', () => {
+describe('ProdsPageComponent', () => {
   let queryParams: BehaviorSubject<Params>;
   let requests: CategoryRequest[];
   let navigate: ReturnType<typeof vi.fn>;
-  let fixture: ComponentFixture<ZxProdsCategoryComponent>;
+  let fixture: ComponentFixture<ProdsPageComponent>;
 
   function open(params: Params): void {
     queryParams = new BehaviorSubject<Params>(params);
     TestBed.configureTestingModule({
-      imports: [ZxProdsCategoryComponent, TranslateModule.forRoot()],
+      imports: [ProdsPageComponent, TranslateModule.forRoot()],
       providers: [
         {provide: ActivatedRoute, useValue: {queryParams}},
         {provide: Router, useValue: {navigate}},
+        {provide: CurrentUserService, useValue: {isAuthenticated$: of(false)}},
+        {provide: BreadcrumbService, useValue: {setEntityTrail: () => undefined}},
+        {provide: PageMetadataService, useValue: {applyPlainTitle: () => undefined}},
         {provide: SvgIconRegistryService, useValue: {loadSvg: () => undefined}},
         {
           provide: ElementsService,
@@ -58,9 +64,8 @@ describe('ZxProdsCategoryComponent', () => {
         },
       ],
     });
-    TestBed.overrideComponent(ZxProdsCategoryComponent, {set: {template: '', imports: []}});
-    fixture = TestBed.createComponent(ZxProdsCategoryComponent);
-    fixture.componentInstance.rootType = 'zxProdCategoriesCatalogue';
+    TestBed.overrideComponent(ProdsPageComponent, {set: {template: '', imports: []}});
+    fixture = TestBed.createComponent(ProdsPageComponent);
     fixture.detectChanges();
   }
 

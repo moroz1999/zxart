@@ -1,5 +1,6 @@
 import {inject, Injectable} from '@angular/core';
 import {PRIMARY_OUTLET, Router, UrlTree} from '@angular/router';
+import {MenuEntry} from '../../../shared/navigation/menu.config';
 
 /**
  * Active-navigation state for the hand-built menus. The menu is a flat config
@@ -16,9 +17,10 @@ export class CurrentRouteService {
     return this.toPath(this.router.parseUrl(this.router.url));
   }
 
-  isActive(url: string): boolean {
-    const itemPath = this.toPath(this.router.parseUrl(url));
-    return itemPath !== '/' && this.pathname.startsWith(itemPath);
+  /** An entry is active on its own page, on the pages below it and on those of its submenu. */
+  isActive(entry: MenuEntry): boolean {
+    const path = this.pathname;
+    return [entry, ...entry.children].some(({url}) => url !== '/' && (path === url || path.startsWith(`${url}/`)));
   }
 
   private toPath(tree: UrlTree): string {

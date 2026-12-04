@@ -80,6 +80,6 @@ export class MobileNavDrawerComponent {
   }
 
   isActive(item: MenuEntry): boolean {
-    return this.routeService.isActive(item.url);
+    return this.routeService.isActive(item);
   }
 }

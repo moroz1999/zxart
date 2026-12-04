@@ -4,8 +4,8 @@ import {ZxSkeletonBoneComponent} from '../zx-skeleton-bone/zx-skeleton-bone.comp
 import {ZxProdsListSkeletonComponent} from '../zx-prods-list-skeleton/zx-prods-list-skeleton.component';
 
 /**
- * First-load placeholder for the prods catalogue page (`zx-prods-category`).
- * Mirrors the page chrome — title, presets row, filter rail and selectors bar —
+ * First-load placeholder for the prods catalogue page (`/prods`).
+ * Mirrors the page chrome — presets row, filter rail and selectors bar —
  * and delegates the card grid to `zx-prods-list-skeleton`.
  */
 @Component({
@@ -20,7 +20,6 @@ import {ZxProdsListSkeletonComponent} from '../zx-prods-list-skeleton/zx-prods-l
 export class ZxProdsCategorySkeletonComponent {
   @Input() animated = true;
   @Input() cardCount = 12;
-  @Input() showHeading = true;
 
   readonly presets = this.range(4);
   readonly filters = this.range(7);

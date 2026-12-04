@@ -10,7 +10,7 @@ import {
 import {FadeInOut} from '../../shared/animations/fade-in-out';
 import {AnimationEvent, trigger} from '@angular/animations';
 import {SlideInOut} from '../../shared/animations/slide-in-out';
-import {ZxProdsListLayout} from '../zx-prods-category/zx-prods-category.component';
+import {ZxProdsListLayout} from '../zx-prods-category/models/zx-prods-list-layout';
 import {ZxProdComponent} from '../../shared/components/zx-prod-component';
 import {SvgIconComponent, SvgIconRegistryService} from 'angular-svg-icon';
 import {environment} from '../../../environments/environment';

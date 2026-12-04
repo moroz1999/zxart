@@ -457,7 +457,7 @@ const ROUTED_CHILDREN: Routes = [
   {path: 'search', loadComponent: () => import('./pages/search/search-page.component').then(m => m.SearchPageComponent), data: {titleKey: 'menu.gfx.search'}},
   {path: 'prods/tags', loadComponent: () => import('./pages/tags/tags-page.component').then(m => m.TagsPageComponent), data: {section: 'software', tagBasePath: '/prods/tags', titleKey: 'menu.soft.tags'}},
   {path: 'prods/tags/:id', canActivate: [entityDetailsGuard('/tag-details/', {section: 'software'})], loadComponent: () => import('./pages/prod-tag/prod-tag-page.component').then(m => m.ProdTagPageComponent), data: {section: 'software', basePath: '/prods/tags', titleKey: 'menu.soft.tags'}},
-  {path: 'prods', loadComponent: () => import('./pages/collection/collection-page.component').then(m => m.CollectionPageComponent), data: {kind: 'prods', titleKey: 'menu.software'}},
+  {path: 'prods', loadComponent: () => import('./pages/prods/prods-page.component').then(m => m.ProdsPageComponent), data: {titleKey: 'menu.software'}},
   {
     path: 'groups',
     loadComponent: () => import('./pages/collection/collection-page.component').then(m => m.CollectionPageComponent),
