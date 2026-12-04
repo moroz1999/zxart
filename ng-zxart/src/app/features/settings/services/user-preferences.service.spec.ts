@@ -154,7 +154,8 @@ describe('UserPreferencesService', () => {
 
     expect(preferences['theme']).toBe('light');
     expect(preferences['homepage_new_prods_start_year']).toBe('1');
-    expect(Object.keys(preferences).length).toBe(Object.keys(DEFAULT_USER_PREFERENCES).length);
+    // The theme has no default: it is listed only once the visitor has chosen one.
+    expect(Object.keys(preferences).length).toBe(Object.keys(DEFAULT_USER_PREFERENCES).length + 1);
     expect(http.get).not.toHaveBeenCalled();
     expect(storage.get<StoredPreferences>('preferences')?.values['theme']).toBe('light');
   });

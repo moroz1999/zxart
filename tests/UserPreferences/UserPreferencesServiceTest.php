@@ -104,7 +104,8 @@ class UserPreferencesServiceTest extends TestCase
 
         $preferences = $service->getAllPreferences();
 
-        $this->assertCount($this->getDefaultPreferencesCount(), $preferences);
+        // The theme has no default: it is listed only once the user has chosen one.
+        $this->assertCount($this->getDefaultPreferencesCount() + 1, $preferences);
         $themePreference = $this->findPreferenceByCode($preferences, 'theme');
         $this->assertNotNull($themePreference);
         $this->assertSame('dark', $themePreference->value);
@@ -202,7 +203,8 @@ class UserPreferencesServiceTest extends TestCase
 
         $preferences = $service->setPreference('theme', 'dark');
 
-        $this->assertCount($this->getDefaultPreferencesCount(), $preferences);
+        // The theme has no default: it is listed only once the user has chosen one.
+        $this->assertCount($this->getDefaultPreferencesCount() + 1, $preferences);
         $themePreference = $this->findPreferenceByCode($preferences, 'theme');
         $this->assertNotNull($themePreference);
         $this->assertSame('dark', $themePreference->value);

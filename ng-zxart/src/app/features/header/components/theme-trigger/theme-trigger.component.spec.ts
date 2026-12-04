@@ -1,3 +1,4 @@
+import {AsyncPipe} from '@angular/common';
 import {CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {TranslateModule} from '@ngx-translate/core';
@@ -46,7 +47,7 @@ describe('ThemeTriggerComponent', () => {
     });
     TestBed.overrideComponent(ThemeTriggerComponent, {
       set: {
-        imports: [TranslateModule],
+        imports: [AsyncPipe, TranslateModule],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
       },
     });
