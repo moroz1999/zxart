@@ -17,7 +17,7 @@ final class ArchiveFileResolverService
             'slt', '$c', '$b', 'd40', 'd80', 'opd', 'mgt', 'mbd', 'rom', 'mld', 'bin', 'tar', 'iso'],
         'elementzxmb' => ['tar', 'zip', 'rar', '7z', 'img', 'bin', 'tap'],
         'zxuno' => ['tar', 'zip', 'rar', '7z', 'img', 'bin', 'tap'],
-        'sinclairql' => ['tar', 'zip', 'rar', '7z', 'img', 'bin', 'tap'],
+        'sinclairql' => ['tar', 'zip', 'rar', '7z', 'img', 'bin', 'tap', 'mdv', 'win'],
     ];
 
     /**

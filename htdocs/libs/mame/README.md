@@ -7,7 +7,6 @@ Sinclair-family driver this site runs as one core:
 | --- | --- | --- |
 | ZX Spectrum Next | `tbblue` | the full `specnext` device set — copper, DMA, sprites, Layer 2, tiles, lores, DivMMC |
 | TSConf | `tsconf2` | TS-Configuration 2, with the NeoGS on the ZX Bus |
-| Scorpion GMX | `scorpiongmx` | SMUC and NeoGS on the ZX Bus |
 | ATM Turbo 2+ | `atmtb2plus` | the one machine here with no ZX Bus, so no NeoGS |
 | Profi | `profi` | NeoGS on the ZX Bus |
 | ZX Evolution: BaseConf | `pentevo` | NeoGS on the ZX Bus |
@@ -15,9 +14,9 @@ Sinclair-family driver this site runs as one core:
 | SAM Coupé | `samcoupe` | |
 
 The core carries the rest of the family too — `spectrum`, `spec128`, the `+2`,
-`+2a` and `+3`, `atm`, `atmtb2`, `scorpio`, `scorpiontb`, `byte`, the Didaktik
-and HC clones, `tk90x` — which nothing here launches; the site plays a plain
-Spectrum release on Unreal Speccy Portable.
+`+2a` and `+3`, `atm`, `atmtb2`, `scorpio`, `scorpiontb`, `scorpiongmx`, `byte`,
+the Didaktik and HC clones, `tk90x` — which nothing here launches; the site
+plays those releases on ZX-M8XXX (`htdocs/libs/zxm8/`).
 
 `mame-loader.js` fetches the files a machine opens, puts them in the Emscripten
 filesystem and starts the core. It keeps a versioned IndexedDB cache of

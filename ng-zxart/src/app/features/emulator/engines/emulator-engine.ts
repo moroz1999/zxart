@@ -1,16 +1,13 @@
 export type EmulatorType =
-  | 'usp'
   | 'zx81'
   | 'tsconf'
   | 'samcoupe'
   | 'zxnext'
-  | 'scorpion'
   | 'atm'
   | 'profi'
   | 'pentevo'
   | 'sprinter'
-  | 'timex2048'
-  | 'timex2068';
+  | 'zxm8';
 
 /**
  * The emulator ids the frontend can actually start. The backend resolves an
@@ -19,9 +16,8 @@ export type EmulatorType =
  * that is added has to become playable everywhere at once.
  */
 export const SUPPORTED_EMULATOR_TYPES: ReadonlyArray<EmulatorType> = [
-  'usp', 'zx81', 'tsconf', 'samcoupe', 'zxnext',
-  'scorpion', 'atm', 'profi', 'pentevo', 'sprinter',
-  'timex2048', 'timex2068',
+  'zx81', 'tsconf', 'samcoupe', 'zxnext',
+  'atm', 'profi', 'pentevo', 'sprinter', 'zxm8',
 ];
 
 /** Narrows what the backend said to an emulator this build can start. */
@@ -29,7 +25,21 @@ export function toSupportedEmulatorType(type: string | null | undefined): Emulat
   return type && SUPPORTED_EMULATOR_TYPES.includes(type as EmulatorType) ? (type as EmulatorType) : null;
 }
 
-export type ScreenshotFormat = 'standard' | 'gigascreen';
+/** Screen dump formats the screenshot upload accepts. */
+export type ScreenshotFormat = 'standard' | 'gigascreen' | 's80' | 's81';
+
+/**
+ * Which Spectrum screen a screenshot is taken of: the one the machine shows,
+ * the 48K screen (page 5), the 128K shadow screen (page 7), or both of them
+ * as a gigascreen.
+ */
+export type ScreenSelection = 'shown' | '48' | '128' | 'giga';
+
+/** A screen dump and the format it is uploaded as. */
+export interface EmulatorScreenshot {
+  readonly data: Blob;
+  readonly format: ScreenshotFormat;
+}
 
 /** Extras a release can carry into an engine beyond the file to load. */
 export interface EmulatorStartOptions {
@@ -51,6 +61,12 @@ export interface EmulatorStartOptions {
    * parameters, for the dialog to show in place of a bare "loading".
    */
   onStatus?: (key: string, params?: Record<string, unknown>) => void;
+
+  /**
+   * The screenshot key pressed where the page does not hear it — inside an
+   * engine's own frame, which keeps the keyboard to itself.
+   */
+  onScreenshotKey?: () => void;
 }
 
 export interface EmulatorEngine {
@@ -82,7 +98,13 @@ export interface EmulatorEngine {
 
   destroy(): void;
 
-  captureScreenshot?(format: ScreenshotFormat): Promise<Blob | null>;
+  /**
+   * The screens the person may choose between before taking a screenshot;
+   * empty or absent when the engine takes one screen only.
+   */
+  readonly screenSelections?: ReadonlyArray<ScreenSelection>;
+
+  captureScreenshot?(selection: ScreenSelection): Promise<EmulatorScreenshot | null>;
 }
 
 export interface EmscriptenModuleConfig {

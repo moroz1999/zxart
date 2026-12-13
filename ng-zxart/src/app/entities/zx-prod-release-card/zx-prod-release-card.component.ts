@@ -163,7 +163,7 @@ export class ZxProdReleaseCardComponent implements OnChanges, OnInit {
       emulatorType: type,
       fileUrl: this.release.playUrl,
       launchFilePath: this.release.launchFilePath ?? undefined,
-      hardware: this.release.hardwareRequired,
+      hardware: this.release.runsOnHardware,
       uploadElementId: this.screenshotUploadElementId ?? undefined,
       canScreenshot: this.canUploadScreenshot,
     });

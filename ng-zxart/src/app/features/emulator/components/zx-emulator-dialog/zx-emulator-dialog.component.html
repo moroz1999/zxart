@@ -26,12 +26,12 @@
       <zx-ext-links [links]="homepageLinks"></zx-ext-links>
     </span>
     <zx-button-controls align="end" class="zx-emulator-dialog__controls">
-      <label *ngIf="showScreenshotControls" class="zx-emulator-dialog__selector">
+      <label *ngIf="screenSelections.length" class="zx-emulator-dialog__selector">
         <span appText="label" tone="muted">{{ 'emulator.screenshot-format-label' | translate }}</span>
         <select [(ngModel)]="screenshotSelection">
-          <option value="48">48</option>
-          <option value="128">128</option>
-          <option value="giga">giga</option>
+          <option *ngFor="let selection of screenSelections" [value]="selection">{{
+            'emulator.screenshot-selection.' + selection | translate
+          }}</option>
         </select>
       </label>
       <zx-button *ngIf="canRestart" color="outlined" (click)="restart()">{{ 'emulator.restart' | translate }}</zx-button>

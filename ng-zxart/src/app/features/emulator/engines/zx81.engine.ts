@@ -1,4 +1,4 @@
-import {EmulatorEngine, EmulatorType, ScreenshotFormat} from './emulator-engine';
+import {EmulatorEngine, EmulatorScreenshot, EmulatorType} from './emulator-engine';
 
 const SCRIPT_URL = '/libs/zx81/zx81_emu.js';
 const ROM_URL = '/libs/zx81/roms/zx81.rom';
@@ -59,7 +59,7 @@ export class Zx81Engine implements EmulatorEngine {
     });
   }
 
-  captureScreenshot(_format: ScreenshotFormat): Promise<Blob | null> {
+  captureScreenshot(): Promise<EmulatorScreenshot | null> {
     if (!this.emulatorUi) {
       return Promise.resolve(null);
     }
@@ -82,7 +82,7 @@ export class Zx81Engine implements EmulatorEngine {
         col++;
       }
     }
-    return Promise.resolve(new Blob([output]));
+    return Promise.resolve({data: new Blob([output]), format: 's81'});
   }
 
   setFullscreen(): void {

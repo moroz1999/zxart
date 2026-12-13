@@ -11,7 +11,7 @@ use ZxArt\Prods\Rest\ProdReleaseRestDto;
 readonly class ProdReleaseDto
 {
     /**
-     * @param string[]               $hardwareRequired
+     * @param string[]               $runsOnHardware
      * @param ProdLanguageInfoDto[]  $languages
      * @param ProdHardwareInfoDto[]  $hardware
      * @param ProdGroupRefDto[]      $releaseBy
@@ -27,7 +27,7 @@ readonly class ProdReleaseDto
         public string $version,
         public string $releaseType,
         public ?string $releaseTypeLabel,
-        public array $hardwareRequired,
+        public array $runsOnHardware,
         public string $description,
         public bool $isRealtime,
         public ?ProdPartyInfoDto $party,

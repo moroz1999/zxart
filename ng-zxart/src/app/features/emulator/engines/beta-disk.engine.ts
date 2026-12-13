@@ -5,7 +5,6 @@ import {
   MameMachine,
   PENTEVO_MACHINE,
   PROFI_MACHINE,
-  SCORPION_MACHINE,
   SPRINTER_MACHINE,
 } from './mame-machine';
 import {extensionOf, fetchReleaseFiles} from './release-files';
@@ -19,11 +18,10 @@ import {padTrdImage} from './trd-image';
  *
  * They differ only in which MAME driver they are and what is plugged into
  * them — all of that is in the machine profile — so one engine runs them all.
- * What they share is the Beta Disk: a Scorpion, an ATM Turbo, a Profi, a ZX
- * Evolution and a Sprinter all boot TR-DOS off `flop1`.
+ * What they share is the Beta Disk: an ATM Turbo, a Profi, a ZX Evolution and
+ * a Sprinter all boot TR-DOS off `flop1`.
  */
 const MACHINES: Record<string, MameMachine> = {
-  scorpion: SCORPION_MACHINE,
   atm: ATM_MACHINE,
   profi: PROFI_MACHINE,
   pentevo: PENTEVO_MACHINE,
@@ -31,7 +29,7 @@ const MACHINES: Record<string, MameMachine> = {
 };
 
 /** The engine ids this engine answers for. */
-export type BetaDiskEmulator = 'scorpion' | 'atm' | 'profi' | 'pentevo' | 'sprinter';
+export type BetaDiskEmulator = 'atm' | 'profi' | 'pentevo' | 'sprinter';
 
 export class BetaDiskEngine extends MameEngine {
   readonly type: EmulatorType;

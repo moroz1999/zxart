@@ -25,8 +25,8 @@ import {ZxBreakpoints} from '../../../../shared/breakpoints';
 import {SvgIconRegistryService} from 'angular-svg-icon';
 import {environment} from '../../../../../environments/environment';
 
-const DISK_FORMATS = new Set(['dsk', 'trd', 'scl', 'fdi', 'udi', 'td0', 'mgt', 'opd', 'mld', 'mbd', 'img', 'sad', 'd40', 'd80', 'cpm']);
-const TAPE_FORMATS = new Set(['tzx', 'tap', 'mdr', 'p', 'o']);
+const DISK_FORMATS = new Set(['dsk', 'trd', 'scl', 'fdi', 'udi', 'td0', 'mgt', 'opd', 'mld', 'mbd', 'img', 'sad', 'd40', 'd80', 'cpm', 'win']);
+const TAPE_FORMATS = new Set(['tzx', 'tap', 'mdr', 'mdv', 'p', 'o']);
 
 interface LabeledOption {
   code: string;

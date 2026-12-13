@@ -30,7 +30,7 @@ class EmulatorResolverServiceTest extends TestCase
         $catalog->method('getCategoryOf')->willReturnCallback(
             static fn(string $code): ?HardwareGroup => match (true) {
                 in_array($code, ['ay', 'beeper', 'gs', 'ngs', 'ts'], true) => HardwareGroup::SOUND,
-                in_array($code, ['zx48', 'zx128', 'pentagon128', 'pentagon2666', 'timex2048', 'timex2068', 'samcoupe', 'tsconf', 'zx811', 'atm', 'atm2', 'baseconf', 'scorpion', 'profi', 'sprinter'], true) => HardwareGroup::COMPUTERS,
+                in_array($code, ['zx48', 'zx128', 'pentagon128', 'pentagon2666', 'timex2048', 'timex2068', 'samcoupe', 'tsconf', 'zx811', 'atm', 'atm2', 'baseconf', 'scorpion', 'scorpion1024', 'profi', 'sprinter'], true) => HardwareGroup::COMPUTERS,
                 in_array($code, ['tape'], true) => HardwareGroup::STORAGE,
                 default => null,
             },
@@ -41,82 +41,65 @@ class EmulatorResolverServiceTest extends TestCase
 
     public function testASpectrumReleaseResolvesFromItsFormatAlone(): void
     {
-        // no hardware at all: the fallback matches on the extension, which is why
+        // no hardware at all: ZX-M8XXX matches on the extension, which is why
         // a release carrying no codes is still playable
-        $this->assertSame('usp', $this->service->resolveEmulator([], ['tap']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator([], ['tap']));
     }
 
     public function testTheMachineDoesNotHaveToBeStatedForASpectrumRelease(): void
     {
-        $this->assertSame('usp', $this->service->resolveEmulator(['zx48'], ['tap']));
-        $this->assertSame('usp', $this->service->resolveEmulator(['zx128'], ['tap']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['zx48'], ['tap']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['zx128'], ['tap']));
     }
 
     public function testAMachineOfItsOwnFamilyWins(): void
     {
-        $this->assertSame('samcoupe', $this->service->resolveEmulator(['samcoupe'], ['dsk']));
         $this->assertSame('zx81', $this->service->resolveEmulator(['zx811'], ['p']));
         $this->assertSame('tsconf', $this->service->resolveEmulator(['tsconf'], ['spg']));
     }
 
     /**
-     * General Sound plays on the machines carrying a NeoGS and nowhere else, so
-     * a release resolving to one of the others and having no second way to be
-     * heard is not offered at all.
+     * ZX-M8XXX takes every Spectrum format, the disks of the interfaces it
+     * emulates and the Timex cartridge included.
      */
-    public function testAReleaseWhoseOnlySoundIsUnsupportedIsNotPlayable(): void
+    public function testZxm8TakesTheSpectrumFormats(): void
     {
-        $this->assertSame('usp', $this->service->resolveEmulator([], ['tap']));
-        // A tape reaches no machine here that has a NeoGS, so there is nowhere
-        // for the track to be heard.
-        $this->assertNull($this->service->resolveEmulator(['gs'], ['tap']));
+        foreach (['tap', 'tzx', 'sna', 'z80', 'szx', 'trd', 'scl', 'udi', 'dsk', 'mgt', 'opd', 'mdr', 'kdi', 'd80'] as $format) {
+            $this->assertSame('zxm8', $this->service->resolveEmulator([], [$format]), $format);
+        }
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['timex2068'], ['dck']));
     }
 
     /**
-     * The machines MAME runs carry a NeoGS, so a General Sound track is the
-     * reason to play them rather than a reason to hide them.
+     * General Sound plays where a General Sound is fitted — ZX-M8XXX fits one
+     * to any Spectrum, so a General Sound track needs no MAME machine.
      */
-    public function testAGeneralSoundReleaseIsPlayableOnAMachineCarryingANeoGs(): void
+    public function testAGeneralSoundReleaseIsPlayable(): void
     {
-        $this->assertSame('scorpion', $this->service->resolveEmulator(['scorpion', 'gs'], ['trd']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['gs'], ['tap']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['gs'], ['trd']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['ngs'], ['scl']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['pentagon128', 'gs'], ['trd']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['scorpion', 'gs'], ['trd']));
         $this->assertSame('tsconf', $this->service->resolveEmulator(['tsconf', 'gs'], ['spg']));
         $this->assertSame('profi', $this->service->resolveEmulator(['profi', 'ngs'], ['scl']));
     }
 
-    /**
-     * A General Sound disk that named no machine of its own, or named a plain
-     * Spectrum clone, is Spectrum software with a sound card — so it goes to
-     * the Scorpion GMX rather than to the fallback, which has no General Sound.
-     */
-    public function testAGeneralSoundDiskWithoutAMachineGoesToTheScorpion(): void
+    /** TurboSound the same: ZX-M8XXX fits the second AY, on a disk or a tape. */
+    public function testATurboSoundReleaseGoesToZxm8(): void
     {
-        $this->assertSame('scorpion', $this->service->resolveEmulator(['gs'], ['trd']));
-        $this->assertSame('scorpion', $this->service->resolveEmulator(['ngs'], ['scl']));
-        $this->assertSame('scorpion', $this->service->resolveEmulator(['pentagon128', 'gs'], ['trd']));
-    }
-
-    /**
-     * A TurboSound disk goes the same way: the Spectrum fallback has no second
-     * AY, and a machine that can be fitted with one plays the whole track.
-     */
-    public function testATurboSoundDiskWithoutAMachineGoesToTheScorpion(): void
-    {
-        $this->assertSame('scorpion', $this->service->resolveEmulator(['ts'], ['trd']));
-        $this->assertSame('scorpion', $this->service->resolveEmulator(['pentagon128', 'ay', 'ts'], ['scl']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['ts'], ['trd']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['pentagon128', 'ay', 'ts'], ['scl']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['ts'], ['z80']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['ts'], ['tap']));
         // A machine of its own still wins, and takes a second AY there.
         $this->assertSame('atm', $this->service->resolveEmulator(['atm2', 'ts'], ['trd']));
-        // A snapshot the snapshot device runs on its own, so that reaches MAME too.
-        $this->assertSame('scorpion', $this->service->resolveEmulator(['ts'], ['z80']));
-        // A tape MAME cannot start unattended, so the fallback keeps it.
-        $this->assertSame('usp', $this->service->resolveEmulator(['ts'], ['tap']));
     }
 
     /**
      * A machine of its own still wins, and what happens next is the machine's
      * own doing: the ZX Evolution carries a NeoGS and plays the track, while
-     * the ATM Turbo has no ZX Bus to put one on — so a release whose only
-     * sound is General Sound would run mute there and is not offered, exactly
-     * as the sound rule has always said.
+     * the ATM Turbo has no ZX Bus to put one on.
      */
     public function testAMachineOfItsOwnWinsOverTheGeneralSoundFallback(): void
     {
@@ -129,46 +112,44 @@ class EmulatorResolverServiceTest extends TestCase
     }
 
     /**
-     * Any other sound in the set is a way for the release to be heard, so the
-     * unsupported one only costs its own track. This is what the effective set
-     * routinely produces: release 598464 states no sound of its own and inherits
-     * `ay`, `gs` and `ngs` together from production 598457 ("Hi-Color Hero+").
+     * This is what the effective set routinely produces: release 598464 states
+     * no sound of its own and inherits `ay`, `gs` and `ngs` together from
+     * production 598457 ("Hi-Color Hero+"). ZX-M8XXX plays them all, on the
+     * Timex the release names first.
      */
-    public function testUnsupportedSoundAlongsideOtherSoundKeepsTheReleasePlayable(): void
+    public function testSeveralMachinesAndSoundsStayOnZxm8(): void
     {
-        // On a disk it does better than stay playable: the Scorpion GMX plays
-        // the AY and the General Sound both.
-        $this->assertSame('scorpion', $this->service->resolveEmulator(['ay', 'gs', 'pentagon128'], ['tap', 'scl']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['ay', 'gs', 'pentagon128'], ['tap', 'scl']));
         $this->assertSame(
-            'timex2048',
+            'zxm8',
             $this->service->resolveEmulator(['timex2048', 'timex2068', 'pentagon128', 'tape', 'ay', 'gs', 'ngs'], ['tap']),
         );
     }
 
     /**
-     * A TR-DOS disk is a Spectrum release by format, so the Spectrum fallback
-     * would swallow it — only the machine says the memory, video and disk
-     * system of that machine have to be emulated.
+     * A TR-DOS disk is a Spectrum release by format, so ZX-M8XXX would swallow
+     * it — only the machine says the memory, video and disk system of a machine
+     * it does not emulate are needed. The Scorpion it does emulate.
      */
-    public function testAMachineOfItsOwnWinsOverTheSpectrumFallbackForADisk(): void
+    public function testAMachineOnlyMameHasWinsForADisk(): void
     {
         $this->assertSame('pentevo', $this->service->resolveEmulator(['baseconf'], ['trd']));
         $this->assertSame('atm', $this->service->resolveEmulator(['atm'], ['trd']));
         $this->assertSame('atm', $this->service->resolveEmulator(['atm2'], ['scl']));
-        $this->assertSame('scorpion', $this->service->resolveEmulator(['scorpion'], ['scl']));
         $this->assertSame('sprinter', $this->service->resolveEmulator(['sprinter'], ['trd']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['scorpion'], ['scl']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['scorpion1024'], ['trd']));
     }
 
     /**
      * These machines start a disk or a snapshot by themselves. A tape they
      * cannot: MAME would come up at BASIC with it in the deck, so the release
-     * goes to the Spectrum fallback, which loads it.
+     * goes to ZX-M8XXX, which loads it.
      */
     public function testAMachineOfItsOwnTakesADiskOrASnapshotButNotATape(): void
     {
-        $this->assertSame('scorpion', $this->service->resolveEmulator(['scorpion'], ['z80']));
         $this->assertSame('atm', $this->service->resolveEmulator(['atm'], ['sna']));
-        $this->assertSame('usp', $this->service->resolveEmulator(['atm'], ['tap']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['atm'], ['tap']));
     }
 
     /**
@@ -180,29 +161,43 @@ class EmulatorResolverServiceTest extends TestCase
     {
         $this->assertNull($this->service->resolveEmulator(['pentagon2666'], ['trd']));
         $this->assertNull($this->service->resolveEmulator(['pentagon2666', 'ay'], ['tap', 'scl']));
-        $this->assertSame('usp', $this->service->resolveEmulator(['pentagon2666', 'zx128'], ['tap']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['pentagon2666', 'zx128'], ['tap']));
         $this->assertSame('tsconf', $this->service->resolveEmulator(['pentagon2666', 'tsconf'], ['spg']));
     }
 
     /**
-     * A Timex is a Spectrum by format, so the USP fallback would swallow it —
-     * only the machine says the SCLD video modes have to be emulated, and each
-     * model is its own emulator id because JSSpeccy boots one machine.
+     * The SAM Coupé plays on ZX-M8XXX's SAM core, in the formats that core
+     * opens; a release only in another floppy format, or a Pro-DOS CP/M disk,
+     * stays on MAME. A SAD disk is the SAM's alone, so it needs no code.
      */
-    public function testATimexMachineWinsOverTheSpectrumFallback(): void
+    public function testTheSamGoesToZxm8InTheFormatsItOpens(): void
     {
-        $this->assertSame('timex2048', $this->service->resolveEmulator(['timex2048'], ['tap']));
-        $this->assertSame('timex2068', $this->service->resolveEmulator(['timex2068'], ['tzx']));
-        $this->assertSame('timex2048', $this->service->resolveEmulator(['zx48', 'timex2048'], ['z80']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['samcoupe'], ['dsk']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['samcoupe'], ['mgt']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['samcoupe', 'saa'], ['tzx']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator([], ['sad']));
+        $this->assertSame('samcoupe', $this->service->resolveEmulator(['samcoupe'], ['td0']));
+        $this->assertSame('samcoupe', $this->service->resolveEmulator(['samcoupe'], ['cpm']));
     }
 
     /**
-     * Cartridges are the Timex-only format, and JSSpeccy cannot load them, so a
-     * release distributed as one alone stays unplayable.
+     * The Sinclair QL: a cartridge or a
+     * hard disk by its format alone, a floppy image only with the QL's code.
      */
-    public function testATimexCartridgeIsNotPlayable(): void
+    public function testTheQlGoesToZxm8(): void
     {
-        $this->assertNull($this->service->resolveEmulator(['timex2068'], ['dck']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['sinclairql'], ['mdv']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['sinclairql'], ['img']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator([], ['win']));
+        $this->assertNull($this->service->resolveEmulator([], ['img']));
+    }
+
+    /** The Timex machines, their cartridges included, are ZX-M8XXX's too. */
+    public function testATimexReleaseGoesToZxm8(): void
+    {
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['timex2048'], ['tap']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['timex2068'], ['tzx']));
+        $this->assertSame('zxm8', $this->service->resolveEmulator(['zx48', 'timex2048'], ['z80']));
     }
 
     public function testAFormatNoEmulatorHandlesResolvesToNothing(): void
@@ -225,8 +220,8 @@ class EmulatorResolverServiceTest extends TestCase
     }
 
     /**
-     * A tape on a Next is a Next release, so it must not fall through to the
-     * Spectrum fallback: playing it there would run it on the wrong machine.
+     * A tape on a Next is a Next release, so it must not fall through to
+     * ZX-M8XXX: playing it there would run it on the wrong machine.
      */
     public function testANextTapeDoesNotFallThroughToTheSpectrum(): void
     {
@@ -235,7 +230,7 @@ class EmulatorResolverServiceTest extends TestCase
 
     public function testOnlyWholeArchiveEmulatorsAreHandedTheReleaseFile(): void
     {
-        $this->assertTrue($this->service->servesWholeArchive('usp'));
+        $this->assertTrue($this->service->servesWholeArchive('zxm8'));
         $this->assertTrue($this->service->servesWholeArchive('zxnext'));
         $this->assertTrue($this->service->servesWholeArchive('tsconf'));
         $this->assertFalse($this->service->servesWholeArchive('samcoupe'));

@@ -24,11 +24,15 @@ final class ReleaseFormatsProvider
             'd40',
             'd80',
             'cpm',
+            // Sinclair QL: a hard disk image (QLWA)
+            'win',
         ],
         'tape' => [
             'tzx',
             'tap',
             'mdr',
+            // Sinclair QL: a microdrive cartridge (QLAY)
+            'mdv',
             'p',
             'o',
         ],

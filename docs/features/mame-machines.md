@@ -11,14 +11,13 @@ beside it is generated; read it before changing anything in there.
 | --- | --- | --- |
 | `zxnext` | `tbblue` | ZX Spectrum Next — see [zx-next-emulator.md](zx-next-emulator.md) |
 | `tsconf` | `tsconf2` | TSConf — see [tsconf-emulator.md](tsconf-emulator.md) |
-| `samcoupe` | `samcoupe` | SAM Coupé |
-| `scorpion` | `scorpiongmx` | Scorpion GMX, with SMUC and NeoGS |
+| `samcoupe` | `samcoupe` | SAM Coupé, in the formats ZX-M8XXX does not open |
 | `atm` | `atmtb2plus` | ATM Turbo 2+ |
 | `profi` | `profi` | Profi, with NeoGS |
 | `pentevo` | `pentevo` | ZX Evolution: BaseConf, with NeoGS |
 | `sprinter` | `sprinter` | Sprinter Sp2000, with NeoGS |
 
-One core is the point: a visitor who plays a Scorpion release and then a Next
+One core is the point: a visitor who plays an ATM release and then a Next
 one downloads 34 MB once, and the loader keeps it and the ROM archives in
 IndexedDB, so the second play costs nothing.
 
@@ -38,8 +37,8 @@ dialog is tried there first.
 pixels. It is kept to exactly what the reference pages carry, because those are
 what each machine is known to boot with.
 
-**A machine that opens on a boot menu waits for the person.** The Scorpion and
-the ATM Turbo come up on a device list with TR-DOS already under the cursor, so
+**A machine that opens on a boot menu waits for the person.** The ATM Turbo
+comes up on a device list with TR-DOS already under the cursor, so
 Enter starts the disk; the ZX Evolution opens the EVO Reset Service, where `2`
 is TR-DOS boot. Nothing presses these: MAME's `-autoboot_command` types through
 its natural keyboard, and a menu living in ROM reads the key matrix directly,
@@ -53,8 +52,8 @@ canvas. An engine of its own supplies only the profile and a `prepare()` that
 says what this play hands the machine: files to mount, the switches naming
 them, and which saved NVRAM directory to come up in.
 
-`beta-disk.engine.ts` is one engine for five machines. A Scorpion, an ATM
-Turbo, a Profi, a ZX Evolution and a Sprinter differ only in their profile, and
+`beta-disk.engine.ts` is one engine for four machines. An ATM Turbo, a
+Profi, a ZX Evolution and a Sprinter differ only in their profile, and
 all of them boot TR-DOS off `flop1`, so what is left to write is which device
 the launch file goes on — and that is decided by its extension, not by the
 machine.
@@ -106,10 +105,9 @@ takes each card:
 
 A release naming neither keeps the single AY the machine was born with.
 
-Two machines carry a NeoGS whatever the release wants, and that is in their
-`args` rather than in `neoGsArgs`: the **Scorpion GMX**, where it is standard
-kit, and the **TSConf**, where the card has to be there because the machine's
-own SD card is `hard1` only while it is. The **ATM Turbo** cannot take one at all:
+The **TSConf** carries a NeoGS whatever the release wants, and that is in its
+`args` rather than in `neoGsArgs`: the card has to be there because the
+machine's own SD card is `hard1` only while it is. The **ATM Turbo** cannot take one at all:
 it has no ZX Bus, which is why an ATM release wanting General Sound is sent to
 the ZX Evolution instead — the two are compatible and that one has the bus. See
 [release.md](release.md#emulator-launch-capability).

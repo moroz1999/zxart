@@ -18,26 +18,18 @@ final class EmulatorResolverService
     private const array UNSUPPORTED_HARDWARE = ['gs', 'ngs'];
 
     /**
-     * The emulators carrying a NeoGS, which is what a General Sound soundtrack
-     * plays on. Every one of them is a MAME machine with a ZX Bus to plug the
-     * card into; the ATM Turbo has no such bus, and the Spectrum, ZX81, SAM and
-     * Next emulators have no General Sound at all.
+     * The emulators carrying a General Sound. ZX-M8XXX fits one to whatever
+     * Spectrum it plays; the MAME machines have a ZX Bus to plug a NeoGS into.
+     * The ATM Turbo has no such bus, and the ZX81 and Next emulators and MAME's
+     * SAM have no General Sound at all.
      */
-    private const array GENERAL_SOUND_EMULATORS = ['tsconf', 'scorpion', 'profi', 'pentevo', 'sprinter'];
-
-    /**
-     * Sound only the MAME machines here can produce: the NeoGS, and the second
-     * AY of a TurboSound. The Spectrum fallback has neither, so a release
-     * wanting one is better off on a machine that can be fitted with it — see
-     * {@see matchEmulator()}.
-     */
-    private const array MAME_SOUND_HARDWARE = ['gs', 'ngs', 'ts'];
+    private const array GENERAL_SOUND_EMULATORS = ['zxm8', 'tsconf', 'profi', 'pentevo', 'sprinter'];
 
     /**
      * Machines none of the cores here can be. Without this a release needing
      * one falls through to the Spectrum fallback on its format alone and is
      * offered as a machine it is not: the Pentagon 2.666 has memory, video and
-     * a turbo of its own that neither MAME nor Unreal Speccy Portable
+     * a turbo of its own that neither MAME nor ZX-M8XXX
      * emulates.
      *
      * Like General Sound it only decides playability when no other machine is
@@ -45,11 +37,22 @@ final class EmulatorResolverService
      */
     private const array UNSUPPORTED_MACHINES = ['pentagon2666'];
 
+    /**
+     * The SAM Coupé formats ZX-M8XXX plays on its SAM core: its disks and its
+     * tapes. The rest of what MAME opens (other floppy formats, Pro-DOS CP/M)
+     * stays on MAME.
+     */
+    private const array ZXM8_SAM_EXTENSIONS = ['mgt', 'sad', 'dsk', 'tap', 'tzx'];
+
+    /**
+     * The Sinclair QL on ZX-M8XXX's QL core: a microdrive cartridge (QLAY), a
+     * hard disk (QLWA) or a floppy. A floppy image is an `img`, which is any
+     * machine's, so only the QL's own code makes it a QL one.
+     */
+    private const array ZXM8_QL_EXTENSIONS = ['mdv', 'win', 'img'];
+
     /** What a TR-DOS machine here starts by itself: a disk, or a snapshot. */
     private const array TRDOS_MACHINE_EXTENSIONS = ['trd', 'scl', 'z80', 'sna'];
-
-    /** Snapshots and tapes JSSpeccy loads; it has no cartridge (dck) support. */
-    private const array JSSPECCY_EXTENSIONS = ['tap', 'tzx', 'z80', 'sna', 'szx'];
 
     private const array EMULATORS = [
         'zx80' => [
@@ -68,11 +71,7 @@ final class EmulatorResolverService
         // the snapshot device loads into memory and runs on its own. A tape is
         // absent on purpose: MAME would come up at BASIC with the tape in the
         // deck and nothing to press play, so such a release is better off on
-        // the Spectrum fallback, which loads it.
-        'scorpion' => [
-            'hardware' => ['scorpion', 'scorpion1024'],
-            'extensions' => self::TRDOS_MACHINE_EXTENSIONS,
-        ],
+        // the Spectrum emulator, which loads it.
         'atm' => [
             'hardware' => ['atm', 'atm2'],
             'extensions' => self::TRDOS_MACHINE_EXTENSIONS,
@@ -94,9 +93,21 @@ final class EmulatorResolverService
             'hardware' => ['samcoupe'],
             'extensions' => ['tzx', 'tap', 'blk', 'mfi', 'dfi', 'mfm', 'td0', 'imd', '86f', 'd77', 'd88', 'ldd', 'cqm', 'cqi', 'dsk', 'mgt', 'sad', 'cpm'],
         ],
-        'usp' => [
+        // ZX-M8XXX: every Spectrum, its clones and their interfaces — the
+        // 16K to the +3, Pentagons, Scorpions, the Timex machines, TK90X,
+        // Didaktik, HC-2000; Beta Disk, +D, DISCiPLE, Opus, Interface 1,
+        // Kempston Disc, FDD 3000 — and the SAM Coupé and the Sinclair QL on
+        // cores of their own. It is handed the release file whole and picks
+        // what to run itself — see {@see servesWholeArchive()}.
+        'zxm8' => [
             'hardware' => [],
-            'extensions' => ['trd', 'tap', 'z80', 'sna', 'tzx', 'scl'],
+            'extensions' => [
+                'tap', 'tzx', 'sna', 'z80', 'szx', 'trd', 'scl', 'udi', 'dsk',
+                'mgt', 'opd', 'opu', 'd80', 'd40', 'mdr', 'kdi', 'dck',
+                // a SAM disk, and the QL's cartridge and hard disk: these
+                // formats are those machines' alone, so they need no code
+                'sad', 'mdv', 'win',
+            ],
         ],
         // What NextZXOS itself can launch from its Browser. The release's
         // archive is the carrier, not a launch target, so no container type
@@ -107,15 +118,6 @@ final class EmulatorResolverService
         'zxnext' => [
             'hardware' => ['zxnext'],
             'extensions' => ['nex', 'dot', 'bas', 'snx', 'b', 'tap', 'tzx'],
-        ],
-        // JSSpeccy boots one machine, so each Timex model is its own emulator id
-        'timex2048' => [
-            'hardware' => ['timex2048'],
-            'extensions' => self::JSSPECCY_EXTENSIONS,
-        ],
-        'timex2068' => [
-            'hardware' => ['timex2068'],
-            'extensions' => self::JSSPECCY_EXTENSIONS,
         ],
     ];
 
@@ -152,8 +154,8 @@ final class EmulatorResolverService
 
     /**
      * The machine the release runs on, by what it needs and what it is packed
-     * as. The order is the priority: a machine naming itself wins over the
-     * Spectrum fallback that any Spectrum format would also match.
+     * as. The order is the priority: a machine ZX-M8XXX does not emulate wins
+     * over it, though any Spectrum format would also match it.
      *
      * @param string[] $hardwareRequired
      * @param string[] $releaseFormats
@@ -169,8 +171,18 @@ final class EmulatorResolverService
         if ($this->matchHardware($hardwareRequired, 'tsconf')) {
             return 'tsconf';
         }
+        // The SAM and the QL on ZX-M8XXX's own cores; a SAM release only in a
+        // format it does not open goes to MAME
+        if (in_array('samcoupe', $hardwareRequired, true)
+            && array_intersect($releaseFormats, self::ZXM8_SAM_EXTENSIONS)) {
+            return 'zxm8';
+        }
         if ($this->matchHardwareAndFormat($hardwareRequired, $releaseFormats, 'samcoupe')) {
             return 'samcoupe';
+        }
+        if (in_array('sinclairql', $hardwareRequired, true)
+            && array_intersect($releaseFormats, self::ZXM8_QL_EXTENSIONS)) {
+            return 'zxm8';
         }
         // An ATM release with a General Sound track runs on the ZX Evolution
         // instead: the two are compatible, and the ATM Turbo is the one
@@ -181,11 +193,11 @@ final class EmulatorResolverService
         ) {
             return 'pentevo';
         }
-        // The TR-DOS machines, each on its own disk. They come before the
-        // Spectrum fallback for the same reason Timex does: their releases are
-        // Spectrum releases by format, and only the machine says the memory,
-        // video and disk system of that machine have to be emulated.
-        foreach (['scorpion', 'atm', 'profi', 'pentevo', 'sprinter'] as $machine) {
+        // The TR-DOS machines only MAME has, each on its own disk. They come
+        // before ZX-M8XXX: their releases are Spectrum releases by format, and
+        // only the machine says the memory, video and disk system of that
+        // machine have to be emulated.
+        foreach (['atm', 'profi', 'pentevo', 'sprinter'] as $machine) {
             if ($this->matchHardwareAndFormat($hardwareRequired, $releaseFormats, $machine)) {
                 return $machine;
             }
@@ -198,27 +210,10 @@ final class EmulatorResolverService
         if ($this->matchHardware($hardwareRequired, 'zxnext')) {
             return 'zxnext';
         }
-        // Before the USP fallback: a Timex release is a Spectrum release by format,
-        // and only its machine says the SCLD modes have to be emulated
-        if ($this->matchHardwareAndFormat($hardwareRequired, $releaseFormats, 'timex2048')) {
-            return 'timex2048';
-        }
-        if ($this->matchHardwareAndFormat($hardwareRequired, $releaseFormats, 'timex2068')) {
-            return 'timex2068';
-        }
-        // A release that named no machine of its own but wants a sound card
-        // the fallback has not is Spectrum software with an extension, and the
-        // Scorpion GMX is the machine here that takes both cards and runs that
-        // software. Last of the machines, so a release that did name one keeps
-        // it — an ATM release stays on the ATM and is fitted there instead.
-        if (
-            array_intersect($hardwareRequired, self::MAME_SOUND_HARDWARE)
-            && $this->matchFormat($releaseFormats, 'scorpion')
-        ) {
-            return 'scorpion';
-        }
-        if ($this->matchFormat($releaseFormats, 'usp')) {
-            return 'usp';
+        // Everything else in a Spectrum format: ZX-M8XXX sets the machine and
+        // its interfaces up from the release's hardware codes
+        if ($this->matchFormat($releaseFormats, 'zxm8')) {
+            return 'zxm8';
         }
 
         return null;
@@ -231,13 +226,14 @@ final class EmulatorResolverService
 
     /**
      * Whether the emulator is handed the release file whole instead of one
-     * file picked out of it. USP unpacks the archive itself; the Next and
-     * TSConf mount every file on their SD card, because a release's data
-     * files are what the launched program loads at runtime.
+     * file picked out of it. ZX-M8XXX unpacks the archive itself and starts
+     * the launch file (or picks one), with the other disks of a set at hand;
+     * the Next and TSConf mount every file on their SD card, because a
+     * release's data files are what the launched program loads at runtime.
      */
     public function servesWholeArchive(?string $emulator): bool
     {
-        return in_array($emulator, ['usp', 'zxnext', 'tsconf'], true);
+        return in_array($emulator, ['zxm8', 'zxnext', 'tsconf'], true);
     }
 
     /**

@@ -97,17 +97,23 @@ A release can be launched in an emulator when its file type is one that can be
 started and the hardware it needs — its own plus its production's — can be
 emulated:
 
-- **ZX Spectrum**: TRD, TAP, Z80, SNA, TZX, SCL
+- **ZX Spectrum and its clones** — the 16K to the +3, Pentagons, Scorpions,
+  Timex TC2048 and TC2068, TK90X, Didaktik, HC-2000: TAP, TZX, SNA, Z80, SZX,
+  TRD, SCL, UDI, DSK, MGT, OPD, OPU, D80, D40, MDR, KDI and Timex cartridges
+  (DCK). The machine and its add-ons — disk interfaces, sound cards, joysticks,
+  mouse — are set up from the hardware the release names.
+- **SAM Coupé**: MGT, SAD, DSK, TAP, TZX, and on SAM hardware its other floppy
+  formats too.
+- **Sinclair QL**: Microdrive cartridges (MDV) and hard disks (WIN), and floppy
+  images (IMG) on QL hardware.
 - **ZX81**: TZX, P, O, on ZX81 hardware
 - **ZX80**: on ZX80 hardware
 - **TSConf**: SPG, IMG, TRD, SCL, on TSConf hardware
-- **Scorpion, ATM Turbo, Profi, ZX Evolution (BaseConf), Sprinter**: TRD, SCL,
+- **ATM Turbo, Profi, ZX Evolution (BaseConf), Sprinter**: TRD, SCL,
   on that machine's hardware. A disk is what these machines boot; in any other
   format the release is an ordinary Spectrum release and is played as one.
 - **Multiboard**: TAR, on Multiboard hardware
 - **ZX Spectrum Next**: on Next hardware, whatever the file type
-- **Timex**: TAP, TZX, Z80, SNA, SZX, on Timex TC2048 or TC2068 hardware. A
-  cartridge cannot be launched, so a release distributed as one is not playable.
 
 A Next or TSConf release is not opened as a single file: the whole release is
 placed on an SD card first, with its file names and folders intact, so a
@@ -133,14 +139,20 @@ A machine none of the emulators can be — today the Pentagon 2.666 — makes a
 release unplayable when it is the only machine it runs on. Where the release
 also names a machine that can be emulated, only that version is out of reach.
 
-General Sound plays on the machines that carry it — TSConf, Scorpion, Profi,
-ZX Evolution and Sprinter — and nowhere else. A release whose General Sound
+General Sound plays on every Spectrum and clone, and on TSConf, Profi, ZX
+Evolution and Sprinter — not on the ATM Turbo, the ZX80/81, the SAM or the
+Next. A release whose General Sound
 track is its only sound, on any other machine, would run mute and is not
 offered for playing. Where the release also names another sound chip it can
 still be heard, so it stays playable and only the General Sound track is
 missing.
 
 The emulator window names the emulator it runs and links to its home page.
+
+A screenshot (F2) of a Spectrum is its native screen: the one the machine
+shows, either of the two 128K screens, or both together as a gigascreen, as
+chosen in the window. A ZX81 screenshot is its text screen. The SAM and the QL
+take none.
 
 A screenshot taken while playing is filed with whatever was launched: with the
 release when launched from the release, and with the production when launched

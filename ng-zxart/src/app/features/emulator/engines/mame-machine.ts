@@ -106,22 +106,6 @@ export const TSCONF_MACHINE: MameMachine = {
   turboSoundArgs: ['-ay_slot', 'ay_turbosound'],
 };
 
-export const SCORPION_MACHINE: MameMachine = {
-  driver: 'scorpiongmx',
-  width: 704,
-  height: 592,
-  roms: ['scorpiongmx.zip', NEOGS, BETADISK],
-  // The SMUC's saved clock and settings, so the machine comes up configured
-  // rather than at its setup screen.
-  files: [
-    {source: 'nvram/scorpiongmx/zxbus_1_smuc_eeprom', target: 'nvram/scorpiongmx/zxbus_1_smuc_eeprom'},
-    {source: 'nvram/scorpiongmx/zxbus_1_smuc_rtc', target: 'nvram/scorpiongmx/zxbus_1_smuc_rtc'},
-  ],
-  // The NeoGS is standard kit on a GMX, so it stays plugged in.
-  args: ['-zxbus:1', 'smuc', '-zxbus:2', 'neogs'],
-  turboSoundArgs: ['-ay_slot', 'ay_turbosound'],
-};
-
 export const ATM_MACHINE: MameMachine = {
   driver: 'atmtb2plus',
   width: 704,

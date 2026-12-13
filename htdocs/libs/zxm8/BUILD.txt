@@ -1,0 +1,9 @@
+ZX-M8XXX player (https://github.com/Bedazzle/ZX-M8XXX), built with build-player.py
+from Marginal2k's branches merged together:
+  dma-usc            ad3d3f7  (dev + DMA USC, turbo, the .scr screenshot, build-player.py)
+  sam-coupe          9476d3b  (the SAM Coupe core)
+  ql                 9e672f8  (the Sinclair QL core, QLRun's, MIT)
+  spectrum-disk-sets 2fff761
+Built 2026-12-12. Documentation: docs/player.md in the repository.
+Licences: core/ql/LICENSE-QLRun.txt (QLRun, MIT) and the repository's LICENSE.
+The ROMs in roms/ are those of the machines and interfaces, for emulation.

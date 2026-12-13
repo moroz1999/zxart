@@ -18,17 +18,16 @@ import {ZxButtonControlsComponent} from '../../../../shared/ui/zx-button-control
 import {ZxDialogComponent} from '../../../../shared/ui/zx-dialog/zx-dialog.component';
 import {ZxExtLinksComponent, ZxExtLinkDto} from '../../../../shared/ui/zx-ext-links/zx-ext-links.component';
 import {TextDirective} from '../../../../shared/ui/typography/directives/text.directive';
-import {EmulatorEngine, EmulatorType} from '../../engines/emulator-engine';
+import {EmulatorEngine, EmulatorType, ScreenSelection} from '../../engines/emulator-engine';
 import {EmulatorError} from '../../engines/emulator-error';
-import {UspEngine} from '../../engines/usp.engine';
 import {Zx81Engine} from '../../engines/zx81.engine';
 import {TsconfEngine} from '../../engines/tsconf.engine';
 import {SamcoupeEngine} from '../../engines/samcoupe.engine';
 import {ZxNextEngine} from '../../engines/zxnext.engine';
 import {BetaDiskEngine} from '../../engines/beta-disk.engine';
-import {JsSpeccyEngine} from '../../engines/jsspeccy.engine';
+import {Zxm8Engine} from '../../engines/zxm8.engine';
 import {EMULATOR_HOMEPAGES, EmulatorHomepage} from '../../models/emulator-homepage';
-import {EmulatorScreenshotService, UspScreenSelection} from '../../services/emulator-screenshot.service';
+import {EmulatorScreenshotService} from '../../services/emulator-screenshot.service';
 import {AnalyticsService} from '../../../../shared/services/analytics.service';
 
 export interface EmulatorDialogData {
@@ -66,7 +65,7 @@ export class ZxEmulatorDialogComponent implements OnInit, OnDestroy {
   @ViewChild('canvas', {static: true}) canvasRef!: ElementRef<HTMLCanvasElement>;
   @ViewChild('canvasWrap', {static: true}) canvasWrapRef!: ElementRef<HTMLElement>;
 
-  screenshotSelection: UspScreenSelection = '48';
+  screenshotSelection: ScreenSelection = 'shown';
   loading = true;
   error: string | null = null;
   /** What a slow start is doing right now, as a translation key and its parameters. */
@@ -97,8 +96,9 @@ export class ZxEmulatorDialogComponent implements OnInit, OnDestroy {
     return this.engine?.rendersOwnUi ?? false;
   }
 
-  get showScreenshotControls(): boolean {
-    return this.data.emulatorType === 'usp' && !!this.data.canScreenshot;
+  /** The screens the engine lets the person choose between for F2. */
+  get screenSelections(): ReadonlyArray<ScreenSelection> {
+    return this.data.canScreenshot ? this.engine?.screenSelections ?? [] : [];
   }
 
   ngOnInit(): void {
@@ -109,6 +109,7 @@ export class ZxEmulatorDialogComponent implements OnInit, OnDestroy {
       .start(this.canvasRef.nativeElement, this.data.fileUrl, this.canvasWrapRef.nativeElement, {
         launchFilePath: this.data.launchFilePath,
         hardware: this.data.hardware,
+        onScreenshotKey: () => this.takeScreenshot(),
         onStatus: (key, params) => {
           this.statusKey = key;
           this.statusParams = params;
@@ -161,47 +162,39 @@ export class ZxEmulatorDialogComponent implements OnInit, OnDestroy {
       return;
     }
     event.preventDefault();
-    const elementId = this.data.uploadElementId;
+    this.takeScreenshot();
+  }
 
-    if (this.showScreenshotControls) {
-      const fileUrl = this.data.fileUrl;
-      const selection = this.screenshotSelection;
-      setTimeout(() => {
-        this.screenshotService.captureAndUpload(selection, fileUrl, elementId).subscribe({
-          error: err => console.error('Emulator screenshot upload failed:', err),
-        });
-      }, F2_SCREENSHOT_DELAY_MS);
+  private takeScreenshot(): void {
+    const elementId = this.data.uploadElementId;
+    const engine = this.engine;
+    if (!elementId || !this.data.canScreenshot || !engine?.captureScreenshot) {
       return;
     }
-
-    if (this.engine?.captureScreenshot) {
-      setTimeout(() => {
-        this.engine!.captureScreenshot!('standard').then(blob => {
-          if (!blob) {
-            return;
-          }
-          this.screenshotService.uploadBlob(blob, elementId, 's81').subscribe({
-            error: err => console.error('Emulator screenshot upload failed:', err),
-          });
+    const selection = this.screenshotSelection;
+    setTimeout(() => {
+      void engine.captureScreenshot!(selection).then(screenshot => {
+        if (!screenshot) {
+          return;
+        }
+        this.screenshotService.upload(screenshot, elementId).subscribe({
+          error: err => console.error('Emulator screenshot upload failed:', err),
         });
-      }, F2_SCREENSHOT_DELAY_MS);
-    }
+      });
+    }, F2_SCREENSHOT_DELAY_MS);
   }
 
   private createEngine(type: EmulatorType): EmulatorEngine {
     switch (type) {
-      case 'usp': return new UspEngine();
       case 'zx81': return new Zx81Engine();
       case 'tsconf': return new TsconfEngine();
       case 'samcoupe': return new SamcoupeEngine();
       case 'zxnext': return new ZxNextEngine();
-      case 'scorpion':
       case 'atm':
       case 'profi':
       case 'pentevo':
       case 'sprinter': return new BetaDiskEngine(type);
-      case 'timex2048':
-      case 'timex2068': return new JsSpeccyEngine(type);
+      case 'zxm8': return new Zxm8Engine();
     }
   }
 }

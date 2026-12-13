@@ -62,7 +62,7 @@ components:
         - version
         - releaseType
         - releaseTypeLabel
-        - hardwareRequired
+        - runsOnHardware
         - description
         - isRealtime
         - party
@@ -110,8 +110,9 @@ components:
         releaseTypeLabel:
           type: string
           nullable: true
-        hardwareRequired:
+        runsOnHardware:
           type: array
+          description: Hardware codes the release runs on — its own plus those inherited from its production. The emulator is set up from them.
           items:
             type: string
         description:

@@ -23,7 +23,7 @@ use ZxArt\Releases\Rest\ReleaseFileStructureItemRestDto;
 readonly class ReleaseDetailsRestDto
 {
     /**
-     * @param string[]                               $hardwareRequired
+     * @param string[]                               $runsOnHardware
      * @param ProdLanguageInfoRestDto[]              $languages
      * @param ProdHardwareInfoRestDto[]              $hardware the release's own hardware
      * @param ProdHardwareInfoRestDto[]              $prodHardware inherited from the production, minus anything the release repeats
@@ -44,7 +44,7 @@ readonly class ReleaseDetailsRestDto
         public string $version,
         public string $releaseType,
         public ?string $releaseTypeLabel,
-        public array $hardwareRequired,
+        public array $runsOnHardware,
         public string $description,
         public bool $isRealtime,
         public ?ProdPartyInfoRestDto $party,

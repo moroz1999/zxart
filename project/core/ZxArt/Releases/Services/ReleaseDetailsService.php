@@ -90,7 +90,9 @@ readonly class ReleaseDetailsService
             releaseTypeLabel: $release->releaseType !== ''
                 ? $this->infoBuilder->translate('zxRelease.type_' . $release->releaseType)
                 : null,
-            hardwareRequired: $release->hardwareRequired,
+            // the emulator is set up from what the release runs on, not from the
+            // deviations it records
+            runsOnHardware: $release->getRunsOnHardwareCodes(),
             description: $this->descriptionFormatter->decode((string)$release->description),
             isRealtime: $release->isRealtime(),
             party: $this->infoBuilder->buildParty($release),

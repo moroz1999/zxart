@@ -51,7 +51,8 @@ export interface ReleaseDetailsDto {
   version: string;
   releaseType: string;
   releaseTypeLabel: string | null;
-  hardwareRequired: string[];
+  /** What the release runs on — its own codes plus its production's; the emulator is set up from it. */
+  runsOnHardware: string[];
   description: string;
   isRealtime: boolean;
   party: ProdPartyInfoDto | null;

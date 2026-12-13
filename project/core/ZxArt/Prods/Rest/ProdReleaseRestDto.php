@@ -10,7 +10,7 @@ use Symfony\Component\ObjectMapper\Transform\MapCollection;
 readonly class ProdReleaseRestDto
 {
     /**
-     * @param string[]                   $hardwareRequired
+     * @param string[]                   $runsOnHardware
      * @param ProdLanguageInfoRestDto[]  $languages
      * @param ProdHardwareInfoRestDto[]  $hardware
      * @param ProdGroupRefRestDto[]      $releaseBy
@@ -26,7 +26,7 @@ readonly class ProdReleaseRestDto
         public string $version,
         public string $releaseType,
         public ?string $releaseTypeLabel,
-        public array $hardwareRequired,
+        public array $runsOnHardware,
         public string $description,
         public bool $isRealtime,
         public ?ProdPartyInfoRestDto $party,
