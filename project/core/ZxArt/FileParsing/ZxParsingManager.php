@@ -17,7 +17,7 @@ use ZxFiles\Detection\ContainerReader;
  *     fileName: string,
  *     size: int,
  *     elementId: int,
- *     type: 'folder'|'file'|'zip'|'7z'|'rar'|'trd'|'scl'|'tap'|'tzx'|'dsk'|'fdi'|'udi'|'opd'|'mgt'|'img'|'d80'|'tar',
+ *     type: 'folder'|'file'|'zip'|'7z'|'rar'|'trd'|'scl'|'tap'|'tzx'|'dsk'|'fdi'|'udi'|'opd'|'mgt'|'img'|'d80'|'kdi'|'tar',
  *     encoding: 'UTF-8'|'Windows-1251'|'ISO-8859-1'|'IBM866'|'CP866'|'KOI8-R'|'Windows-1252'|'none',
  *     internalType: 'plain_text'|'source_code'|'pc_image'|'zx_basic'|'zx_image_standard'|'zx_image_monochrome'|'zx_image_tricolor'|'zx_image_gigascreen'|'zx_image_lce'|'binary'
  * }

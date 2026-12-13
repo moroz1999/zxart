@@ -12,8 +12,8 @@ use ZxArt\FileParsing\ZxParsingManager;
 
 /**
  * The disk systems zx-files reads without an extension to go by: GDOS on an MGT or IMG
- * image, MDOS on a D40 or D80 one. Both are dumps with no header, built here as the
- * smallest disk each format allows.
+ * image, MDOS on a D40 or D80 one, K-DOS on a KDI. The first two are dumps with no header;
+ * every disk is built here as the smallest one its format allows.
  */
 #[CoversClass(ZxParsingManager::class)]
 #[CoversClass(ZxParsingItemContainer::class)]
@@ -75,6 +75,34 @@ final class ZxParsingDiskContainersTest extends TestCase
 
         $this->assertSame('d80', $structure[0]->getType());
         $this->assertCount(1, $structure[0]->getItems());
+    }
+
+    public function testKDosDiskExposesItsCatalogue(): void
+    {
+        $program = str_repeat("\x0A", 300);
+        $path = $this->writeTemporaryFile('demo.kdi', $this->kDosDisk('LOADER', $program));
+
+        $structure = $this->manager()->parseFileStructure($path, 'demo.kdi');
+
+        $this->assertSame('kdi', $structure[0]->getType());
+
+        $items = $structure[0]->getItems();
+        $this->assertCount(1, $items);
+        // K-DOS records no extension, so only the catalogue says this is BASIC.
+        $this->assertSame('LOADER', $items[0]->getItemName());
+        $this->assertSame($program, $items[0]->getContent());
+        $this->assertSame('zx_basic', $items[0]->getInternalType());
+    }
+
+    /** x128 also publishes K-DOS disks as .dsk: the disk, not the name, decides. */
+    public function testKDosDiskNamedDskStillExposesItsCatalogue(): void
+    {
+        $path = $this->writeTemporaryFile('demo.dsk', $this->kDosDisk('LOADER', 'listing'));
+
+        $structure = $this->manager()->parseFileStructure($path, 'demo.dsk');
+
+        $this->assertCount(1, $structure[0]->getItems());
+        $this->assertSame('LOADER', $structure[0]->getItems()[0]->getItemName());
     }
 
     public function testUnreadableDiskYieldsNoFiles(): void
@@ -167,5 +195,54 @@ final class ZxParsingDiskContainersTest extends TestCase
             $firstDataSector * $sectorLength,
             $sectorLength,
         );
+    }
+
+    /**
+     * A double sided eighty track Kempston Disc disk as an extended DSK image holding one
+     * BASIC program in block 0. Only the two tracks that matter are formatted: track 0,
+     * where block 0 lies, and track 20, side 0, the catalogue.
+     */
+    private function kDosDisk(string $name, string $program): string
+    {
+        $sectorLength = 512;
+        $sectorsPerTrack = 10;
+        $tracks = 80;
+        $sides = 2;
+        $trackSize = 256 + $sectorsPerTrack * $sectorLength;
+
+        $sizes = array_fill(0, $tracks * $sides, 0);
+        $sizes[0] = $sizes[20 * $sides] = intdiv($trackSize, 256);
+        $header = str_pad("EXTENDED CPC DSK File\r\nDisk-Info\r\n", 0x30, "\x00")
+            . chr($tracks) . chr($sides) . "\x00\x00"
+            . implode('', array_map(chr(...), $sizes));
+        $header = str_pad($header, 256, "\x00");
+
+        $information = str_repeat("\x00", 3) . str_pad('KDOS DISK', 10)
+            . str_repeat("\x00", 0x1D - 13)
+            . chr($tracks) . chr($sectorsPerTrack - 1) . chr($sides - 1)
+            . "\x00\x00" . pack('v', $tracks * $sides * $sectorsPerTrack / 2);
+        $record = "\x00\x00\x00" . str_pad(substr($name, 0, 10), 10)
+            . pack('vvv', strlen($program), 10, strlen($program))
+            . "\x00\x00\x00" . chr(1) . pack('v', 0);
+        $catalogue = [str_pad($information, $sectorLength, "\x00"), str_pad($record, $sectorLength, "\xA5")];
+        $catalogue = array_merge($catalogue, array_fill(0, 8, str_repeat("\xA5", $sectorLength)));
+
+        $data = [str_pad($program, $sectorLength, "\x00")];
+        $data = array_merge($data, array_fill(0, 9, str_repeat("\x00", $sectorLength)));
+
+        return $header . $this->dskTrack(0, $data) . $this->dskTrack(20, $catalogue);
+    }
+
+    /**
+     * @param list<string> $sectors ten sectors of 512 bytes, ids 0 to 9, side 0
+     */
+    private function dskTrack(int $track, array $sectors): string
+    {
+        $info = "Track-Info\r\n\x00\x00\x00\x00" . chr($track) . "\x00\x00\x00" . chr(2) . chr(count($sectors)) . "\x4E\xE5";
+        foreach (array_keys($sectors) as $sectorId) {
+            $info .= chr($track) . "\x00" . chr($sectorId) . chr(2) . "\x00\x00" . pack('v', 512);
+        }
+
+        return str_pad($info, 256, "\x00") . implode('', $sectors);
     }
 }

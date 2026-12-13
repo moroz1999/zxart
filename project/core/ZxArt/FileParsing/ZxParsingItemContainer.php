@@ -16,8 +16,10 @@ use ZxFiles\Text\TextDecoder;
 use ZxFiles\ZxSpectrum\GDos\GDosFileInfo;
 use ZxFiles\ZxSpectrum\GDos\GDosFileType;
 use ZxFiles\ZxSpectrum\IsDos\IsDosFile;
+use ZxFiles\ZxSpectrum\KDos\KDosFile;
 use ZxFiles\ZxSpectrum\MDos\MDosFile;
 use ZxFiles\ZxSpectrum\MDos\MDosFileType;
+use ZxFiles\ZxSpectrum\SpectrumFileType;
 
 /**
  * A disk, tape or archive image read through zx-files. Every container format the library
@@ -113,8 +115,8 @@ final class ZxParsingItemContainer extends ZxParsingItem
     }
 
     /**
-     * What a file is, when its catalogue says so and its name cannot: GDOS records no
-     * extension at all, and MDOS writes the type letter as one. SAM BASIC is deliberately
+     * What a file is, when its catalogue says so and its name cannot: GDOS and K-DOS record
+     * no extension at all, and MDOS writes the type letter as one. SAM BASIC is deliberately
      * left out — it is not written in ZX Spectrum tokens and would not list.
      */
     private function internalType(File $file): ?string
@@ -123,8 +125,9 @@ final class ZxParsingItemContainer extends ZxParsingItem
             && $file->info instanceof GDosFileInfo
             && $file->info->type === GDosFileType::BasicProgram;
         $isMDosBasic = $file instanceof MDosFile && $file->type === MDosFileType::BasicProgram;
+        $isKDosBasic = $file instanceof KDosFile && $file->type === SpectrumFileType::Program;
 
-        return $isGDosBasic || $isMDosBasic ? 'zx_basic' : null;
+        return $isGDosBasic || $isMDosBasic || $isKDosBasic ? 'zx_basic' : null;
     }
 
     /**
