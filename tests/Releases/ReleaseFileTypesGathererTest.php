@@ -90,6 +90,13 @@ final class ReleaseFileTypesGathererTest extends TestCase
      * @param ZxParsingItem[] $items
      * @return list<string>
      */
+    public function testAKempstonDiscImageIsAReleaseFormat(): void
+    {
+        // K-DOS disks are published as bare .kdi files; without the format a
+        // release of one names no format and is not offered to play
+        $this->assertSame(['kdi'], $this->gather([$this->item('file', 'K48_Myth.kdi')]));
+    }
+
     private function gather(array $items): array
     {
         return array_values(array_map(

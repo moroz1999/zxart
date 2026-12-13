@@ -30,18 +30,20 @@ readonly class CommentsTransformer
      */
     public function transformToDto(commentElement $comment, array $children = [], ?string $languageCode = null): CommentDto
     {
-        $hasEditPrivilege = $this->privilegesManager->checkPrivilegesForAction((int)$comment->id, 'publicReceive', 'comment');
         $isEditable = $comment->isEditable();
+        $currentUserId = (int)$this->currentUserService->getCurrentUser()->id;
+        $isOwnComment = $currentUserId > 0 && $currentUserId === (int)$comment->userId;
 
-        $canEdit = $isEditable && $hasEditPrivilege;
+        // The right to edit someone's comment; its author holds it on their own
+        // from the moment it is posted, yet edits only while the comment is fresh,
+        // as CommentsService::updateComment() decides.
+        $hasEditPrivilege = $this->privilegesManager->checkPrivilegesForAction((int)$comment->id, 'publicForm', 'comment') === true;
+        $canEdit = $isOwnComment ? $isEditable : $hasEditPrivilege;
 
         $hasDeletePrivilege = $this->privilegesManager->checkPrivilegesForAction((int)$comment->id, 'delete', 'comment');
-        $currentUserId = (int)$this->currentUserService->getCurrentUser()->id;
-        $commentUserId = (int)$comment->userId;
-        $isOwnComment = $currentUserId > 0 && $currentUserId === $commentUserId;
         $canDelete = $hasDeletePrivilege && ($isOwnComment ? $isEditable : true);
 
-        return $this->buildDto($comment, $children, $languageCode, $canEdit, $canDelete);
+        return $this->buildDto($comment, $children, $languageCode, $canEdit, $canDelete, $hasEditPrivilege);
     }
 
     /**
@@ -50,7 +52,7 @@ readonly class CommentsTransformer
      */
     public function transformToReadOnlyDto(commentElement $comment, ?string $languageCode = null): CommentDto
     {
-        return $this->buildDto($comment, [], $languageCode, false, false);
+        return $this->buildDto($comment, [], $languageCode, false, false, false);
     }
 
     /**
@@ -62,6 +64,7 @@ readonly class CommentsTransformer
         ?string $languageCode,
         bool $canEdit,
         bool $canDelete,
+        bool $canRetranslate,
     ): CommentDto
     {
         $authorUser = $comment->getUserElement();
@@ -110,7 +113,8 @@ readonly class CommentsTransformer
             canDelete: $canDelete,
             target: $targetDto,
             parentId: $parentId,
-            children: $children
+            children: $children,
+            canRetranslate: $canRetranslate,
         );
     }
 

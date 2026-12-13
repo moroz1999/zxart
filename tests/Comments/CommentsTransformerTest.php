@@ -21,19 +21,23 @@ class CommentsTransformerTest extends TestCase
 {
     private CommentsTransformer $transformer;
     private privilegesManager&MockObject $privilegesManager;
+    private CurrentUser&MockObject $currentUser;
+    /** @var list<string> comment actions the current user holds */
+    private array $granted = [];
 
     protected function setUp(): void
     {
         $this->privilegesManager = $this->createMock(privilegesManager::class);
-        $this->privilegesManager->method('checkPrivilegesForAction')->willReturn(false);
+        $this->privilegesManager->method('checkPrivilegesForAction')
+            ->willReturnCallback(fn(int $id, string $action): bool => in_array($action, $this->granted, true));
 
-        $currentUser = $this->getMockBuilder(CurrentUser::class)
+        $this->currentUser = $this->getMockBuilder(CurrentUser::class)
             ->disableOriginalConstructor()
             ->onlyMethods(['__destruct', 'writeStorage'])
             ->getMock();
-        $currentUser->id = 0;
+        $this->currentUser->id = 0;
         $currentUserService = $this->createMock(CurrentUserService::class);
-        $currentUserService->method('getCurrentUser')->willReturn($currentUser);
+        $currentUserService->method('getCurrentUser')->willReturn($this->currentUser);
 
         $entityUrlResolver = $this->createMock(EntityUrlResolver::class);
         $entityUrlResolver->method('urlFor')->willReturn('/author/42');
@@ -111,5 +115,68 @@ class CommentsTransformerTest extends TestCase
         $this->assertFalse($dto->canEdit);
         $this->assertFalse($dto->canDelete);
         $this->assertSame('<p>content</p>', $dto->content);
+    }
+
+    public function testAnEditorMayEditAndRetranslateSomeoneElsesCommentAtAnyTime(): void
+    {
+        $this->currentUser->id = 5;
+        $this->granted = ['publicForm', 'publicReceive'];
+
+        $dto = $this->transformer->transformToDto($this->comment(authorId: 9, fresh: false));
+
+        $this->assertTrue($dto->canEdit);
+        $this->assertTrue($dto->canRetranslate);
+    }
+
+    public function testAVisitorMayNotEditSomeoneElsesFreshComment(): void
+    {
+        // every registered visitor holds publicReceive on comments: it is not an editing right
+        $this->currentUser->id = 5;
+        $this->granted = ['publicReceive'];
+
+        $dto = $this->transformer->transformToDto($this->comment(authorId: 9, fresh: true));
+
+        $this->assertFalse($dto->canEdit);
+        $this->assertFalse($dto->canRetranslate);
+    }
+
+    public function testTheAuthorMayEditTheirCommentWhileItIsFresh(): void
+    {
+        $this->currentUser->id = 9;
+        $this->granted = ['publicForm', 'publicReceive'];
+
+        $this->assertTrue($this->transformer->transformToDto($this->comment(authorId: 9, fresh: true))->canEdit);
+    }
+
+    public function testTheAuthorMayNotEditTheirCommentOnceTheWindowHasPassed(): void
+    {
+        // the author holds publicForm on their own comment from the moment it is posted
+        $this->currentUser->id = 9;
+        $this->granted = ['publicForm', 'publicReceive'];
+
+        $this->assertFalse($this->transformer->transformToDto($this->comment(authorId: 9, fresh: false))->canEdit);
+    }
+
+    public function testTheSharedReadOnlyListOffersNoRetranslation(): void
+    {
+        $this->granted = ['publicForm'];
+
+        $this->assertFalse($this->transformer->transformToReadOnlyDto($this->comment(authorId: 9, fresh: false))->canRetranslate);
+    }
+
+    private function comment(int $authorId, bool $fresh): commentElement&MockObject
+    {
+        $comment = $this->createMock(commentElement::class);
+        $comment->id = 77;
+        // element fields are read through __get, which the mock answers
+        $comment->method('__get')->willReturnCallback(static fn(string $name): mixed => $name === 'userId' ? $authorId : null);
+        $comment->method('getUserElement')->willReturn(false);
+        $comment->method('getAuthorName')->willReturn('Someone');
+        $comment->method('getDecoratedContent')->willReturn('text');
+        $comment->method('getValue')->willReturn('text');
+        $comment->method('isEditable')->willReturn($fresh);
+        $comment->method('getInitialTarget')->willReturn(null);
+        $comment->method('getParentElement')->willReturn(null);
+        return $comment;
     }
 }

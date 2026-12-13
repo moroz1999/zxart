@@ -89,12 +89,7 @@ readonly final class CommentsDbal extends AbstractDbal
     {
         $this->db->table($this->tableName(DatabaseTable::Comment))
             ->where('id', '=', $id)
-            ->update([
-                'text_en' => $translation->originalLanguageCode === 'en' ? '' : $translation->textEn,
-                'text_ru' => $translation->originalLanguageCode === 'ru' ? '' : $translation->textRu,
-                'text_es' => $translation->originalLanguageCode === 'es' ? '' : $translation->textEs,
-                'is_translated' => 1,
-            ]);
+            ->update($translation->columns());
     }
 
     /**

@@ -17,10 +17,11 @@ final readonly class CommentTranslationAiService
     }
 
     /**
+     * @param string $model one of PromptSender::MODEL_*
      * @throws JsonException
      * @throws UnexpectedValueException
      */
-    public function translate(int $commentId, string $text): CommentTranslationDto
+    public function translate(int $commentId, string $text, string $model): CommentTranslationDto
     {
         $preparedText = $this->prepareTextForPrompt($text);
         $prompt = "Translate this user comment for ZX Spectrum archive to English, Russian and Spanish.\n\nRules:\n- ALWAYS return all three translation fields: text_en, text_ru, text_es.\n- ALWAYS return original_lang with the original language code.\n- Preserve meaning, URLs, nicknames, software titles, line breaks and tone.\n- Preserve the original line breaks in every translated field. Line breaks are represented as <br>.\n- If the original text is already in one of the target languages, copy it verbatim into that language field.\n- Translate into the other two languages.\n- Keep untranslatable text, URLs and abbreviations exactly as they are. If the comment consists only of such text, repeat it unchanged in all three language fields.\n- Never leave fields empty.\n\nReturn ONLY valid JSON:\n{\"text_en\":\"\",\"text_ru\":\"\",\"text_es\":\"\",\"original_lang\":\"\"}\n\nComment:\n{$preparedText}";
@@ -28,7 +29,7 @@ final readonly class CommentTranslationAiService
         $lastException = null;
         for ($attempt = 1; $attempt <= self::MAX_ATTEMPTS; $attempt++) {
             try {
-                return $this->requestTranslation($commentId, $prompt);
+                return $this->requestTranslation($commentId, $prompt, $model);
             } catch (JsonException | UnexpectedValueException $exception) {
                 $lastException = $exception;
             }
@@ -41,14 +42,14 @@ final readonly class CommentTranslationAiService
      * @throws JsonException
      * @throws UnexpectedValueException
      */
-    private function requestTranslation(int $commentId, string $prompt): CommentTranslationDto
+    private function requestTranslation(int $commentId, string $prompt, string $model): CommentTranslationDto
     {
         $response = $this->promptSender->send(
             $prompt,
             0.3,
             null,
             true,
-            PromptSender::MODEL_4O_MINI,
+            $model,
             $commentId
         );
 

@@ -29,6 +29,7 @@ readonly class CommentRestDto
         public ?int $parentId = null,
         #[Map(transform: MapCollection::class)]
         public array $children = [],
+        public bool $canRetranslate = false,
     ) {
     }
 }

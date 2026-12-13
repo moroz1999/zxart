@@ -21,6 +21,7 @@ export interface CommentDto {
   translated: string;
   canEdit: boolean;
   canDelete: boolean;
+  canRetranslate: boolean;
   target?: CommentTargetDto;
   parentId?: number;
   children: CommentDto[];

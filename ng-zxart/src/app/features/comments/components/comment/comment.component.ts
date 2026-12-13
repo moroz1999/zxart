@@ -1,5 +1,5 @@
 import {CommonModule} from '@angular/common';
-import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output} from '@angular/core';
+import {ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output} from '@angular/core';
 import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {CommentDto} from '../../models/comment.dto';
@@ -7,6 +7,7 @@ import {CommentChangeEvent} from '../../models/comment-change-event';
 import {CommentsService} from '../../services/comments.service';
 import {ZxButtonComponent} from '../../../../shared/ui/zx-button/zx-button.component';
 import {ZxPanelComponent} from '../../../../shared/ui/zx-panel/zx-panel.component';
+import {ZxFormMessageComponent} from '../../../../shared/ui/zx-form/zx-form-message/zx-form-message.component';
 import {CommentFormComponent} from '../comment-form/comment-form.component';
 import {ZxUserComponent} from '../../../../entities/zx-user/zx-user.component';
 import {ZxStackComponent} from "../../../../shared/ui/zx-stack/zx-stack.component";
@@ -29,6 +30,7 @@ import {CommentLink, commentLink} from '../../utils/comment-link';
     ZxStackComponent,
     ZxInlineComponent,
     ZxInsetComponent,
+    ZxFormMessageComponent,
     TextDirective
   ],
   templateUrl: './comment.component.html',
@@ -43,11 +45,14 @@ export class CommentComponent {
   showReplyForm = false;
   showEditForm = false;
   showOriginal = false;
+  retranslating = false;
+  retranslateFailed = false;
 
   constructor(
     private commentsService: CommentsService,
     private translate: TranslateService,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   get hasImage(): boolean {
@@ -117,6 +122,24 @@ export class CommentComponent {
     }
 
     this.commentChanged.emit({type: 'edit', comment});
+  }
+
+  onRetranslate(): void {
+    this.retranslating = true;
+    this.retranslateFailed = false;
+    this.commentsService.retranslateComment(this.comment.id).subscribe({
+      next: comment => {
+        this.comment.translated = comment.translated;
+        this.showOriginal = false;
+        this.retranslating = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.retranslateFailed = true;
+        this.retranslating = false;
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   toggleTranslation(): void {

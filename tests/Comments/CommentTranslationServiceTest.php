@@ -9,6 +9,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use structureManager;
 use UnexpectedValueException;
+use ZxArt\Ai\Service\PromptSender;
 use ZxArt\Comments\CommentTranslationAiService;
 use ZxArt\Comments\CommentTranslationCandidateDto;
 use ZxArt\Comments\CommentTranslationDto;
@@ -89,6 +90,18 @@ class CommentTranslationServiceTest extends TestCase
             ->willThrowException(new UnexpectedValueException('broken'));
 
         $this->latestCommentsCache->expects($this->never())->method('clear');
+
+        $this->service->translateNextBatch();
+    }
+
+    public function testBatchTranslationUsesTheCheapModel(): void
+    {
+        $this->commentsDbal->method('getUntranslatedComments')
+            ->willReturn([new CommentTranslationCandidateDto(id: 42, text: 'Привет')]);
+
+        $this->aiService->expects($this->once())->method('translate')
+            ->with(42, 'Привет', PromptSender::MODEL_4O_MINI)
+            ->willReturn(new CommentTranslationDto('Hi', 'Привет', 'Hola', 'ru'));
 
         $this->service->translateNextBatch();
     }

@@ -1,8 +1,11 @@
 <zx-page-layout>
-  <h1 zxPageHeader appHeading="display">{{ 'firstpage.title' | translate }}</h1>
-  <zx-button zxPageHeader color="secondary" (click)="openConfig()">
-    <svg-icon name="settings" class="fp-config-icon"></svg-icon>
-  </zx-button>
+  <!-- the button stays beside the title, however many lines the title takes on a phone -->
+  <zx-inline zxPageHeader spacing="sm" align="center">
+    <h1 appHeading="display">{{ 'firstpage.title' | translate }}</h1>
+    <zx-button color="secondary" (click)="openConfig()">
+      <svg-icon name="settings" class="fp-config-icon"></svg-icon>
+    </zx-button>
+  </zx-inline>
 
   <ng-container *ngFor="let entry of modules$ | async; trackBy: trackByType">
     <ng-container

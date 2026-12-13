@@ -58,10 +58,16 @@
             <zx-button *ngIf="comment.canEdit" size="xs" color="secondary"
                        (click)="onEdit()">{{ 'comments.edit' | translate }}
             </zx-button>
+            <zx-button *ngIf="comment.canRetranslate" size="xs" color="secondary" [disabled]="retranslating"
+                       (click)="onRetranslate()">{{ 'comments.retranslate' | translate }}
+            </zx-button>
             <zx-button *ngIf="comment.canDelete" size="xs" color="danger"
                        (click)="onDelete()">{{ 'comments.delete' | translate }}
             </zx-button>
           </zx-inline>
+          <zx-form-message *ngIf="retranslateFailed" variant="error">
+            {{ 'comments.retranslate-failed' | translate }}
+          </zx-form-message>
         </zx-stack>
       </div>
     </zx-inline>

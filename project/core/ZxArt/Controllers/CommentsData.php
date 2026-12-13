@@ -8,10 +8,13 @@ use controller;
 use DbLoggableApplication;
 use Monolog\Logger;
 use Symfony\Component\ObjectMapper\ObjectMapper;
+use JsonException;
 use Throwable;
+use UnexpectedValueException;
 use ZxArt\Comments\CommentRestDto;
 use ZxArt\Comments\CommentsListRestDto;
 use ZxArt\Comments\CommentsService;
+use ZxArt\Comments\Exception\CommentAccessDeniedException;
 use ZxArt\Comments\Exception\CommentsException;
 
 class CommentsData extends LoggedControllerApplication
@@ -51,6 +54,8 @@ class CommentsData extends LoggedControllerApplication
             $this->handleUpdate();
         } elseif ($action === 'delete') {
             $this->handleDelete();
+        } elseif ($action === 'retranslate') {
+            $this->handleRetranslate();
         } elseif ($action === 'latest') {
             $this->handleLatest();
         } elseif ($action === 'byAuthor') {
@@ -160,6 +165,31 @@ class CommentsData extends LoggedControllerApplication
         } catch (Throwable $e) {
             $this->logThrowable('CommentsData::handleDelete', $e);
             $this->assignError('Failed to delete comment');
+        }
+    }
+
+    protected function handleRetranslate(): void
+    {
+        $commentId = (int)$this->getParameter('id');
+        if (!$commentId) {
+            $this->assignError('Missing ID', 400);
+            return;
+        }
+
+        try {
+            $commentDto = $this->commentsService->retranslateComment($commentId, $this->getLanguageCodeParameter());
+            $this->assignSuccess($this->objectMapper->map($commentDto, CommentRestDto::class));
+        } catch (CommentAccessDeniedException $e) {
+            $this->assignError($e->getMessage(), 403);
+        } catch (CommentsException $e) {
+            $this->assignError($e->getMessage(), 400);
+        } catch (JsonException | UnexpectedValueException $e) {
+            // the translator answered with nothing usable, even after its retries
+            $this->logThrowable('CommentsData::handleRetranslate', $e);
+            $this->assignError('Translation failed', 502);
+        } catch (Throwable $e) {
+            $this->logThrowable('CommentsData::handleRetranslate', $e);
+            $this->assignError('Failed to retranslate comment');
         }
     }
 

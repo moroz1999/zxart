@@ -6,6 +6,7 @@ namespace ZxArt\Comments;
 use JsonException;
 use structureManager;
 use UnexpectedValueException;
+use ZxArt\Ai\Service\PromptSender;
 use ZxArt\Comments\Dbal\CommentsDbal;
 
 /**
@@ -35,7 +36,7 @@ final readonly class CommentTranslationService
 
         foreach ($comments as $comment) {
             try {
-                $translation = $this->aiService->translate($comment->id, $comment->text);
+                $translation = $this->aiService->translate($comment->id, $comment->text, PromptSender::MODEL_4O_MINI);
                 $this->commentsDbal->saveTranslation($comment->id, $translation);
                 // The translation is written past the element, so its cached copy is stale.
                 $this->structureManager->clearElementCache($comment->id);

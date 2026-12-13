@@ -154,8 +154,10 @@ paths:
 
   /comments-data/:
     post:
-      summary: Comment actions (Add, Update, Delete)
-      description: Performs actions on comments based on the 'action' parameter. Uses application/x-www-form-urlencoded.
+      summary: Comment actions (Add, Update, Delete, Retranslate)
+      description: |
+        Performs actions on comments based on the 'action' parameter. Uses application/x-www-form-urlencoded.
+        'retranslate' translates the comment again at once; it needs the right to edit someone's comment.
       requestBody:
         required: true
         content:
@@ -165,19 +167,22 @@ paths:
               properties:
                 id:
                   type: integer
-                  description: ID of the target entity (for 'add') or comment ID (for 'update'/'delete').
+                  description: ID of the target entity (for 'add') or comment ID (for 'update'/'delete'/'retranslate').
                 action:
                   type: string
-                  enum: [add, update, delete]
+                  enum: [add, update, delete, retranslate]
                 content:
                   type: string
                   description: Comment text (required for 'add' and 'update').
+                lang:
+                  type: string
+                  description: Interface language code of the answered comment's translation (for 'retranslate').
               required:
                 - id
                 - action
       responses:
         '200':
-          description: Created or updated CommentDto (add/update), or null (delete).
+          description: Created, updated or retranslated CommentDto (add/update/retranslate), or null (delete).
           content:
             application/json:
               schema:
@@ -186,8 +191,12 @@ paths:
                   - type: 'null'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '403':
+          description: No right to edit or retranslate the comment.
         '500':
           $ref: '#/components/responses/InternalError'
+        '502':
+          description: The translation could not be made (retranslate); the old translation stays.
 
 components:
   schemas:
@@ -236,6 +245,9 @@ components:
           type: boolean
         canDelete:
           type: boolean
+        canRetranslate:
+          type: boolean
+          description: The current user may translate the comment again.
         target:
           $ref: '#/components/schemas/CommentTargetDto'
           nullable: true

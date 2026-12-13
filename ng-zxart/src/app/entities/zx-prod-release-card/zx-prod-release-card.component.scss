@@ -1,3 +1,10 @@
+:host {
+  display: block;
+  // As a grid item the card would otherwise be as wide as its longest title,
+  // which never gets to ellipsize: the track stretches past the screen instead.
+  min-width: 0;
+}
+
 .release-card__cover {
   display: block;
   position: relative;

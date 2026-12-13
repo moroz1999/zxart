@@ -23,6 +23,7 @@ readonly class CommentDto
         public ?CommentTargetDto $target = null,
         public ?int $parentId = null,
         public array $children = [],
+        public bool $canRetranslate = false,
     ) {
     }
 }

@@ -55,7 +55,7 @@
       <zx-form-message *ngIf="state.saveFailed">
         {{ 'firstpage.configDialog.saveError' | translate }}
       </zx-form-message>
-      <zx-button-controls align="end">
+      <zx-button-controls align="end" [wrap]="true">
         <zx-button color="outlined" [disabled]="state.saving" (click)="reset()">
           {{ 'firstpage.configDialog.reset' | translate }}
         </zx-button>

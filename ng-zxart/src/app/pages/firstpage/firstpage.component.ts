@@ -16,6 +16,7 @@ import {
 import {ZxButtonComponent} from '../../shared/ui/zx-button/zx-button.component';
 import {HeadingDirective} from '../../shared/ui/typography/directives/heading.directive';
 import {ZxPageLayoutComponent} from '../../shared/ui/zx-page-layout/zx-page-layout.component';
+import {ZxInlineComponent} from '../../shared/ui/zx-inline/zx-inline.component';
 
 interface ModuleEntry {
   config: ModuleConfig;
@@ -27,6 +28,7 @@ interface ModuleEntry {
   selector: 'zx-firstpage',
   standalone: true,
   imports: [
+    ZxInlineComponent,
     CommonModule,
     SvgIconComponent,
     TranslateModule,

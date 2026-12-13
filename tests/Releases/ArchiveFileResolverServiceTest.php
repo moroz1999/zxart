@@ -54,4 +54,15 @@ final class ArchiveFileResolverServiceTest extends TestCase
             array_column($this->service->filterArchiveFiles($structure, ['zx128']), 'fileName'),
         );
     }
+
+    /** A Kempston Disc image is what a K-DOS release on a Spectrum starts. */
+    public function testASpectrumReleaseStartsItsKempstonDiscImage(): void
+    {
+        $structure = [['fileName' => 'K48_Myth.kdi', 'parentId' => 0]];
+
+        $this->assertSame(
+            ['K48_Myth.kdi'],
+            array_column($this->service->filterArchiveFiles($structure, ['zx48']), 'fileName'),
+        );
+    }
 }

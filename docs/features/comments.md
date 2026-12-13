@@ -6,7 +6,11 @@ Domain rules: [../domain/comments.md](../domain/comments.md).
 - **Authorization**: Only authorized users can post comments.
 - **Targets**: Comments can be attached to various entities (prods, releases, pictures, tunes, authors, etc.) or other comments (replies).
 - **Editing and Deletion**:
-    - Only the author of the comment has permission to edit it, and only within the time window (`EDIT_LIMIT`, default 2 hours).
+    - Editing is decided by `CommentsService::updateComment()` and mirrored as `canEdit` by `CommentsTransformer::transformToDto()`:
+        - **Author**: can edit only within `EDIT_LIMIT` (default 2 hours), although they hold `publicForm` on their comment.
+        - **Non-author with `publicForm`**: can edit at any time. `developers` and `Catalogues managers` hold `comment.publicForm` on the public root (the admin panel's grants sit on the admin root, which public requests do not compile).
+        - `publicReceive` decides nothing here: every registered visitor holds it on the public root.
+    - **Retranslation**: whoever holds `publicForm` on a comment gets `canRetranslate` and may `POST /comments-data/` with `action=retranslate` (`CommentsService::retranslateComment()`). It calls `CommentTranslationAiService` synchronously with `gpt-4.1` (the batch uses `gpt-4o-mini`, which at its low temperature would repeat the same translation), writes `CommentTranslationDto::columns()` through the element (so its cache is dropped by `persistElementData()`), clears `LatestCommentsCache`, and answers the comment in the requested `lang`. A failed translation answers `502` and leaves the old one.
     - Deletion rules differ by actor:
         - **Author**: can delete only within `EDIT_LIMIT`.
         - **Non-author with `delete` privilege** (moderator/admin): can always delete any comment, regardless of the time window.
@@ -56,5 +60,6 @@ Domain rules: [../domain/comments.md](../domain/comments.md).
 - The Angular comments component requests data through `CommentsService` against `/comments-data/` (`ZxArt\Controllers\CommentsData`); legacy templates do not include `component.comments.tpl` for the same comments list.
 - The latest-comments widget stays subscribed to the interface language and reloads its server-localized content after every language switch.
 - The all-comments list is a standalone SPA route `/comments` (`pages/comments`), with the page number in the router query param.
+- The comment card shows "Translate again" when `canRetranslate`; the button is disabled while the request runs, the new translation replaces the shown one, and a failure is reported under the card.
 - REST responses expose `translated` for the requested `lang` query parameter. Angular displays `translated` when it is non-empty and falls back to `content`.
 - Links from latest comments and comment cards that name their target are router links built by `commentLink()` (`features/comments/utils/`): pages that keep comments on an in-page tab get that tab segment (`discussion` for productions, authors and groups, `activity` for parties), and every link carries the `comment{id}` fragment of the comment's anchor. Each rendered comment owns that anchor, including nested replies.

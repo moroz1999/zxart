@@ -36,12 +36,16 @@
 
 .module-settings {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-12);
   margin-left: auto;
 
+  // A phone: the settings take their own line under the module's name, indented
+  // past the drag handle; the indent counts in the width, so nothing runs off
   @include breakpoints.media-breakpoint-down(sm) {
     margin-left: 0;
     width: 100%;
+    box-sizing: border-box;
     padding-left: calc(var(--space-8) + 24px);
   }
 }

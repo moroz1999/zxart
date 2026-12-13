@@ -6,8 +6,11 @@ namespace ZxArt\Comments;
 use App\Users\CurrentUserService;
 use commentElement;
 use CommentsHolderInterface;
+use JsonException;
 use privilegesManager;
 use structureManager;
+use UnexpectedValueException;
+use ZxArt\Ai\Service\PromptSender;
 use ZxArt\Comments\Exception\CommentAccessDeniedException;
 use ZxArt\Comments\Exception\CommentNotFoundException;
 use ZxArt\Comments\Exception\CommentOperationException;
@@ -31,6 +34,7 @@ readonly class CommentsService
         private CommentsTransformer  $transformer,
         private CommentsDbal   $commentsDbal,
         private CommentContentPurifier $contentPurifier,
+        private CommentTranslationAiService $translationAiService,
     )
     {
     }
@@ -283,12 +287,8 @@ readonly class CommentsService
         if (!($commentElement instanceof commentElement)) {
             throw new CommentNotFoundException("Comment not found: {$commentId}");
         }
-        $user = $this->currentUserService->getCurrentUser();
 
-        $isAuthor = (int)$commentElement->userId === (int)$user->id;
-        $hasPrivilege = $this->privilegesManager->checkPrivilegesForAction($commentId, 'publicForm', 'comment');
-
-        if ($hasPrivilege === true || ($isAuthor === true && $commentElement->isEditable() === true)) {
+        if ($this->mayEdit($commentElement, $commentId)) {
             $content = $this->contentPurifier->purify($content);
             if (trim($content) === '') {
                 throw new CommentOperationException("Comment content cannot be empty");
@@ -376,6 +376,55 @@ readonly class CommentsService
     public function clearCommentsCache(): void
     {
         $this->latestCommentsCache->clear();
+    }
+
+    /**
+     * Translates a comment again at once, for whoever may edit someone's
+     * comment; a translation that fails leaves the old one in place.
+     *
+     * @throws CommentNotFoundException If comment is not found
+     * @throws CommentAccessDeniedException If no permission to edit it
+     * @throws JsonException|UnexpectedValueException If the translation could not be made
+     */
+    public function retranslateComment(int $commentId, ?string $languageCode): CommentDto
+    {
+        $commentElement = $this->structureManager->getElementById($commentId);
+        if (!($commentElement instanceof commentElement)) {
+            throw new CommentNotFoundException("Comment not found: {$commentId}");
+        }
+        if ($this->privilegesManager->checkPrivilegesForAction($commentId, 'publicForm', 'comment') !== true) {
+            throw new CommentAccessDeniedException("No permission to retranslate comment: {$commentId}");
+        }
+
+        // The batch model at its low temperature would answer the same text the
+        // same way, repeating the translation being corrected.
+        $translation = $this->translationAiService->translate(
+            $commentId,
+            (string)$commentElement->getValue('content'),
+            PromptSender::MODEL_4_1,
+        );
+        foreach ($translation->columns() as $column => $value) {
+            $commentElement->setValue($column, $value);
+        }
+        $commentElement->persistElementData();
+        $this->clearCommentsCache();
+
+        return $this->transformer->transformToDto($commentElement, [], $languageCode);
+    }
+
+    /**
+     * The author edits their comment while it is fresh; anyone else needs the
+     * right to edit it. The author holds that right on their own comment from
+     * the moment it is posted, so it does not stretch the author's window.
+     */
+    private function mayEdit(commentElement $commentElement, int $commentId): bool
+    {
+        $userId = (int)$this->currentUserService->getCurrentUser()->id;
+        if ($userId > 0 && (int)$commentElement->userId === $userId) {
+            return $commentElement->isEditable();
+        }
+
+        return $this->privilegesManager->checkPrivilegesForAction($commentId, 'publicForm', 'comment') === true;
     }
 
     private function resetTranslationFields(commentElement $commentElement): void

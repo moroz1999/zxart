@@ -102,6 +102,23 @@ export class CommentsService {
     );
   }
 
+  /**
+   * Translates the comment again at once and answers it in the current
+   * interface language.
+   */
+  retranslateComment(commentId: number): Observable<CommentDto> {
+    return this.languageService.languageCode$.pipe(
+      take(1),
+      switchMap(languageCode => this.http.post<CommentDto>('/comments-data/', new HttpParams()
+        .set('id', commentId.toString())
+        .set('action', 'retranslate')
+        .set('lang', languageCode), {
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'}
+      })),
+      catchError(err => throwError(() => new Error(err.error?.errorMessage || 'Failed to retranslate comment')))
+    );
+  }
+
   deleteComment(commentId: number): Observable<void> {
     const body = new HttpParams()
       .set('id', commentId.toString())

@@ -23,6 +23,8 @@ final class ReleaseFormatsProvider
             'sad',
             'd40',
             'd80',
+            // Kempston Disc (K-DOS)
+            'kdi',
             'cpm',
             // Sinclair QL: a hard disk image (QLWA)
             'win',

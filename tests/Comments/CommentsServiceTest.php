@@ -12,7 +12,11 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use privilegesManager;
 use structureManager;
+use UnexpectedValueException;
+use ZxArt\Ai\Service\PromptSender;
 use ZxArt\Comments\CommentContentPurifier;
+use ZxArt\Comments\CommentTranslationAiService;
+use ZxArt\Comments\CommentTranslationDto;
 use ZxArt\Comments\CommentDto;
 use ZxArt\Comments\CommentsService;
 use ZxArt\Comments\CommentsTransformer;
@@ -32,6 +36,7 @@ class CommentsServiceTest extends TestCase
     private privilegesManager&MockObject $privilegesManager;
     private LatestCommentsCache&MockObject $latestCommentsCache;
     private CommentsTransformer&MockObject $transformer;
+    private CommentTranslationAiService&MockObject $translationAiService;
     private CommentsService $service;
 
     protected function setUp(): void
@@ -47,6 +52,7 @@ class CommentsServiceTest extends TestCase
         $this->privilegesManager = $this->createMock(privilegesManager::class);
         $this->latestCommentsCache = $this->createMock(LatestCommentsCache::class);
         $this->transformer = $this->createMock(CommentsTransformer::class);
+        $this->translationAiService = $this->createMock(CommentTranslationAiService::class);
 
         $this->service = new CommentsService(
             structureManager: $this->structureManager,
@@ -56,6 +62,7 @@ class CommentsServiceTest extends TestCase
             transformer: $this->transformer,
             commentsDbal: $this->commentsDbal,
             contentPurifier: new CommentContentPurifier(),
+            translationAiService: $this->translationAiService,
         );
     }
 
@@ -221,5 +228,130 @@ class CommentsServiceTest extends TestCase
         $this->assertSame(2, $result->currentPage);
         $this->assertSame(4, $result->pagesAmount);
         $this->assertSame(40, $result->totalCount);
+    }
+
+    public function testRetranslationNeedsTheRightToEditTheComment(): void
+    {
+        $this->structureManager->method('getElementById')->willReturn($this->commentByAuthor(9));
+        $this->privilegesManager->method('checkPrivilegesForAction')->willReturn(false);
+
+        $this->translationAiService->expects($this->never())->method('translate');
+
+        $this->expectException(CommentAccessDeniedException::class);
+        $this->service->retranslateComment(7, 'rus');
+    }
+
+    public function testRetranslationStoresTheNewTranslationLeavingTheOriginalLanguageEmpty(): void
+    {
+        $comment = $this->commentByAuthor(9);
+        $comment->method('getValue')->with('content')->willReturn('Привет');
+        $this->structureManager->method('getElementById')->willReturn($comment);
+        $this->privilegesManager->method('checkPrivilegesForAction')
+            ->willReturnCallback(static fn(int $id, string $action): bool => $action === 'publicForm');
+        $this->translationAiService->method('translate')->with(7, 'Привет')
+            ->willReturn(new CommentTranslationDto('Hi', 'Привет', 'Hola', 'ru'));
+
+        $stored = [];
+        $comment->method('setValue')->willReturnCallback(function (string $name, mixed $value) use (&$stored): void {
+            $stored[$name] = $value;
+        });
+        $comment->expects($this->once())->method('persistElementData');
+        $this->latestCommentsCache->expects($this->once())->method('clear');
+
+        $this->service->retranslateComment(7, 'rus');
+
+        $this->assertSame(['text_en' => 'Hi', 'text_ru' => '', 'text_es' => 'Hola', 'is_translated' => 1], $stored);
+    }
+
+    public function testRetranslationAnswersTheCommentInTheRequestedLanguage(): void
+    {
+        $comment = $this->commentByAuthor(9);
+        $comment->method('getValue')->willReturn('Привет');
+        $dto = new CommentDto(7, null, '', 'Привет', 'Привет', 'Hi', false, false);
+        $this->structureManager->method('getElementById')->willReturn($comment);
+        $this->privilegesManager->method('checkPrivilegesForAction')->willReturn(true);
+        $this->translationAiService->method('translate')->willReturn(new CommentTranslationDto('Hi', 'Привет', 'Hola', 'ru'));
+        $this->transformer->method('transformToDto')->with($comment, [], 'eng')->willReturn($dto);
+
+        $this->assertSame($dto, $this->service->retranslateComment(7, 'eng'));
+    }
+
+    public function testAFailedRetranslationKeepsTheOldTranslation(): void
+    {
+        $comment = $this->commentByAuthor(9);
+        $comment->method('getValue')->willReturn('Привет');
+        $this->structureManager->method('getElementById')->willReturn($comment);
+        $this->privilegesManager->method('checkPrivilegesForAction')->willReturn(true);
+        $this->translationAiService->method('translate')->willThrowException(new UnexpectedValueException('broken'));
+
+        $comment->expects($this->never())->method('setValue');
+        $comment->expects($this->never())->method('persistElementData');
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->service->retranslateComment(7, 'eng');
+    }
+
+    public function testTheAuthorCannotEditTheirCommentOnceTheWindowHasPassed(): void
+    {
+        // the author holds publicForm on their own comment from the moment it is posted
+        $this->user->id = 9;
+        $comment = $this->commentByAuthor(9);
+        $comment->method('isEditable')->willReturn(false);
+        $this->structureManager->method('getElementById')->willReturn($comment);
+        $this->privilegesManager->method('checkPrivilegesForAction')->willReturn(true);
+
+        $this->expectException(CommentAccessDeniedException::class);
+        $this->service->updateComment(7, 'Edited late');
+    }
+
+    public function testAnEditorMayEditSomeoneElsesCommentAtAnyTime(): void
+    {
+        $this->user->id = 5;
+        $comment = $this->commentByAuthor(9);
+        $comment->method('isEditable')->willReturn(false);
+        $this->structureManager->method('getElementById')->willReturn($comment);
+        $this->privilegesManager->method('checkPrivilegesForAction')
+            ->willReturnCallback(static fn(int $id, string $action): bool => $action === 'publicForm');
+
+        $comment->expects($this->once())->method('persistElementData');
+
+        $this->service->updateComment(7, 'Fixed a typo');
+    }
+
+    public function testAVisitorCannotEditSomeoneElsesFreshComment(): void
+    {
+        $this->user->id = 5;
+        $comment = $this->commentByAuthor(9);
+        $comment->method('isEditable')->willReturn(true);
+        $this->structureManager->method('getElementById')->willReturn($comment);
+        $this->privilegesManager->method('checkPrivilegesForAction')
+            ->willReturnCallback(static fn(int $id, string $action): bool => $action === 'publicReceive');
+
+        $this->expectException(CommentAccessDeniedException::class);
+        $this->service->updateComment(7, 'Not mine');
+    }
+
+    public function testRetranslationAsksAStrongerModelThanTheBatchTranslation(): void
+    {
+        // the batch model at its low temperature answers the same text the same way,
+        // so asking it again would repeat the translation being corrected
+        $comment = $this->commentByAuthor(9);
+        $comment->method('getValue')->willReturn('Привет');
+        $this->structureManager->method('getElementById')->willReturn($comment);
+        $this->privilegesManager->method('checkPrivilegesForAction')->willReturn(true);
+
+        $this->translationAiService->expects($this->once())->method('translate')
+            ->with(7, 'Привет', PromptSender::MODEL_4_1)
+            ->willReturn(new CommentTranslationDto('Hi', 'Привет', 'Hola', 'ru'));
+
+        $this->service->retranslateComment(7, 'eng');
+    }
+
+    private function commentByAuthor(int $authorId): commentElement&MockObject
+    {
+        $comment = $this->createMock(commentElement::class);
+        // element fields are read through __get, which the mock answers
+        $comment->method('__get')->willReturnCallback(static fn(string $name): mixed => $name === 'userId' ? $authorId : null);
+        return $comment;
     }
 }
