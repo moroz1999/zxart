@@ -191,7 +191,7 @@ export class PlayerSheetComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    const icons = ['skip-previous', 'skip-next', 'play', 'pause', 'stop', 'close',
+    const icons = ['skip-previous', 'skip-next', 'play', 'pause', 'stop',
       'expand-more', 'expand-less', 'open-in-new', 'repeat', 'repeat-one', 'shuffle', 'play-circle'];
     icons.forEach(name => this.iconReg.loadSvg(`${environment.svgUrl}${name}.svg`, name)?.subscribe());
   }

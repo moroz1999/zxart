@@ -22,7 +22,7 @@ const MACHINES = [
     ['zx128+2b', '+2a'], ['zx128+3', '+3'],
     ['zx48', '48k'], ['zx16', '48k'],
     ['timex2068', 'tc2068'], ['timex2048', 'tc2048'],
-    ['tk9x', 'tk90x'], ['didaktik80', 'dgama'],
+    ['tk9x', 'tk90x'], ['didaktik80', 'dgama'], ['hc2000', 'hc2000'],
     // ZX-UNO: a 128 with ULAplus (and its Radastan mode), which is what its
     // releases use of it
     ['zxuno', '128k'],
@@ -62,10 +62,13 @@ export function resolveHardware(codes = [], fileName = '') {
     const kdi = use('kdi') || kdi128 || ext === 'kdi';
     if (kdi) storage.zxm8_kempdisc = 'true';
     if (kdi128) storage.zxm8_kempdiscRom = 'kdos21-128a6.rom';
-    // A DSK is a +3 disk, unless the release is for the Timex FDD 3000 (TOS)
-    // or the Kempston Disc
-    if ((ext === 'dsk' && !has.has('tos') && !kdi) || use('cpmp3')) needMachine = '+3';
-    if (use('hccpm')) needMachine = 'hc2000';                // HC CP/M: the HC-2000's own
+    // The HC IF1 is the HC-2000's own disk interface, and the machine has it
+    // built in: its disks are HC ones, in a DSK
+    const hc = !!(use('hcif1') | use('hccpm')) || has.has('hc2000');
+    // A DSK is a +3 disk, unless the release is for the Timex FDD 3000 (TOS),
+    // the Kempston Disc or the HC-2000
+    if ((ext === 'dsk' && !has.has('tos') && !kdi && !hc) || use('cpmp3')) needMachine = '+3';
+    if (hc) needMachine = 'hc2000';
     if (use('timex_cartridge') || ext === 'dck') needMachine = 'tc2068';
     // MGT disks (disciple, gdos) all go to the +D: it runs the DISCiPLE's
     // software too, on a 48K or a 128K

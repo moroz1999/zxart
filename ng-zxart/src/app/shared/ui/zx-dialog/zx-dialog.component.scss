@@ -28,6 +28,11 @@
   overflow-y: auto;
   padding: var(--zx-dialog-body-padding);
   box-sizing: border-box;
+
+  &--bare {
+    padding: 0;
+    overflow: hidden;
+  }
 }
 
 .zx-dialog__footer {

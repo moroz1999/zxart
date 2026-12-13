@@ -81,7 +81,8 @@ export class Zxm8Engine implements EmulatorEngine {
     // Sound may start from the click that opened the dialog; fullscreen is
     // asked for by this page, a gamepad by the player
     frame.allow = 'autoplay; fullscreen; gamepad';
-    frame.style.cssText = 'display:block;width:100%;aspect-ratio:4/3;max-height:80vh;border:0;background:#000';
+    // The dialog sizes the box; the player fits the picture in it
+    frame.style.cssText = 'display:block;width:100%;height:100%;border:0;background:#000';
     container.appendChild(frame);
     this.frame = frame;
 

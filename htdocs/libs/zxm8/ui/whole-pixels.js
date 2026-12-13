@@ -26,8 +26,11 @@ export function fitWholePixels(canvas, box) {
     function fit() {
         if (!picW || !picH) return;
         const dpr = window.devicePixelRatio || 1;
-        const boxW = Math.floor(box.clientWidth * dpr);
-        const boxH = Math.floor(box.clientHeight * dpr);
+        // the box's exact size: clientWidth rounds, and a box half a pixel
+        // smaller than that would crop the picture's last column
+        const rect = box.getBoundingClientRect();
+        const boxW = Math.floor(rect.width * dpr);
+        const boxH = Math.floor(rect.height * dpr);
         if (!boxW || !boxH) return;
         const scale = wholeScale(picW, picH, boxW, boxH, step);
         const w = Math.round(picW * scale), h = Math.round(picH * scale);

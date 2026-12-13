@@ -1,4 +1,4 @@
-<zx-dialog titleKey="emulator.title" (closeClick)="close()">
+<zx-dialog [bare]="true">
   <div class="zx-emulator-dialog__content">
     <div #canvasWrap class="zx-emulator-dialog__canvas-wrap"
          [class.zx-emulator-dialog__canvas-wrap--own-ui]="rendersOwnUi">
@@ -14,28 +14,30 @@
           errorKey ? (errorKey | translate:errorParams) : error
         }}</span>
       </div>
+      <zx-close-button class="zx-emulator-dialog__close" size="xl" [overlay]="true"
+                       [ariaLabel]="'emulator.close' | translate" (closed)="close()"></zx-close-button>
     </div>
-    <p *ngIf="showSamcoupeNote" class="zx-emulator-dialog__note" appText="label" tone="muted">
+    <p *ngIf="showSamcoupeNote && !immersive" class="zx-emulator-dialog__note" appText="label" tone="muted">
       {{ 'emulator.samcoupe' | translate }}
     </p>
-  </div>
 
-  <div zxDialogFooter class="zx-emulator-dialog__footer">
-    <span *ngIf="homepageLinks.length" class="zx-emulator-dialog__homepage">
-      <span appText="label" tone="muted">{{ 'emulator.powered-by' | translate }}</span>
-      <zx-ext-links [links]="homepageLinks"></zx-ext-links>
-    </span>
-    <zx-button-controls align="end" class="zx-emulator-dialog__controls">
-      <label *ngIf="screenSelections.length" class="zx-emulator-dialog__selector">
-        <span appText="label" tone="muted">{{ 'emulator.screenshot-format-label' | translate }}</span>
-        <select [(ngModel)]="screenshotSelection">
-          <option *ngFor="let selection of screenSelections" [value]="selection">{{
-            'emulator.screenshot-selection.' + selection | translate
-          }}</option>
-        </select>
-      </label>
-      <zx-button *ngIf="canRestart" color="outlined" (click)="restart()">{{ 'emulator.restart' | translate }}</zx-button>
-      <zx-button color="outlined" (click)="setFullscreen()">{{ 'emulator.fullscreen' | translate }}</zx-button>
-    </zx-button-controls>
+    <div *ngIf="!immersive" class="zx-emulator-dialog__footer">
+      <span *ngIf="homepageLinks.length" class="zx-emulator-dialog__homepage">
+        <span appText="label" tone="muted">{{ 'emulator.powered-by' | translate }}</span>
+        <zx-ext-links [links]="homepageLinks"></zx-ext-links>
+      </span>
+      <zx-button-controls align="end" class="zx-emulator-dialog__controls">
+        <label *ngIf="screenSelections.length" class="zx-emulator-dialog__selector">
+          <span appText="label" tone="muted">{{ 'emulator.screenshot-format-label' | translate }}</span>
+          <select [(ngModel)]="screenshotSelection">
+            <option *ngFor="let selection of screenSelections" [value]="selection">{{
+              'emulator.screenshot-selection.' + selection | translate
+            }}</option>
+          </select>
+        </label>
+        <zx-button *ngIf="canRestart" size="sm" color="outlined" (click)="restart()">{{ 'emulator.restart' | translate }}</zx-button>
+        <zx-button size="sm" color="outlined" (click)="setFullscreen()">{{ 'emulator.fullscreen' | translate }}</zx-button>
+      </zx-button-controls>
+    </div>
   </div>
 </zx-dialog>

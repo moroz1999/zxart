@@ -147,7 +147,9 @@ offered for playing. Where the release also names another sound chip it can
 still be heard, so it stays playable and only the General Sound track is
 missing.
 
-The emulator window names the emulator it runs and links to its home page.
+The emulator window names the emulator it runs and links to its home page. On
+a phone the emulator opens over the whole screen, with only a close button
+around it.
 
 A screenshot (F2) of a Spectrum is its native screen: the one the machine
 shows, either of the two 128K screens, or both together as a gigascreen, as

@@ -24,6 +24,7 @@ Provides: sticky header (title + close button), scrollable body, sticky footer.
 | `title` | `string` | — | Literal title string (use when title comes from data) |
 | `showClose` | `boolean` | `true` | Show/hide the close button |
 | `customHeader` | `boolean` | `false` | Replace default header with `[zxDialogHeader]` slot |
+| `bare` | `boolean` | `false` | The content alone: no header, footer or body padding — for content that fills the whole dialog and carries its own close (the emulator) |
 | `(closeClick)` | `EventEmitter` | — | Emitted when close button is clicked |
 
 ## Template structure

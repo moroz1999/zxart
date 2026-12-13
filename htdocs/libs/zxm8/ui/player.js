@@ -111,6 +111,10 @@ export async function create(container, opts = {}) {
     setStorageMemory(hw.storage);
     const spectrum = new Spectrum(canvas, { machineType: machine, tapeTrapsEnabled: true });
     spectrum.betaDiskEnabled = spectrum.profile.betaDiskDefault || hw.storage.zxm8_betaDisk === 'true';
+    // The core reads ULAplus from the settings on a machine change only, and
+    // this one is built as its machine already: Radastan and ZX-UNO releases
+    // need it on from the start
+    spectrum.ula.ulaplus.enabled = hw.storage.zxm8_ulaplus === 'true';
     Object.assign(spectrum, hw.spectrum);
     spectrum.ula.setFlashColor(hw.storage.zxm8_flashColor === 'true');
     if (hw.joystick) spectrum.setJoystickType(hw.joystick);
@@ -172,8 +176,19 @@ export async function create(container, opts = {}) {
 
     const autoLoader = initAutoLoader({ getSpectrum: () => spectrum });
 
+    // The border zxart shows: the usual 32 pixels round the screen, not all
+    // the machine draws. A machine change builds a new ULA with the full one,
+    // so it is put back on every frame.
+    const BORDER = 'normal';
+    function applyBorder() {
+        if (spectrum.ula.borderPreset !== BORDER && spectrum.ula.setBorderPreset(BORDER)) {
+            spectrum.updateDisplayDimensions();
+        }
+    }
+
     // The canvas follows the machine (border size, Timex's double width)
     function fitCanvas() {
+        applyBorder();
         const d = spectrum.ula.getDimensions();
         const scaleX = spectrum.canvasScaleX || 1;
         const w = d.width * scaleX, h = d.height;
@@ -338,8 +353,9 @@ export async function create(container, opts = {}) {
         });
     }
     // Into BASIC from reset: a 128K's menu goes to 128 BASIC, where words are
-    // typed letter by letter; a 48K types keywords as single keys
-    const isMenuMachine = () => spectrum.profile.pagingModel !== 'none' && spectrum.profile.pagingModel !== 'scorpion';
+    // typed letter by letter; a 48K types keywords as single keys, and so does
+    // the HC-2000, whose BASIC is a 48K's
+    const isMenuMachine = () => !['none', 'scorpion', 'hc2000'].includes(spectrum.profile.pagingModel);
     function basicSteps() {
         return isMenuMachine()
             ? [{ ready: true }, { keys: ['ArrowDown'] }, { keys: ['Enter'] }, { ready: true }]
@@ -372,6 +388,13 @@ export async function create(container, opts = {}) {
             spectrum.start();
         };
         pickAndGo(hasAuto ? [] : basic, go);
+    }
+    // HC IF1: RUN with no program loads the disk's "run", as an Interface 1
+    // does from its microdrive
+    function startHcIf1() {
+        spectrum.reset();
+        runScript([...basicSteps(), ...typeRun()]);
+        spectrum.start();
     }
     // Opus: RUN runs the disk's "run". Without one a lone BASIC program is
     // loaded; of several the player asks which.
@@ -427,6 +450,7 @@ export async function create(container, opts = {}) {
         }
         if (result.isDSK && result.diskInserted) {
             if (spectrum.machineType === '+3' && !(result._driveIndex > 0)) autoLoader.startAutoLoadPlus3Disk();
+            else if (spectrum.hcIf1 && !(result._driveIndex > 0)) startHcIf1();
             else start();
         } else if (result.diskInserted && result.diskType === 'fdd3') {
             spectrum.fdd3000AutoBoot();

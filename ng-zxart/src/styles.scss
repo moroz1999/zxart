@@ -186,6 +186,23 @@ zx-header {
   }
 }
 
+// The emulator on a phone: the whole screen at any width, a phone held
+// sideways being wider than the dialogs' own full-screen breakpoint
+.cdk-overlay-pane.zx-emulator-immersive {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: none !important;
+
+  .cdk-dialog-container {
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
 // Shared layout: responsive picture grid (used via zxPicturesGrid directive)
 .pictures-grid {
   display: grid;

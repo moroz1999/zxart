@@ -97,6 +97,8 @@ html, body {
 .zxm8-bar {
     flex: 0 0 auto;
     display: flex;
+    /* a narrow screen takes the buttons on a second row rather than losing them */
+    flex-wrap: wrap;
     gap: 4px;
     justify-content: flex-end;
     padding: 4px;
@@ -117,6 +119,7 @@ html, body {
 .zxm8-bar button.active { background: #2d4f7a; border-color: #5b8ccc; }
 .zxm8-joytype {
     height: 28px;
+    max-width: 50%;
     margin-right: auto;
     border: 1px solid #333;
     border-radius: 4px;

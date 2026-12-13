@@ -10592,7 +10592,7 @@
       <code><![CDATA[$fileName]]></code>
       <code><![CDATA[$formats]]></code>
       <code><![CDATA[$hardware]]></code>
-      <code><![CDATA[$hardwareRequired]]></code>
+      <code><![CDATA[$runsOnHardware]]></code>
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$isDownloadable]]></code>
       <code><![CDATA[$isPlayable]]></code>
@@ -11434,7 +11434,7 @@
       <code><![CDATA[$fileName]]></code>
       <code><![CDATA[$formats]]></code>
       <code><![CDATA[$hardware]]></code>
-      <code><![CDATA[$hardwareRequired]]></code>
+      <code><![CDATA[$runsOnHardware]]></code>
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$isDownloadable]]></code>
       <code><![CDATA[$isPlayable]]></code>
@@ -12272,7 +12272,7 @@
       <code><![CDATA[$fileStructure]]></code>
       <code><![CDATA[$formats]]></code>
       <code><![CDATA[$hardware]]></code>
-      <code><![CDATA[$hardwareRequired]]></code>
+      <code><![CDATA[$runsOnHardware]]></code>
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$instructions]]></code>
       <code><![CDATA[$isDownloadable]]></code>
@@ -12437,7 +12437,7 @@
       <code><![CDATA[$fileStructure]]></code>
       <code><![CDATA[$formats]]></code>
       <code><![CDATA[$hardware]]></code>
-      <code><![CDATA[$hardwareRequired]]></code>
+      <code><![CDATA[$runsOnHardware]]></code>
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$instructions]]></code>
       <code><![CDATA[$isDownloadable]]></code>

@@ -17,5 +17,7 @@ export class ZxDialogComponent {
   @Input() title?: string;
   @Input() showClose = true;
   @Input() customHeader = false;
+  /** The content alone: no header, no footer, no padding — for content that takes the whole dialog. */
+  @Input() bare = false;
   @Output() closeClick = new EventEmitter<void>();
 }

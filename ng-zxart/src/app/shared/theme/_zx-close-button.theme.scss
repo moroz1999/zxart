@@ -1,0 +1,8 @@
+:root {
+  // a close floating over a picture or an emulator: the same in both themes,
+  // since what is under it can be any colour
+  --zx-close-button-overlay-bg: color-mix(in srgb, var(--black) 60%, transparent);
+  --zx-close-button-overlay-bg-hover: color-mix(in srgb, var(--black) 80%, transparent);
+  --zx-close-button-overlay-color: var(--white);
+  --zx-close-button-overlay-ring: color-mix(in srgb, var(--white) 45%, transparent);
+}

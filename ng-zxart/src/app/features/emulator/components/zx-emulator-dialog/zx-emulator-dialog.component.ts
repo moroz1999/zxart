@@ -17,6 +17,7 @@ import {ZxButtonComponent} from '../../../../shared/ui/zx-button/zx-button.compo
 import {ZxButtonControlsComponent} from '../../../../shared/ui/zx-button-controls/zx-button-controls.component';
 import {ZxDialogComponent} from '../../../../shared/ui/zx-dialog/zx-dialog.component';
 import {ZxExtLinksComponent, ZxExtLinkDto} from '../../../../shared/ui/zx-ext-links/zx-ext-links.component';
+import {ZxCloseButtonComponent} from '../../../../shared/ui/zx-close-button/zx-close-button.component';
 import {TextDirective} from '../../../../shared/ui/typography/directives/text.directive';
 import {EmulatorEngine, EmulatorType, ScreenSelection} from '../../engines/emulator-engine';
 import {EmulatorError} from '../../engines/emulator-error';
@@ -40,6 +41,8 @@ export interface EmulatorDialogData {
   /** Prod or release element the captured screenshot is attached to. */
   uploadElementId?: number;
   canScreenshot?: boolean;
+  /** The emulator alone over the whole screen, as on a phone, where a dialog leaves it no room. */
+  immersive?: boolean;
 }
 
 const F2_SCREENSHOT_DELAY_MS = 300;
@@ -55,11 +58,13 @@ const F2_SCREENSHOT_DELAY_MS = 300;
     ZxButtonComponent,
     ZxButtonControlsComponent,
     ZxExtLinksComponent,
+    ZxCloseButtonComponent,
     TextDirective,
   ],
   templateUrl: './zx-emulator-dialog.component.html',
   styleUrl: './zx-emulator-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {'[class.zx-emulator-dialog--immersive]': 'immersive'},
 })
 export class ZxEmulatorDialogComponent implements OnInit, OnDestroy {
   @ViewChild('canvas', {static: true}) canvasRef!: ElementRef<HTMLCanvasElement>;
@@ -85,7 +90,12 @@ export class ZxEmulatorDialogComponent implements OnInit, OnDestroy {
     private screenshotService: EmulatorScreenshotService,
     private cdr: ChangeDetectorRef,
     private analytics: AnalyticsService,
+    private host: ElementRef<HTMLElement>,
   ) {}
+
+  get immersive(): boolean {
+    return !!this.data.immersive;
+  }
 
   get showSamcoupeNote(): boolean {
     return this.data.emulatorType === 'samcoupe';
@@ -102,6 +112,12 @@ export class ZxEmulatorDialogComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (this.immersive) {
+      // Still inside the tap that opened the emulator, which is what lets a
+      // page go full screen; a phone that has no such thing keeps the dialog
+      // over the whole page
+      void this.host.nativeElement.requestFullscreen?.().catch(() => undefined);
+    }
     const homepage: EmulatorHomepage | null = EMULATOR_HOMEPAGES[this.data.emulatorType];
     this.homepageLinks = homepage ? [{url: homepage.url, label: homepage.name}] : [];
     this.engine = this.createEngine(this.data.emulatorType);

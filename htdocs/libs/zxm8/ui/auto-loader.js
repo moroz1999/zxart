@@ -155,7 +155,8 @@ export function initAutoLoader({ getSpectrum }) {
         // The 48K-shaped machines (Timex, TK-90X/TK-95...) start in keyword
         // BASIC, as the 48K does.
         const isScorpion = spectrum.profile.pagingModel === 'scorpion';
-        const isMenuMachine = !isScorpion && spectrum.profile.pagingModel !== 'none';
+        // the HC-2000's BASIC is a 48K's, with no menu before it
+        const isMenuMachine = !isScorpion && !['none', 'hc2000'].includes(spectrum.profile.pagingModel);
         const ula = spectrum.ula;
 
         // Reset (tape data survives reset - only rewinds)

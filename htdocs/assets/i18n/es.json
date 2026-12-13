@@ -1648,7 +1648,7 @@
     "$c": "Hobeta $c"
   },
   "emulator": {
-    "title": "Emulador",
+    "close": "Cerrar emulador",
     "loading": "Cargando el emulador…",
     "fullscreen": "Abrir en pantalla completa",
     "screenshot-format-label": "Formato de captura",

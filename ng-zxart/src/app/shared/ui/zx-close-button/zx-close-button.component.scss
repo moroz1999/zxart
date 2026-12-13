@@ -60,6 +60,11 @@
   --zx-close-button-box: 32px;
 }
 
+.zx-close-button--xl {
+  --zx-close-button-icon: 24px;
+  --zx-close-button-box: 40px;
+}
+
 // Persistent circular backing (for closes floating over content / media).
 .zx-close-button--round {
   background: var(--secondary-200);
@@ -69,4 +74,16 @@
 .zx-close-button--round:hover:not(:disabled) {
   background: var(--secondary-300);
   color: var(--text-color);
+}
+
+// Floating over a picture or an emulator: shows on any colour beneath it.
+.zx-close-button--overlay {
+  background: var(--zx-close-button-overlay-bg);
+  color: var(--zx-close-button-overlay-color);
+  box-shadow: inset 0 0 0 var(--border-width-thin) var(--zx-close-button-overlay-ring);
+}
+
+.zx-close-button--overlay:hover:not(:disabled) {
+  background: var(--zx-close-button-overlay-bg-hover);
+  color: var(--zx-close-button-overlay-color);
 }

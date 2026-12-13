@@ -79,7 +79,8 @@ describe('PictureGalleryDialogComponent', () => {
   it('closes on the close button', () => {
     const {fixture, dialogRef} = render(0);
 
-    (fixture.nativeElement.querySelector('.pgd-close') as HTMLElement).click();
+    // the close button is stubbed here: what it emits is what the gallery hears
+    (fixture.nativeElement.querySelector('.pgd-close') as HTMLElement).dispatchEvent(new CustomEvent('closed'));
 
     expect(dialogRef.close).toHaveBeenCalled();
   });

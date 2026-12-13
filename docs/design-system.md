@@ -85,3 +85,4 @@ All design system components are in `ng-zxart/src/app/shared/ui/`.
 - [zxProdsGrid](design-system/zx-prods-grid.md) — fixed-width product card grid layout directive
 - [zxPicturesGrid](design-system/zx-pictures-grid.md) — responsive picture grid layout directive
 - [Dialogs](design-system/zx-dialog.md) — CDK dialog pattern, backdrop rules, panel classes
+- [zx-close-button](design-system/zx-close-button.md) — the one close / dismiss control: sizes, `round`, `overlay` over media

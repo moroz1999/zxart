@@ -1649,7 +1649,7 @@
     "$c": "Hobeta $c"
   },
   "emulator": {
-    "title": "Эмулятор",
+    "close": "Закрыть эмулятор",
     "loading": "Загрузка эмулятора…",
     "fullscreen": "Развернуть на полный экран",
     "screenshot-format-label": "Формат скриншота",

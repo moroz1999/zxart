@@ -1651,7 +1651,7 @@
     "$c": "Hobeta $c"
   },
   "emulator": {
-    "title": "Emulator",
+    "close": "Close emulator",
     "loading": "Loading emulator…",
     "fullscreen": "Open in fullscreen",
     "screenshot-format-label": "Screenshot format",

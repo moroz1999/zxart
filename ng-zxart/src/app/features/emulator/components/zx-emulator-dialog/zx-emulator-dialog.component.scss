@@ -6,7 +6,6 @@
 .zx-emulator-dialog__content {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
   height: 100%;
 }
 
@@ -18,16 +17,36 @@
   background-color: black;
   flex: 1;
   min-height: 0;
-  border-radius: var(--border-radius-md);
   overflow: hidden;
 
-  /* An engine drawing its own interface starts out 320px wide, and the dialog is
-     as wide as its content — without a width of its own the box could never grow,
-     so the engine would have no room to scale into. 960px is three whole steps of
-     the Spectrum display, the size the other emulators run at. */
+  /* An engine drawing its own interface starts out small, and the dialog is as
+     wide as its content — without a width of its own the box could never grow,
+     so the engine would have no room to scale into. 960px is three whole steps
+     of the Spectrum picture with its usual border (320 wide); the height is all
+     the dialog has left under it. */
   &--own-ui {
-    width: min(90vw, 960px);
+    width: min(96vw, 960px);
   }
+}
+
+/* A phone: the emulator alone over the whole screen, a close button over its
+   corner. The player fits the picture into whatever shape the screen has. */
+:host(.zx-emulator-dialog--immersive) {
+  position: relative;
+  display: block;
+  height: 100%;
+  background-color: black;
+
+  .zx-emulator-dialog__canvas-wrap {
+    width: 100%;
+  }
+}
+
+.zx-emulator-dialog__close {
+  position: absolute;
+  top: var(--space-8);
+  right: var(--space-8);
+  z-index: 1;
 }
 
 .zx-emulator-dialog__canvas {
@@ -55,10 +74,14 @@
 }
 
 .zx-emulator-dialog__note {
-  margin: var(--space-8) 0 0;
+  margin: 0;
+  padding: var(--space-8) var(--space-12) 0;
 }
 
+/* Kept tight: every pixel under the picture is one the picture cannot use */
 .zx-emulator-dialog__footer {
+  flex-shrink: 0;
+  padding: var(--space-8) var(--space-12);
   display: flex;
   align-items: center;
   justify-content: space-between;

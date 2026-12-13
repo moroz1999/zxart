@@ -13,14 +13,12 @@ import {
 import {CommonModule} from '@angular/common';
 import {DIALOG_DATA, DialogRef} from '@angular/cdk/dialog';
 import {TranslateModule} from '@ngx-translate/core';
-import {SvgIconComponent, SvgIconRegistryService} from 'angular-svg-icon';
-import {environment} from '../../../../../environments/environment';
 import {PictureGalleryDialogData} from '../../models/picture-gallery-dialog-data';
 import {PictureGalleryItem} from '../../models/picture-gallery-item';
 import {PictureGallerySlide} from '../../models/picture-gallery-slide';
 import {toGallerySlide} from '../../services/picture-gallery.mapper';
 import {PictureGallerySlideComponent} from '../picture-gallery-slide/picture-gallery-slide.component';
-import {ZxButtonComponent} from '../../../../shared/ui/zx-button/zx-button.component';
+import {ZxCloseButtonComponent} from '../../../../shared/ui/zx-close-button/zx-close-button.component';
 
 /** Horizontal travel of a touch that turns the picture, in CSS pixels. */
 const SWIPE_DISTANCE = 50;
@@ -32,7 +30,7 @@ const SWIPE_DISTANCE = 50;
 @Component({
   selector: 'zx-picture-gallery-dialog',
   standalone: true,
-  imports: [CommonModule, TranslateModule, SvgIconComponent, ZxButtonComponent, PictureGallerySlideComponent],
+  imports: [CommonModule, TranslateModule, ZxCloseButtonComponent, PictureGallerySlideComponent],
   templateUrl: './picture-gallery-dialog.component.html',
   styleUrls: ['./picture-gallery-dialog.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,14 +49,12 @@ export class PictureGalleryDialogComponent implements OnInit {
   constructor(
     @Inject(DIALOG_DATA) data: PictureGalleryDialogData,
     private readonly dialogRef: DialogRef,
-    private readonly iconRegistry: SvgIconRegistryService,
   ) {
     this.items = data.items;
     this.index.set(Math.min(Math.max(data.startIndex, 0), data.items.length - 1));
   }
 
   ngOnInit(): void {
-    this.iconRegistry.loadSvg(`${environment.svgUrl}close.svg`, 'close')?.subscribe();
     this.preloadNeighbours();
   }
 

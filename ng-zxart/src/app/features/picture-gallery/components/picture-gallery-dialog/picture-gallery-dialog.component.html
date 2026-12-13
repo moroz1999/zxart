@@ -26,11 +26,10 @@
   </div>
 }
 
-<zx-button
+<zx-close-button
   class="pgd-close"
-  color="transparent"
-  [square]="true"
-  [round]="true"
+  size="xl"
+  [overlay]="true"
   [ariaLabel]="'picture-gallery.close' | translate"
-  (click)="close()"
-><svg-icon name="close" class="pgd-close-icon"></svg-icon></zx-button>
+  (closed)="close()"
+></zx-close-button>

@@ -66,7 +66,23 @@ choice the engine names in `screenSelections`:
 default. The SAM and the QL have screens of their own, which none of these
 formats is, and offer no screenshot.
 
+## On a phone
+
+The emulator dialog is `bare` everywhere — no title — with an `overlay` close
+button floating over the emulator's corner and a tight footer of its own, so
+the 960px of a Spectrum picture at 3x fits under a 1080p screen's dialog.
+
+A touch screen narrower than a laptop or as low as a phone held sideways
+(`PHONE_SCREEN_QUERY`) opens the emulator over the whole screen without that
+footer, and the tap that opened it asks the browser for full screen, which a
+phone without the Fullscreen API (the iPhone) simply goes without. The
+player's own bar keeps sound, joystick, keyboard, restart and full screen,
+wrapping onto a second row rather than losing buttons on a narrow screen.
+
 ## Picture size
+
+The player shows the usual border, 32 pixels round the screen (the core's
+`normal` preset), not all the machine draws.
 
 The picture is only ever drawn at a whole multiple of the machine's own
 pixels, counted in device pixels, so every pixel of the machine is as wide as
@@ -84,6 +100,16 @@ until ZX-M8XXX takes them itself:
 - the F2 message (`player.html`);
 - the whole-multiple picture size (`ui/whole-pixels.js`, used by
   `ui/player.js`, `ui/sam-player.js`, `ui/ql-player.js`; `css/player.css`).
+- the HC-2000: the codes `hc2000`, `hcif1` and `hccpm` pick the machine,
+  and a DSK goes to its HC IF1 instead of a +3 (`core/zxart-hardware.js`);
+  an HC IF1 disk starts with RUN, which loads its "run" (`ui/player.js`);
+  its BASIC is a 48K's, with no menu before it (`ui/player.js`,
+  `ui/auto-loader.js`).
+- the `normal` border (`ui/player.js`), and the bar's buttons wrapping
+  (`css/player.css`);
+- ULAplus, and Radastan on it, switched on from the start (`ui/player.js`):
+  the core reads that setting on a machine change only, and the player builds
+  it as its machine already.
 
 Fullscreen is asked for by the dialog on the frame itself, since the click
 that allows it is the dialog's.
