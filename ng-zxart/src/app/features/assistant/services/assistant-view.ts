@@ -115,6 +115,7 @@ export function buildAssistantView(input: AssistantViewInput, markdown: Assistan
     hasConversation: input.conversationId !== null,
     items,
     running,
+    stopping: input.activeRun?.stopRequested === true,
     error: input.error,
   };
 }
@@ -204,7 +205,7 @@ function planView(plan: AssistantPlan, refs: Record<string, AssistantMention>, r
     const target = targets[step - 1] ?? [];
     return target.length === 1 && target[0].kind === 'link'
       ? target
-      : [{kind: 'step', step, text: target.map(segment => segment.kind === 'image' ? '' : segment.text).join('') || `#${step}`}];
+      : [{kind: 'step', step, text: target.map(segment => segment.kind === 'text' || segment.kind === 'link' || segment.kind === 'step' ? segment.text : '').join('') || `#${step}`}];
   };
   const actions = plan.actions.map((action, index) => actionView(action, index + 1, targets[index], refs, stepRef, index === runningIndex, stoppedAt));
   const waiting = plan.status === 'proposed' && !running;
@@ -248,7 +249,7 @@ function actionView(
     target,
     changes: Object.entries(parseArguments(action.arguments))
       .filter(([field, value]) => field !== TARGET_ARGUMENT && value !== null)
-      .map(([field, value]) => assistantChange(field, value, kind, action.arguments, state, refs, stepRef)),
+      .map(([field, value]) => assistantChange(field, value, action, state, refs, stepRef)),
     consequences: state !== null && REMOVING_KINDS.includes(kind) ? takenAlong(state) : [],
     dependsOn: action.dependsOn,
     status: action.status,
@@ -265,31 +266,63 @@ function actionView(
 function assistantChange(
   field: string,
   value: unknown,
-  kind: string,
-  json: string,
+  action: AssistantPlanAction,
   state: Record<string, unknown> | null,
   refs: Record<string, AssistantMention>,
   stepRef: StepRef,
 ): AssistantChangeView {
+  const labelKey = FIELD_LABELS.includes(field) ? `assistant.field.${field}` : null;
+  const words = valueWords(field, action);
+  const segments = (shown: unknown) => assistantSegments(field, shown, words, refs, stepRef);
   const files = stateFiles(state);
-  if (field === 'urls' && kind === 'attachFile') {
-    const list = parseArguments(json)['kind'];
+  if (field === 'urls' && action.kind === 'attachFile') {
+    const list = parseArguments(action.arguments)['kind'];
     const names = files.filter(file => file.kind === list).map(file => file.fileName);
-    return {field, before: names.length > 0 ? assistantSegments(field, names, refs, stepRef) : [], after: assistantSegments(field, value, refs, stepRef)};
+    return {field, labelKey, before: names.length > 0 ? segments(names) : [], after: segments(value)};
   }
   const fileName = state?.['fileName'];
-  if (field === 'url' && kind === 'attachFile' && typeof fileName === 'string' && fileName !== '') {
-    return {field, before: [{kind: 'text', text: fileName}], after: assistantSegments(field, value, refs, stepRef)};
+  if (field === 'url' && action.kind === 'attachFile' && typeof fileName === 'string' && fileName !== '') {
+    return {field, labelKey, before: [{kind: 'text', text: fileName}], after: segments(value)};
   }
   const file = field === 'fileId' ? files.find(listed => listed.id === value) : undefined;
   if (file) {
-    return {field, before: [], after: [{kind: 'text', text: `${file.fileName} #${file.id}`}]};
+    return {field, labelKey, before: [], after: [{kind: 'text', text: `${file.fileName} #${file.id}`}]};
   }
   return {
     field,
-    before: state !== null && !isUnset(state[field]) ? assistantSegments(field, state[field], refs, stepRef) : [],
-    after: assistantSegments(field, value, refs, stepRef),
+    labelKey,
+    before: state !== null && !isUnset(state[field]) ? segments(state[field]) : [],
+    after: segments(value),
   };
+}
+
+/** The arguments of the write actions the interface names in words (`assistant.field.<name>`). */
+const FIELD_LABELS = [
+  'title', 'realName', 'countryId', 'cityId', 'wikiLink', 'mainId', 'joinedId', 'asAlias', 'authorId', 'startDate',
+  'endDate', 'abbreviation', 'type', 'website', 'slogan', 'subGroupIds', 'groupId', 'roles', 'aliasId', 'altTitle',
+  'year', 'description', 'instructions', 'legalStatus', 'externalLink', 'youtubeId', 'partyId', 'partyPlace', 'compo',
+  'languages', 'hardware', 'categoryIds', 'groupIds', 'publisherIds', 'tags', 'compilationItemIds', 'seriesProdIds',
+  'releasesOnly', 'prodId', 'kind', 'urls', 'fileId', 'releaseId', 'version', 'releaseType', 'releaseFormats', 'url',
+  'fileName', 'uploadId',
+];
+
+/** The tools whose `roles` are those of a member of a group; the roles of every other tool are credits. */
+const MEMBER_TOOLS = ['set_group_member', 'set_group_alias_member'];
+
+/** The prefix of the translation keys the interface names the values of a field by; null when it shows them as they are. */
+function valueWords(field: string, action: AssistantPlanAction): string | null {
+  switch (field) {
+    case 'releaseType':
+      return 'zx-prod.release-type.';
+    case 'legalStatus':
+      return 'prod-form.legal.';
+    case 'roles':
+      return MEMBER_TOOLS.includes(action.tool) ? 'group-details.roles.' : 'author.role.';
+    case 'type':
+      return action.entityType === 'group' || action.entityType === 'groupAlias' ? 'group-details.type.' : null;
+    default:
+      return null;
+  }
 }
 
 interface StateFile {
@@ -307,9 +340,22 @@ function stateFiles(state: Record<string, unknown> | null): StateFile[] {
 }
 
 /** A value of an action: a date as its day, the rest as arguments are shown. */
-function assistantSegments(field: string, value: unknown, refs: Record<string, AssistantMention>, stepRef: StepRef): AssistantSegment[] {
+function assistantSegments(
+  field: string,
+  value: unknown,
+  words: string | null,
+  refs: Record<string, AssistantMention>,
+  stepRef: StepRef,
+): AssistantSegment[] {
   if (DATE_ARGUMENT.test(field) && typeof value === 'number') {
     return [{kind: 'text', text: value === 0 ? EMPTY : dayOf(value)}];
+  }
+  if (words !== null && (typeof value === 'string' || Array.isArray(value)) && !isEmpty(value)) {
+    const values = Array.isArray(value) ? value : [value];
+    return values.flatMap((item, index): AssistantSegment[] => {
+      const word: AssistantSegment = typeof item === 'string' ? {kind: 'word', key: words + item} : {kind: 'text', text: String(item)};
+      return index === 0 ? [word] : [{kind: 'text', text: ', '}, word];
+    });
   }
   return argumentSegments(value, ARGUMENT_ID.test(field), refs, stepRef);
 }

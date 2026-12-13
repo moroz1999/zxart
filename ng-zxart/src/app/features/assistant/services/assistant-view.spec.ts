@@ -159,8 +159,8 @@ describe('buildAssistantView: plans', () => {
       changeKind: 'update',
       target: [{kind: 'link', text: 'Elite', url: '/prod/5'}],
       changes: [
-        {field: 'year', before: [], after: [{kind: 'text', text: '1985'}]},
-        {field: 'groupIds', before: [], after: [{kind: 'link', text: 'Elite #5', url: '/prod/5'}]},
+        {field: 'year', labelKey: 'assistant.field.year', before: [], after: [{kind: 'text', text: '1985'}]},
+        {field: 'groupIds', labelKey: 'assistant.field.groupIds', before: [], after: [{kind: 'link', text: 'Elite #5', url: '/prod/5'}]},
       ],
       consequences: [],
       dependsOn: [],
@@ -169,6 +169,50 @@ describe('buildAssistantView: plans', () => {
       error: null,
     });
     expect(planView.actions[1].dependsOn).toEqual([1]);
+  });
+
+  it('names a field it has words for by their key, and any other by the field alone', () => {
+    const planView = planWith([action({
+      tool: 'update_prod',
+      kind: 'update',
+      arguments: JSON.stringify({id: 5, title: 'Elite', someFlag: true}),
+      state: {id: 5, title: 'Elit'},
+    })], 'proposed');
+
+    expect(planView.actions[0].changes.map(change => [change.field, change.labelKey])).toEqual([
+      ['title', 'assistant.field.title'],
+      ['someFlag', null],
+    ]);
+  });
+
+  it('shows the values of the reference books an action sets by the words of the interface', () => {
+    const planView = planWith([
+      action({
+        tool: 'update_release',
+        kind: 'update',
+        entityType: 'release',
+        arguments: JSON.stringify({id: 7, releaseType: 'crack'}),
+        state: {id: 7, title: 'Elite', releaseType: 'original'},
+      }),
+      action({tool: 'update_prod', kind: 'update', arguments: JSON.stringify({id: 5, legalStatus: 'mia'})}),
+      action({tool: 'set_prod_author', kind: 'link', arguments: JSON.stringify({prodId: 5, authorId: 9, roles: ['code', 'music']})}),
+      action({tool: 'set_group_member', kind: 'link', entityType: 'group', arguments: JSON.stringify({groupId: 4, authorId: 9, roles: ['coder']})}),
+      action({tool: 'create_group', kind: 'create', entityType: 'group', arguments: JSON.stringify({title: 'Fuxoft', type: 'scene'})}),
+    ], 'proposed');
+
+    const change = (step: number, field: string) => planView.actions[step].changes.find(found => found.field === field);
+    expect(change(0, 'releaseType')).toMatchObject({
+      before: [{kind: 'word', key: 'zx-prod.release-type.original'}],
+      after: [{kind: 'word', key: 'zx-prod.release-type.crack'}],
+    });
+    expect(change(1, 'legalStatus')?.after).toEqual([{kind: 'word', key: 'prod-form.legal.mia'}]);
+    expect(change(2, 'roles')?.after).toEqual([
+      {kind: 'word', key: 'author.role.code'},
+      {kind: 'text', text: ', '},
+      {kind: 'word', key: 'author.role.music'},
+    ]);
+    expect(change(3, 'roles')?.after).toEqual([{kind: 'word', key: 'group-details.roles.coder'}]);
+    expect(change(4, 'type')?.after).toEqual([{kind: 'word', key: 'group-details.type.scene'}]);
   });
 
   it('names the steps an action takes ids from by what those steps create', () => {
@@ -180,14 +224,14 @@ describe('buildAssistantView: plans', () => {
 
     expect(planView.actions[1].target).toEqual([{kind: 'text', text: 'TurboVektor'}]);
     expect(planView.actions[1].changes).toEqual([
-      {field: 'title', before: [], after: [{kind: 'text', text: 'TurboVektor'}]},
-      {field: 'year', before: [], after: [{kind: 'text', text: '2026'}]},
-      {field: 'hardware', before: [], after: [{kind: 'text', text: 'zx48'}, {kind: 'text', text: ', '}, {kind: 'text', text: 'zx128'}]},
+      {field: 'title', labelKey: 'assistant.field.title', before: [], after: [{kind: 'text', text: 'TurboVektor'}]},
+      {field: 'year', labelKey: 'assistant.field.year', before: [], after: [{kind: 'text', text: '2026'}]},
+      {field: 'hardware', labelKey: 'assistant.field.hardware', before: [], after: [{kind: 'text', text: 'zx48'}, {kind: 'text', text: ', '}, {kind: 'text', text: 'zx128'}]},
     ]);
     expect(planView.actions[2].changes).toEqual([
-      {field: 'prodId', before: [], after: [{kind: 'step', step: 2, text: 'TurboVektor'}]},
-      {field: 'authorId', before: [], after: [{kind: 'step', step: 1, text: 'Iker Lobo'}]},
-      {field: 'roles', before: [], after: [{kind: 'text', text: 'code'}]},
+      {field: 'prodId', labelKey: 'assistant.field.prodId', before: [], after: [{kind: 'step', step: 2, text: 'TurboVektor'}]},
+      {field: 'authorId', labelKey: 'assistant.field.authorId', before: [], after: [{kind: 'step', step: 1, text: 'Iker Lobo'}]},
+      {field: 'roles', labelKey: 'assistant.field.roles', before: [], after: [{kind: 'word', key: 'author.role.code'}]},
     ]);
   });
 
@@ -200,7 +244,7 @@ describe('buildAssistantView: plans', () => {
       [{kind: 'link', text: 'Elite #5', url: '/prod/5'}],
       [{kind: 'text', text: '#9'}],
       [{kind: 'link', text: 'Elite #5', url: '/prod/5'}],
-      [{kind: 'text', text: 'code'}],
+      [{kind: 'word', key: 'author.role.code'}],
     ]);
   });
 
@@ -247,9 +291,9 @@ describe('buildAssistantView: plans', () => {
     expect(view.changeKind).toBe('update');
     expect(view.target).toEqual([{kind: 'text', text: 'Iker Lobo'}]);
     expect(view.changes).toEqual([
-      {field: 'realName', before: [], after: [{kind: 'text', text: 'Jan Kowalski'}]},
-      {field: 'countryId', before: [{kind: 'text', text: '#7'}], after: [{kind: 'text', text: '#8'}]},
-      {field: 'wikiLink', before: [], after: [{kind: 'text', text: 'https://speccy.info/Iker'}]},
+      {field: 'realName', labelKey: 'assistant.field.realName', before: [], after: [{kind: 'text', text: 'Jan Kowalski'}]},
+      {field: 'countryId', labelKey: 'assistant.field.countryId', before: [{kind: 'text', text: '#7'}], after: [{kind: 'text', text: '#8'}]},
+      {field: 'wikiLink', labelKey: 'assistant.field.wikiLink', before: [], after: [{kind: 'text', text: 'https://speccy.info/Iker'}]},
     ]);
     expect(view.consequences).toEqual([]);
     expect(planView.destructiveCount).toBe(0);
@@ -316,6 +360,7 @@ describe('buildAssistantView: plans', () => {
 
     expect(planView.actions[0].changes[2]).toEqual({
       field: 'urls',
+      labelKey: 'assistant.field.urls',
       before: [{kind: 'text', text: 'map.png'}],
       after: [{kind: 'text', text: 'https://a.org/game.tap'}],
     });
@@ -330,7 +375,7 @@ describe('buildAssistantView: plans', () => {
       state: {id: 5, title: 'Elite', files: [{kind: 'maps', id: 20, fileName: 'map.png'}, {kind: 'inlays', id: 21, fileName: 'inlay.png'}]},
     })], 'proposed');
 
-    expect(planView.actions[0].changes[1]).toEqual({field: 'fileId', before: [], after: [{kind: 'text', text: 'inlay.png #21'}]});
+    expect(planView.actions[0].changes[1]).toEqual({field: 'fileId', labelKey: 'assistant.field.fileId', before: [], after: [{kind: 'text', text: 'inlay.png #21'}]});
   });
 
   it('shows the file a release has before the address its file is set from', () => {
@@ -344,6 +389,7 @@ describe('buildAssistantView: plans', () => {
 
     expect(planView.actions[0].changes[1]).toEqual({
       field: 'url',
+      labelKey: 'assistant.field.url',
       before: [{kind: 'text', text: 'intro.tap'}],
       after: [{kind: 'text', text: 'https://a.org/game.tap'}],
     });
@@ -359,7 +405,7 @@ describe('buildAssistantView: plans', () => {
     })], 'proposed');
 
     expect(planView.actions[0].target).toEqual([{kind: 'text', text: 'Iker Lobo'}]);
-    expect(planView.actions[0].changes[0]).toEqual({field: 'title', before: [], after: [{kind: 'text', text: 'Iker Lobo'}]});
+    expect(planView.actions[0].changes[0]).toEqual({field: 'title', labelKey: 'assistant.field.title', before: [], after: [{kind: 'text', text: 'Iker Lobo'}]});
   });
 
   it('shows the dates an action of the assistant gives as days', () => {
@@ -373,8 +419,8 @@ describe('buildAssistantView: plans', () => {
     })], 'proposed');
 
     expect(planView.actions[0].changes).toEqual([
-      {field: 'startDate', before: [], after: [{kind: 'text', text: '1994-05-01'}]},
-      {field: 'endDate', before: [], after: [{kind: 'text', text: '—'}]},
+      {field: 'startDate', labelKey: 'assistant.field.startDate', before: [], after: [{kind: 'text', text: '1994-05-01'}]},
+      {field: 'endDate', labelKey: 'assistant.field.endDate', before: [], after: [{kind: 'text', text: '—'}]},
     ]);
   });
 

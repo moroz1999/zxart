@@ -57,7 +57,8 @@ describe('AssistantStore', () => {
     };
     const store = new AssistantStore(api as unknown as AssistantDataApiService, pageContext);
 
-    await firstValueFrom(store.send('Hello'));
+    store.setDraft('Hello');
+    await firstValueFrom(store.send());
 
     expect(api.send).toHaveBeenCalledWith(8, 'Hello', {url: 'https://zxart.ee/'});
     const view = await firstValueFrom(store.view$);
@@ -79,7 +80,8 @@ describe('AssistantStore', () => {
     const store = new AssistantStore(api as unknown as AssistantDataApiService, pageContext);
     const polling = store.polling$.subscribe();
 
-    const sending = store.send('Hello').subscribe();
+    store.setDraft('Hello');
+    const sending = store.send().subscribe();
     vi.advanceTimersByTime(60000);
 
     expect(api.get).toHaveBeenCalledTimes(2);
@@ -103,7 +105,8 @@ describe('AssistantStore', () => {
     const store = new AssistantStore(api as unknown as AssistantDataApiService, pageContext);
     const polling = store.polling$.subscribe();
 
-    const sending = store.send('Hello').subscribe();
+    store.setDraft('Hello');
+    const sending = store.send().subscribe();
     vi.advanceTimersByTime(60000);
 
     expect(api.get).toHaveBeenCalledTimes(5);
@@ -119,7 +122,8 @@ describe('AssistantStore', () => {
     };
     const store = openStore(api);
 
-    await firstValueFrom(store.send('Hello'), {defaultValue: undefined});
+    store.setDraft('Hello');
+    await firstValueFrom(store.send(), {defaultValue: undefined});
 
     expect((await firstValueFrom(store.view$)).error).toBe('Still working');
   });
@@ -245,6 +249,56 @@ describe('AssistantStore', () => {
     vi.useRealTimers();
 
     expect(api.get).toHaveBeenCalledTimes(3);
+  });
+
+  it('keeps the message being written until it is sent, then empties it', async () => {
+    const api = {send: vi.fn().mockReturnValue(of({runId: 3}))};
+    const store = openStore(api);
+
+    store.setDraft('Hello');
+    expect(await firstValueFrom(store.draft$)).toBe('Hello');
+
+    await firstValueFrom(store.send());
+
+    expect(api.send).toHaveBeenCalledWith(5, 'Hello', {url: 'https://zxart.ee/'});
+    expect(await firstValueFrom(store.draft$)).toBe('');
+  });
+
+  it('keeps the message being written when sending it fails', async () => {
+    const api = {
+      send: vi.fn().mockReturnValue(throwError(() => new HttpErrorResponse({status: 409, error: {errorMessage: 'Still working'}}))),
+    };
+    const store = openStore(api);
+
+    store.setDraft('Hello');
+    await firstValueFrom(store.send(), {defaultValue: undefined});
+
+    expect(await firstValueFrom(store.draft$)).toBe('Hello');
+  });
+
+  it('sends nothing while the message being written is empty', async () => {
+    const api = {send: vi.fn()};
+    const store = openStore(api);
+
+    store.setDraft('   ');
+    await firstValueFrom(store.send(), {defaultValue: undefined});
+
+    expect(api.send).not.toHaveBeenCalled();
+  });
+
+  it('shows the run as stopping as soon as the user asks it to stop', async () => {
+    const run = {id: 3, type: 'chat' as const, status: 'running' as const, steps: 0, error: null, startedAt: 0, stopRequested: false};
+    const api = {
+      get: vi.fn().mockReturnValue(of(state({activeRun: run}))),
+      stop: vi.fn().mockReturnValue(of([])),
+    };
+    const store = openStore(api);
+    await firstValueFrom(store.refresh());
+    expect((await firstValueFrom(store.view$)).stopping).toBe(false);
+
+    await firstValueFrom(store.stop(), {defaultValue: undefined});
+
+    expect((await firstValueFrom(store.view$)).stopping).toBe(true);
   });
 
   it('starts over without a request when a new conversation is asked for', async () => {

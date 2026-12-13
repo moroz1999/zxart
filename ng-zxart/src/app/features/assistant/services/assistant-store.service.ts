@@ -28,6 +28,10 @@ interface StoreState extends AssistantViewInput {
 export class AssistantStore {
   private readonly state: BehaviorSubject<StoreState>;
   private readonly conversations = new BehaviorSubject<AssistantConversationSummary[]>([]);
+  private readonly draft = new BehaviorSubject<string>('');
+
+  /** The message being written; it outlives the panel being closed and stays until it is sent. */
+  readonly draft$ = this.draft.asObservable();
 
   /** The user's conversations as last loaded by {@see loadConversations}. */
   readonly conversations$ = this.conversations.asObservable();
@@ -90,13 +94,25 @@ export class AssistantStore {
     );
   }
 
-  send(text: string): Observable<void> {
+  setDraft(text: string): void {
+    this.draft.next(text);
+  }
+
+  /** Sends the message being written; it is emptied once the message is taken, kept when sending fails. */
+  send(): Observable<void> {
+    const text = this.draft.getValue().trim();
+    if (text === '') {
+      return EMPTY;
+    }
     const page = this.pageContext.current();
     return this.conversationId().pipe(
       switchMap(conversationId => {
         this.startRunRequest(conversationId);
         return this.api.send(conversationId, text, page).pipe(
-          tap(started => this.finishRunRequest(started.runId, 'chat')),
+          tap(started => {
+            this.draft.next('');
+            this.finishRunRequest(started.runId, 'chat');
+          }),
         );
       }),
       map(() => undefined),
@@ -174,6 +190,7 @@ export class AssistantStore {
       return EMPTY;
     }
     return this.api.stop(conversationId).pipe(
+      tap(() => this.markStopping()),
       map(() => undefined),
       catchError((error: unknown) => {
         this.fail(error);
@@ -247,6 +264,13 @@ export class AssistantStore {
     const run: AssistantRun = {id: runId, type, status: 'running', steps: 0, error: null, startedAt: Date.now() / 1000, stopRequested: false};
     const state = this.state.getValue();
     this.state.next({...state, activeRun: run, runPending: false, runObserved: false, startPollsLeft: 0, error: null});
+  }
+
+  private markStopping(): void {
+    const state = this.state.getValue();
+    if (state.activeRun !== null) {
+      this.state.next({...state, activeRun: {...state.activeRun, stopRequested: true}});
+    }
   }
 
   private fail(error: unknown): void {
