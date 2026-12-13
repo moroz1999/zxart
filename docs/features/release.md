@@ -70,6 +70,11 @@ Concrete release (version) of software production. Contains files specific to th
     structure — `dry:1` prints the diff, `offset:N`/`limit:N` work in batches.
     Nothing is read from disk, so a release whose file has not changed is not
     re-parsed.
+  - `/fix/job:release-reparse/` queues every release with a file for the
+    `parseReleases` crontab job: its parsed structure is dropped and `parsed`
+    cleared, so the file is read again with the current parsers. A release is
+    re-parsed only when its structure is missing or its file changed, which is
+    why clearing `parsed` alone would not do.
 
 #### Hardware Requirements
 - **hardwareRequired** - the release's **own** hardware, i.e. what it needs beyond

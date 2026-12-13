@@ -2,6 +2,7 @@
 
 use App\Users\CurrentUserService;
 use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 use ZxArt\Authors\Constants;
 use ZxArt\FileParsing\ZxParsingItem;
 use ZxArt\FileParsing\ZxParsingManager;
@@ -66,6 +67,7 @@ class fixApplication extends controllerApplication
             match ($job) {
                 'hardware-autofill' => $this->autofillReleaseHardware(),
                 'release-formats' => $this->rederiveReleaseFormats(),
+                'release-reparse' => $this->queueReleasesForReparse(),
                 'prod-hardware-migrate' => $this->migrateProdHardware(),
                 '' => $this->fixReleases(),
                 default => print('unknown job: ' . htmlspecialchars($job) . '<br>'),
@@ -235,6 +237,25 @@ class fixApplication extends controllerApplication
         echo 'done: ' . $changed . ' of ' . count($ids) . ' releases '
             . ($isDryRun ? 'would change' : 'changed')
             . '. Next offset: ' . ($offset + $limit) . '<br>';
+    }
+
+    /**
+     * Queues every release with a file for the `parseReleases` crontab job: its parsed
+     * structure is dropped, so the file is read again with the current parsers, and
+     * `parsed` is cleared. Safe to run any number of times.
+     *
+     * `/fix/job:release-reparse/`
+     */
+    private function queueReleasesForReparse(): void
+    {
+        $this->db->table(ZxParsingManager::table)
+            ->whereIn('elementId', fn(Builder $query): Builder => $query->select('id')->from('module_zxrelease')->where('fileName', '!=', ''))
+            ->delete();
+        $queued = $this->db->table('module_zxrelease')
+            ->where('fileName', '!=', '')
+            ->update(['parsed' => 0]);
+
+        echo 'releases queued for parsing: ' . $queued . '<br>';
     }
 
     /**
