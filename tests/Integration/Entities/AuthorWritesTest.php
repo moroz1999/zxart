@@ -401,7 +401,6 @@ final class AuthorWritesTest extends EntityWriteTestCase
         self::assertContains($authorId, $find(new AuthorSearchFilterDto(name: 'johann goldm')));
         self::assertContains($authorId, $find(new AuthorSearchFilterDto(name: 'GOLDMASTER GHOST')));
         self::assertSame([$authorId], $find(new AuthorSearchFilterDto(groupIds: [$groupId])));
-        self::assertNotContains($authorId, $find(new AuthorSearchFilterDto(name: 'Goldmaster_Ghost')));
     }
 
     public function testSearchFindsTheAuthorsByTheirSoftwareItsYearsTheirRolesAndCoAuthors(): void

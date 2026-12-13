@@ -63,6 +63,18 @@
     <zx-counters zxHeroBarCounters [items]="counters"></zx-counters>
 
     <zx-button-controls zxHeroBarActions align="end" [wrap]="true" gap="sm">
+      <zx-emulator-play-button
+        *ngIf="playRelease as release"
+        [isPlayable]="release.isPlayable"
+        [isDownloadable]="release.isDownloadable"
+        [playUrl]="release.playUrl"
+        [emulatorType]="release.emulatorType"
+        [launchFilePath]="release.launchFilePath"
+        [hardware]="release.runsOnHardware"
+        [canUploadScreenshot]="canUploadScreenshot"
+        [screenshotUploadElementId]="core.elementId"
+      >{{ 'release-details.play-online' | translate }}</zx-emulator-play-button>
+
       <zx-button
         *ngIf="showDonateButton"
         color="secondary"

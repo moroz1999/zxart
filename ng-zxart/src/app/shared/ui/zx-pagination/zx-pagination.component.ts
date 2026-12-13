@@ -1,4 +1,17 @@
-import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges} from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    ChangeDetectorRef,
+    Component,
+    DestroyRef,
+    EventEmitter,
+    Input,
+    OnChanges,
+    Output,
+    SimpleChanges,
+} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {BreakpointObserver} from '@angular/cdk/layout';
+import {ZxBreakpoints} from '../../breakpoints';
 import {PageItemInterface} from './page-item.interface';
 import {NgForOf, NgIf} from '@angular/common';
 import {ZxButtonComponent} from '../zx-button/zx-button.component';
@@ -26,10 +39,22 @@ export class ZxPaginationComponent implements OnChanges {
 
     pageItems: PageItemInterface[] = [];
 
+    /** A phone keeps the pagination to one line: no pages around the current one but the edges. */
+    private phone = false;
+
     constructor(
         private readonly router: Router,
         private readonly route: ActivatedRoute,
-    ) {}
+        breakpoints: BreakpointObserver,
+        cdr: ChangeDetectorRef,
+        destroyRef: DestroyRef,
+    ) {
+        breakpoints.observe(ZxBreakpoints.MobileAll).pipe(takeUntilDestroyed(destroyRef)).subscribe(state => {
+            this.phone = state.matches;
+            this.buildItems();
+            cdr.markForCheck();
+        });
+    }
 
     /**
      * Hosts commonly build `queryParams` in a getter, so its identity changes on
@@ -42,6 +67,11 @@ export class ZxPaginationComponent implements OnChanges {
         if (!changes['currentPage'] && !changes['pagesAmount'] && !changes['visibleAmount']) {
             return;
         }
+        this.buildItems();
+    }
+
+    private buildItems(): void {
+        const visibleAmount = this.phone ? 0 : this.visibleAmount;
 
         if (this.currentPage > this.pagesAmount) {
             this.currentPage = this.pagesAmount;
@@ -49,15 +79,15 @@ export class ZxPaginationComponent implements OnChanges {
             this.currentPage = 1;
         }
 
-        let start = this.currentPage - this.visibleAmount;
-        let end = this.currentPage + this.visibleAmount;
+        let start = this.currentPage - visibleAmount;
+        let end = this.currentPage + visibleAmount;
 
-        if (this.currentPage <= this.visibleAmount + 2) {
-            end = this.visibleAmount * 2 + 3;
+        if (this.currentPage <= visibleAmount + 2) {
+            end = visibleAmount * 2 + 3;
         }
 
-        if (this.currentPage >= this.pagesAmount - this.visibleAmount - 2) {
-            start = this.pagesAmount - this.visibleAmount * 2 - 2;
+        if (this.currentPage >= this.pagesAmount - visibleAmount - 2) {
+            start = this.pagesAmount - visibleAmount * 2 - 2;
         }
 
         if (start < 1) {

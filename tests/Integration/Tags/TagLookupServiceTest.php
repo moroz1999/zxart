@@ -8,6 +8,7 @@ use controller;
 use Illuminate\Database\Connection;
 use LanguagesManager;
 use PHPUnit\Framework\TestCase;
+use renderer;
 use ZxArt\Shared\DatabaseTable;
 use ZxArt\Tags\Dto\TagLookupItemDto;
 use ZxArt\Tags\Services\TagLookupService;
@@ -18,6 +19,15 @@ use ZxArt\Tags\Services\TagLookupService;
  */
 final class TagLookupServiceTest extends TestCase
 {
+    #[\Override]
+    protected function setUp(): void
+    {
+        // loading a tag runs its parents' show actions, which use the renderer;
+        // on the site the application hands the renderer its container
+        renderer::getFactory()->setContainer(controller::getInstance()->getContainer());
+        renderer::createInstance('json');
+    }
+
     public function testTheMostUsedTagIsOfferedNamedWithItsSynonymsAndDescription(): void
     {
         $tag = $this->mostUsedTag();

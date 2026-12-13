@@ -552,6 +552,8 @@
       "gs": "General Sound"
     },
     "filters": {
+      "toggle": "Фильтры",
+      "toggle-count": "Фильтры ({{count}})",
       "reset": "Сбросить",
       "apply": "Применить",
       "tags": {
@@ -1548,6 +1550,7 @@
     "ad": "Реклама"
   },
   "release-details": {
+    "download": "Скачать",
     "actions": "Действия с релизом",
     "add-actions": "Добавить к релизу",
     "edit": "Редактировать релиз",

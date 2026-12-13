@@ -1,5 +1,6 @@
 :host {
   display: inline-block;
+  max-width: 100%;
 }
 
 .zx-chip {
@@ -9,7 +10,11 @@
   border-radius: var(--zx-chip-radius);
   border: var(--zx-chip-border-width) solid transparent;
   font-weight: var(--zx-chip-font-weight);
-  white-space: nowrap;
+  // A chip keeps to one line while its row has room; a name longer than the
+  // whole row wraps inside the chip instead of running off the screen.
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
   text-decoration: none;
   transition: background var(--animation-xs) ease, border-color var(--animation-xs) ease;
 }

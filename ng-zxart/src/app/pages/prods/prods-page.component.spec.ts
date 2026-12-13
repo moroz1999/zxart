@@ -1,5 +1,6 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ActivatedRoute, Params, Router} from '@angular/router';
+import {BreakpointObserver} from '@angular/cdk/layout';
 import {TranslateModule} from '@ngx-translate/core';
 import {SvgIconRegistryService} from 'angular-svg-icon';
 import {BehaviorSubject, of, Subject} from 'rxjs';
@@ -21,7 +22,7 @@ interface CategoryRequest {
   reply: Subject<ZxProdCategory>;
 }
 
-function category(id: number): ZxProdCategory {
+function category(id: number, selected: Partial<ZxProdCategoryDto['selectorValues']> = {}): ZxProdCategory {
   return new ZxProdCategory({
     id,
     h1: `Category ${id}`,
@@ -31,6 +32,7 @@ function category(id: number): ZxProdCategory {
     selectorValues: {
       page: 1, letter: '', years: [], statuses: [], countries: [], hw: [], formats: [], releaseTypes: [],
       languages: [], releases: false, includeSubcategoriesProds: true,
+      ...selected,
     },
   } as unknown as ZxProdCategoryDto);
 }
@@ -41,7 +43,7 @@ describe('ProdsPageComponent', () => {
   let navigate: ReturnType<typeof vi.fn>;
   let fixture: ComponentFixture<ProdsPageComponent>;
 
-  function open(params: Params): void {
+  function open(params: Params, phone = false): void {
     queryParams = new BehaviorSubject<Params>(params);
     TestBed.configureTestingModule({
       imports: [ProdsPageComponent, TranslateModule.forRoot()],
@@ -52,6 +54,7 @@ describe('ProdsPageComponent', () => {
         {provide: BreadcrumbService, useValue: {setEntityTrail: () => undefined}},
         {provide: PageMetadataService, useValue: {applyPlainTitle: () => undefined}},
         {provide: SvgIconRegistryService, useValue: {loadSvg: () => undefined}},
+        {provide: BreakpointObserver, useValue: {observe: () => of({matches: phone, breakpoints: {}})}},
         {
           provide: ElementsService,
           useValue: {
@@ -69,8 +72,8 @@ describe('ProdsPageComponent', () => {
     fixture.detectChanges();
   }
 
-  function answer(request: CategoryRequest, id: number): void {
-    request.reply.next(category(id));
+  function answer(request: CategoryRequest, id: number, selected: Partial<ZxProdCategoryDto['selectorValues']> = {}): void {
+    request.reply.next(category(id, selected));
     request.reply.complete();
   }
 
@@ -141,5 +144,38 @@ describe('ProdsPageComponent', () => {
     answer(requests[0], GAMES_ID);
 
     expect(fixture.componentInstance.model.id).toBe(DEMOS_ID);
+  });
+
+  it('on a phone starts with the filters folded away under one button', () => {
+    open({}, true);
+    answer(requests[0], CATALOGUE_ID);
+
+    expect(fixture.componentInstance.filtersShown).toBe(false);
+  });
+
+  it('on a phone unfolds the filters on that button and folds them again', () => {
+    open({}, true);
+    answer(requests[0], CATALOGUE_ID);
+
+    fixture.componentInstance.toggleFilters();
+    expect(fixture.componentInstance.filtersShown).toBe(true);
+
+    fixture.componentInstance.toggleFilters();
+    expect(fixture.componentInstance.filtersShown).toBe(false);
+  });
+
+  it('on a computer always shows the filters', () => {
+    open({});
+    answer(requests[0], CATALOGUE_ID);
+
+    expect(fixture.componentInstance.filtersShown).toBe(true);
+  });
+
+  it('counts the filters in use on the folding button, not the category, sorting or page', () => {
+    open({cat: String(GAMES_ID), years: '1987,1988', hw: 'zxnext', letter: 'a', sorting: 'title,asc', page: '2'}, true);
+    // the answer names the filters it was given, as the backend does
+    answer(requests[0], GAMES_ID, {years: ['1987', '1988'], hw: ['zxnext'], letter: 'a', page: 2});
+
+    expect(fixture.componentInstance.activeFiltersCount).toBe(3);
   });
 });

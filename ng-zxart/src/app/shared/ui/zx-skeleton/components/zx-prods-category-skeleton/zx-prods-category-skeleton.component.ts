@@ -5,8 +5,9 @@ import {ZxProdsListSkeletonComponent} from '../zx-prods-list-skeleton/zx-prods-l
 
 /**
  * First-load placeholder for the prods catalogue page (`/prods`).
- * Mirrors the page chrome — presets row, filter rail and selectors bar —
- * and delegates the card grid to `zx-prods-list-skeleton`.
+ * Mirrors the page chrome — presets row, filter rail and selectors bar, or on
+ * a phone the one row the folded filters leave — and delegates the card grid
+ * to `zx-prods-list-skeleton`.
  */
 @Component({
   selector: 'zx-prods-category-skeleton',

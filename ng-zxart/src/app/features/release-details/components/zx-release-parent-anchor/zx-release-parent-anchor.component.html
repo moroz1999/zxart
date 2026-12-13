@@ -14,10 +14,10 @@
     <zx-stack spacing="none" class="release-anchor__body">
       <span class="release-anchor__label" appText="label" tone="muted">{{ 'release-details.back-to-prod' | translate }}</span>
       <span class="release-anchor__title" appText="bodySm">{{ prod.title }}</span>
+      <!-- under the title, not beside it: a long list of authors wraps here instead of crowding the title out -->
+      <span appText="label" tone="muted">
+        {{ prod.year }}<ng-container *ngIf="prod.authorNames.length"> · {{ prod.authorNames.join(', ') }}</ng-container>
+      </span>
     </zx-stack>
-
-    <span class="release-anchor__meta" appText="label" tone="muted">
-      {{ prod.year }}<ng-container *ngIf="prod.authorNames.length"> · {{ prod.authorNames.join(', ') }}</ng-container>
-    </span>
   </zx-inline>
 </zx-callout>

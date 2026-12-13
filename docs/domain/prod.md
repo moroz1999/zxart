@@ -108,6 +108,12 @@ handled as a visitor who declines it. Builds for PCs, Macs or phones are never
 taken, nor an archive holding only maps, manuals or artwork, and a file one of
 the production's releases already holds is not added twice.
 
+A production whose releases run in the browser offers "Play online" at its top:
+it starts the release people play most, the first of them when several are
+played alike. Every playable release can still be started from its own row or
+card; on a touch screen a release card shows its play button at once, since
+there is nothing to hover over.
+
 ### Voting and Comments
 - **votes**, **votesAmount** — average rating and how many people voted
 - **denyVoting** — voting is closed for this production
@@ -135,6 +141,10 @@ The software section is one page, filtered by category, year, hardware, language
 legal status, format, type, first letter, tags and country, and ordered as the
 visitor chooses. Every filter is part of the address, so a filtered catalogue can
 be linked to and shared.
+
+On a phone the filters fold away under one button that shows how many are in
+use (the category, the order and the page do not count); the order and the
+layout of the list stay in view. A computer always shows the filters.
 
 The year filter also understands "this year", which the front page's "view more"
 links use. It means the current year only, except in January, when the previous

@@ -61,3 +61,13 @@
 .skeleton-selector {
   width: var(--zx-prods-category-skeleton-selector-width);
 }
+
+// A phone folds the catalogue's presets and filters away: what stays is one row
+// of the filters button, the sorting and the layout toggle.
+@include breakpoints.media-breakpoint-down(md) {
+  .skeleton-presets,
+  .skeleton-rail,
+  .skeleton-selector:nth-child(n + 4) {
+    display: none;
+  }
+}

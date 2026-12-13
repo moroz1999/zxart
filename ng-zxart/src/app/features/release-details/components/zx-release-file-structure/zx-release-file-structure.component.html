@@ -39,41 +39,50 @@
           *ngIf="item.viewable && item.type === 'file'"
           color="transparent"
           size="xs"
+          [ariaLabel]="'release-details.file-structure.view' | translate"
           (click)="openViewer(item)"
         >
           <svg-icon class="rp-tree__action-icon" name="eye"></svg-icon>
-          {{ 'release-details.file-structure.view' | translate }}
+          <span class="rp-tree__action-label">{{ 'release-details.file-structure.view' | translate }}</span>
         </zx-button>
         <zx-button
           *ngIf="canPlayAudio(item)"
           color="transparent"
           size="xs"
           [disabled]="audioState.loadingUrl === getAudioUrl(item)"
+          [ariaLabel]="(
+            audioState.sourceUrl === getAudioUrl(item) && audioState.playing
+              ? 'release-details.file-structure.audio-pause'
+              : 'release-details.file-structure.audio-play'
+          ) | translate"
           (click)="playAudio(item)"
         >
           <svg-icon
             class="rp-tree__action-icon"
             [name]="audioState.sourceUrl === getAudioUrl(item) && audioState.playing ? 'pause' : 'play'"
           ></svg-icon>
-          <ng-container *ngIf="audioState.loadingUrl === getAudioUrl(item); else playAudioLabel">
-            {{ 'release-details.file-structure.audio-loading' | translate }}
-          </ng-container>
-          <ng-template #playAudioLabel>
-            {{ (
-              audioState.sourceUrl === getAudioUrl(item) && audioState.playing
-                ? 'release-details.file-structure.audio-pause'
-                : 'release-details.file-structure.audio-play'
-            ) | translate }}
-          </ng-template>
+          <span class="rp-tree__action-label">
+            <ng-container *ngIf="audioState.loadingUrl === getAudioUrl(item); else playAudioLabel">
+              {{ 'release-details.file-structure.audio-loading' | translate }}
+            </ng-container>
+            <ng-template #playAudioLabel>
+              {{ (
+                audioState.sourceUrl === getAudioUrl(item) && audioState.playing
+                  ? 'release-details.file-structure.audio-pause'
+                  : 'release-details.file-structure.audio-play'
+              ) | translate }}
+            </ng-template>
+          </span>
         </zx-button>
         <zx-button
           *ngIf="item.downloadUrl"
           color="transparent"
           size="xs"
+          [ariaLabel]="'release-details.file-structure.download' | translate"
           (click)="downloadFile(item)"
         >
           <svg-icon class="rp-tree__action-icon" name="download"></svg-icon>
-          {{ 'release-details.file-structure.download' | translate }}
+          <span class="rp-tree__action-label">{{ 'release-details.file-structure.download' | translate }}</span>
         </zx-button>
       </div>
     </div>

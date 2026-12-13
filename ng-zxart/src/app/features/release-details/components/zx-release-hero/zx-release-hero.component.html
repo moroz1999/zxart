@@ -103,7 +103,8 @@
         size="md"
         target="_blank"
         [href]="details.downloadUrl"
-        [label]="details.fileName ?? ''">
+        [label]="details.fileName ?? ''"
+        [compactLabel]="'release-details.download' | translate">
       </zx-download-button>
     </zx-button-controls>
   </zx-hero-bar>

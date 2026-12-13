@@ -552,6 +552,8 @@
       "gs": "General Sound"
     },
     "filters": {
+      "toggle": "Filters",
+      "toggle-count": "Filters ({{count}})",
       "reset": "Reset",
       "apply": "Apply",
       "tags": {
@@ -1550,6 +1552,7 @@
     "ad": "Ads"
   },
   "release-details": {
+    "download": "Download",
     "actions": "Release actions",
     "add-actions": "Add to release",
     "edit": "Edit release",

@@ -4,4 +4,8 @@
   [href]="href"
   [rel]="rel"
   [target]="target"
-><svg-icon class="zx-download-button__icon" name="download" aria-hidden="true"></svg-icon>{{ label }}</zx-button>
+><svg-icon class="zx-download-button__icon" name="download" aria-hidden="true"></svg-icon><span
+  class="zx-download-button__label"
+  [class.zx-download-button__label--full]="compactLabel"
+  [attr.title]="label || null"
+>{{ label }}</span><span *ngIf="compactLabel" class="zx-download-button__label zx-download-button__label--compact">{{ compactLabel }}</span></zx-button>

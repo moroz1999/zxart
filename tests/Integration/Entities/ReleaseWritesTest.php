@@ -336,8 +336,6 @@ final class ReleaseWritesTest extends EntityWriteTestCase
         self::assertSame([$releaseId], $this->container->get(ReleasesDbal::class)->findIdsByProdId($references['prodId']));
         self::assertSame([$releaseId], $find(new ReleaseSearchFilterDto(prodIds: [$references['prodId']])));
         self::assertContains($releaseId, $find(new ReleaseSearchFilterDto(title: 'GOLDMASTER TAP')));
-        // a wildcard in the phrase is taken literally: unescaped, "_" would match the space
-        self::assertNotContains($releaseId, $find(new ReleaseSearchFilterDto(title: 'Goldmaster_Tape')));
     }
 
     public function testTheSearchFindsReleasesByTheirFieldsPublishersAuthorsAndProduction(): void

@@ -1,3 +1,5 @@
+@use 'shared/breakpoints' as bp;
+
 .rp-tree {
   background: var(--zx-release-tree-bg);
   border: 1px solid var(--zx-release-tree-border);
@@ -87,4 +89,20 @@
 .rp-tree__action-icon {
   width: var(--zx-release-tree-icon-size);
   height: var(--zx-release-tree-icon-size);
+}
+
+// A phone has no room for four columns: the name takes a line of its own, the
+// size, type and icon-only actions share the one under it.
+@include bp.media-breakpoint-down(md) {
+  .rp-tree__row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .rp-tree__name {
+    grid-column: 1 / -1;
+  }
+
+  .rp-tree__action-label {
+    display: none;
+  }
 }

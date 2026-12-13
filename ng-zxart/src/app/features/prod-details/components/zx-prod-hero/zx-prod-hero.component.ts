@@ -1,9 +1,16 @@
-import {ChangeDetectionStrategy, Component, Input, OnInit} from '@angular/core';
+import {ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Input, OnInit} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {forkJoin} from 'rxjs';
 import {CommonModule} from '@angular/common';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {SvgIconComponent, SvgIconRegistryService} from 'angular-svg-icon';
 import {environment} from '../../../../../environments/environment';
 import {ProdCategoryRefDto, ProdCoreDto} from '../../models/prod-core.dto';
+import {ProdReleaseDto} from '../../models/prod-release.dto';
+import {releaseToPlay} from '../../models/release-to-play';
+import {ProdReleasesApiService} from '../../services/prod-releases-api.service';
+import {ElementPrivilegesApiService} from '../../../../shared/services/element-privileges-api.service';
+import {ZxEmulatorPlayButtonComponent} from '../../../../shared/ui/zx-emulator-play-button/zx-emulator-play-button.component';
 import {ZxProdEditingControlsComponent} from '../zx-prod-editing-controls/zx-prod-editing-controls.component';
 import {ZxButtonComponent} from '../../../../shared/ui/zx-button/zx-button.component';
 import {ZxButtonControlsComponent} from '../../../../shared/ui/zx-button-controls/zx-button-controls.component';
@@ -29,7 +36,7 @@ import {ZxLanguageFlagComponent} from '../../../../shared/ui/zx-language-flag/zx
 @Component({
   selector: 'zx-prod-hero',
   standalone: true,
-  imports: [ZxLanguageFlagComponent, 
+  imports: [ZxLanguageFlagComponent, ZxEmulatorPlayButtonComponent,
     CommonModule,
     TranslateModule,
     SvgIconComponent,
@@ -61,14 +68,30 @@ import {ZxLanguageFlagComponent} from '../../../../shared/ui/zx-language-flag/zx
 export class ZxProdHeroComponent implements OnInit {
   @Input({required: true}) core!: ProdCoreDto;
 
+  /** What "Play online" starts; null hides it. */
+  playRelease: ProdReleaseDto | null = null;
+  canUploadScreenshot = false;
+
   constructor(
     private readonly translate: TranslateService,
     private readonly iconReg: SvgIconRegistryService,
+    private readonly releasesApi: ProdReleasesApiService,
+    private readonly privilegesApi: ElementPrivilegesApiService,
+    private readonly cdr: ChangeDetectorRef,
+    private readonly destroyRef: DestroyRef,
   ) {}
 
   ngOnInit(): void {
     this.iconReg.loadSvg(`${environment.svgUrl}cart.svg`, 'cart')?.subscribe();
     this.iconReg.loadSvg(`${environment.svgUrl}dollar.svg`, 'dollar')?.subscribe();
+    forkJoin({
+      releases: this.releasesApi.getReleases(this.core.elementId),
+      privileges: this.privilegesApi.getPrivileges(this.core.elementId, ['uploadScreenshot']),
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({releases, privileges}) => {
+      this.playRelease = releaseToPlay(releases);
+      this.canUploadScreenshot = privileges.uploadScreenshot === true;
+      this.cdr.markForCheck();
+    });
   }
 
   get showDonateButton(): boolean {

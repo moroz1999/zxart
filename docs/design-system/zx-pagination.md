@@ -11,7 +11,7 @@ Page navigation with loading state support. The page selector for every paginate
 | `currentPage` | number |
 | `pagesAmount` | number |
 | `urlBase` | string |
-| `visibleAmount` | number |
+| `visibleAmount` | number — pages shown on each side of the current one; a phone (below `md`) shows none, so the bar keeps to one line: the first, the current and the last page, or three pages at an edge |
 | `loading` | boolean — dims and disables the controls; the spinner belongs to [zxLoadingState](loading-states.md) on the list |
 
 ## Events

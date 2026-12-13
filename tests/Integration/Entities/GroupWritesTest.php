@@ -407,31 +407,32 @@ final class GroupWritesTest extends EntityWriteTestCase
 
     public function testSearchFindsTheGroupsByPlaceDatesMembersSubgroupsAndTheirSoftware(): void
     {
+        // a word no real title holds: the name filter matches the live database too
         $this->signIn([self::PUBLIC_VISITORS, self::REGISTERED_USERS], [['group', 'publicReceive']]);
-        $divisionId = $this->createGroup('Goldmaster Division');
+        $divisionId = $this->createGroup('Quorvantis Division');
         $guildId = $this->container->get(CreateGroupHandler::class)->handle(new CreateGroupCommand(new GroupFieldsDto(
-            title: 'Goldmaster Guild',
+            title: 'Quorvantis Guild',
             type: 'scene',
             countryId: self::COUNTRY_POLAND,
             cityId: self::CITY_WARSAW,
             startDate: $this->date('15.03.1995'),
             subGroupIds: [$divisionId],
         )))->id;
-        $crewId = $this->container->get(CreateGroupAliasHandler::class)->handle(new CreateGroupAliasCommand(new GroupAliasFieldsDto(title: 'Goldmaster Crew', groupId: $guildId)))->id;
-        $labelId = $this->container->get(CreateGroupHandler::class)->handle(new CreateGroupCommand(new GroupFieldsDto(title: 'Goldmaster Label', type: 'studio')))->id;
-        $authorId = $this->createAuthor('Goldmaster Coder');
+        $crewId = $this->container->get(CreateGroupAliasHandler::class)->handle(new CreateGroupAliasCommand(new GroupAliasFieldsDto(title: 'Quorvantis Crew', groupId: $guildId)))->id;
+        $labelId = $this->container->get(CreateGroupHandler::class)->handle(new CreateGroupCommand(new GroupFieldsDto(title: 'Quorvantis Label', type: 'studio')))->id;
+        $authorId = $this->createAuthor('Quorvantis Coder');
         $this->container->get(SetGroupMemberHandler::class)->handle(new SetGroupMemberCommand($divisionId, $authorId, ['coder']));
-        $this->container->get(CreateProdHandler::class)->handle(new CreateProdCommand(new ProdFieldsDto(title: 'Goldmaster Demo', year: 1990, groupIds: [$crewId], publisherIds: [$labelId])));
-        $gameId = $this->container->get(CreateProdHandler::class)->handle(new CreateProdCommand(new ProdFieldsDto(title: 'Goldmaster Game', year: 1997, groupIds: [$labelId])))->id;
+        $this->container->get(CreateProdHandler::class)->handle(new CreateProdCommand(new ProdFieldsDto(title: 'Quorvantis Demo', year: 1990, groupIds: [$crewId], publisherIds: [$labelId])));
+        $gameId = $this->container->get(CreateProdHandler::class)->handle(new CreateProdCommand(new ProdFieldsDto(title: 'Quorvantis Game', year: 1997, groupIds: [$labelId])))->id;
         $find = $this->finder();
 
-        self::assertSame([$guildId, $labelId], $find(new GroupSearchFilterDto(name: 'goldmaster', prods: new ProdSearchFilterDto(title: 'goldmaster demo'))));
-        self::assertSame([$guildId], $find(new GroupSearchFilterDto(name: 'goldmaster', prodLink: ProdLink::Made, prods: new ProdSearchFilterDto(title: 'goldmaster demo'))));
-        self::assertSame([$labelId], $find(new GroupSearchFilterDto(name: 'goldmaster', prodIds: [$gameId])));
-        self::assertSame([$labelId], $find(new GroupSearchFilterDto(name: 'goldmaster', prodLink: ProdLink::Published)));
-        self::assertSame([$labelId], $find(new GroupSearchFilterDto(name: 'goldmaster', activeFrom: 1995)));
-        self::assertSame([$guildId], $find(new GroupSearchFilterDto(name: 'goldmaster', foundedFrom: $this->date('01.01.1995'))));
-        self::assertSame([$guildId], $find(new GroupSearchFilterDto(name: 'goldmaster', types: ['scene'], cityIds: [self::CITY_WARSAW])));
+        self::assertSame([$guildId, $labelId], $find(new GroupSearchFilterDto(name: 'quorvantis', prods: new ProdSearchFilterDto(title: 'quorvantis demo'))));
+        self::assertSame([$guildId], $find(new GroupSearchFilterDto(name: 'quorvantis', prodLink: ProdLink::Made, prods: new ProdSearchFilterDto(title: 'quorvantis demo'))));
+        self::assertSame([$labelId], $find(new GroupSearchFilterDto(name: 'quorvantis', prodIds: [$gameId])));
+        self::assertSame([$labelId], $find(new GroupSearchFilterDto(name: 'quorvantis', prodLink: ProdLink::Published)));
+        self::assertSame([$labelId], $find(new GroupSearchFilterDto(name: 'quorvantis', activeFrom: 1995)));
+        self::assertSame([$guildId], $find(new GroupSearchFilterDto(name: 'quorvantis', foundedFrom: $this->date('01.01.1995'))));
+        self::assertSame([$guildId], $find(new GroupSearchFilterDto(name: 'quorvantis', types: ['scene'], cityIds: [self::CITY_WARSAW])));
         self::assertSame([$divisionId], $find(new GroupSearchFilterDto(memberIds: [$authorId])));
         self::assertSame([$divisionId], $find(new GroupSearchFilterDto(parentGroupId: $guildId)));
         self::assertSame([$guildId], $find(new GroupSearchFilterDto(subGroupId: $divisionId)));

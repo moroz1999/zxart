@@ -10,6 +10,7 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import {CommonModule} from '@angular/common';
+import {BreakpointObserver} from '@angular/cdk/layout';
 import {TranslateModule} from '@ngx-translate/core';
 import {SvgIconComponent, SvgIconRegistryService} from 'angular-svg-icon';
 import {EmulatorModalService} from '../../features/emulator/services/emulator-modal.service';
@@ -71,12 +72,17 @@ export class ZxProdReleaseCardComponent implements OnChanges, OnInit {
   displayScreenshots = false;
   slideOpenInProgress = false;
   slideCloseInProgress = false;
+  /** A touch screen has no hover to unfold the card, so its actions are always on it. */
+  readonly touch: boolean;
 
   constructor(
     private readonly emulator: EmulatorModalService,
     private readonly iconReg: SvgIconRegistryService,
     private readonly element: ElementRef,
-  ) {}
+    breakpoints: BreakpointObserver,
+  ) {
+    this.touch = breakpoints.isMatched('(hover: none)');
+  }
 
   @HostListener('pointerenter', ['$event'])
   enterHandler(event: PointerEvent): void {

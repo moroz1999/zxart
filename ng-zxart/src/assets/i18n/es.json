@@ -552,6 +552,8 @@
       "gs": "General Sound"
     },
     "filters": {
+      "toggle": "Filtros",
+      "toggle-count": "Filtros ({{count}})",
       "reset": "Reset",
       "apply": "Aplicar",
       "tags": {
@@ -1547,6 +1549,7 @@
     "ad": "Publicidad"
   },
   "release-details": {
+    "download": "Descargar",
     "actions": "Acciones del lanzamiento",
     "add-actions": "Añadir al lanzamiento",
     "edit": "Editar lanzamiento",

@@ -49,6 +49,15 @@ Each of those filters picks its values in a dialog laying its groups out side by
 side, one column per ten values. A phone is too narrow for that, so below the
 `md` breakpoint every group takes the full width and lists one value per row —
 hardware, the longest of them, would otherwise run off the screen.
+Below the `md` breakpoint (`ZxBreakpoints.MobileAll`) the page folds the
+presets, the category tree, the filters and the letters behind one toggle; the
+sorting and the layout toggle are one `ng-template` rendered in that phone bar
+or in the selectors bar. The first-load skeleton hides the same parts at that
+breakpoint.
+
+"Play online" in the production hero loads the releases itself and picks with
+`releaseToPlay()`; a release card reads `(hover: none)` once to keep its
+actions out of the hover-only block on touch screens.
 Authenticated users can open the Angular batch upload form from the catalogue
 page heading. The batch page reuses the Angular prod form with batch-specific
 file fields; it loads its transient form through `/formdata/` and saves through

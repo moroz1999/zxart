@@ -11,8 +11,21 @@
         ></zx-edit-button>
     </zx-inline>
     <zx-prods-category-skeleton *ngIf="!model"></zx-prods-category-skeleton>
-    <div *ngIf="model">
-        <div class="zx-prods-list-presets" #contentElement>
+    <div *ngIf="model" #contentElement>
+        <!-- a phone: the filters fold away under one button, the order of the list stays at hand -->
+        <zx-inline *ngIf="isPhone" class="zx-prods-list-phone-bar" gap="lg" align="center" [wrap]="true">
+            <zx-button
+                [color]="activeFiltersCount ? 'primary' : 'outlined'"
+                [attr.aria-expanded]="filtersShown"
+                (click)="toggleFilters()"
+            ><svg-icon class="zx-prods-list-phone-bar-icon" [name]="filtersShown ? 'expand-less' : 'expand-more'"></svg-icon>{{
+                activeFiltersCount
+                    ? ('prods-list.filters.toggle-count' | translate:{count: activeFiltersCount})
+                    : ('prods-list.filters.toggle' | translate)
+            }}</zx-button>
+            <ng-container *ngTemplateOutlet="orderControls"></ng-container>
+        </zx-inline>
+        <div *ngIf="filtersShown" class="zx-prods-list-presets">
             <zx-button color="outlined" (click)="updatesPresetClicked()">{{ 'prods-list.presets.updates' | translate }}</zx-button>
             <zx-button color="outlined" *ngIf="yearPresetActive()" (click)="yearPresetClicked()">{{ 'prods-list.presets.year' | translate }}</zx-button>
             <zx-button color="outlined" *ngIf="recentPresetActive()" (click)="recentPresetClicked()">{{ 'prods-list.presets.recent' | translate }}</zx-button>
@@ -27,6 +40,7 @@
         <div class="zx-prods-list-content"
         >
             <div
+                    *ngIf="filtersShown"
                     class="zx-prods-list-left"
                     [ngClass]="{'disabled': loading}"
             >
@@ -76,6 +90,7 @@
             </div>
             <div class="zx-prods-list-right">
                 <div
+                        *ngIf="filtersShown"
                         class="selectors"
                         [ngClass]="{'disabled': loading}"
                 >
@@ -105,16 +120,9 @@
                             (ngModelChange)="releasesSelected()">
                             {{ 'prods-list.releases' | translate }}
                         </zx-checkbox-field>
-                        <zx-sorting-selector
-                                [sortingSelector]="model.sortingSelector"
-                                (sortingSelected)="sortingSelected($event)"
-                        ></zx-sorting-selector>
-                        <div class="layout-selector">
-                            <zx-toggle
-                                [options]="layoutOptions"
-                                [(value)]="layout"
-                            ></zx-toggle>
-                        </div>
+                        <ng-container *ngIf="!isPhone">
+                            <ng-container *ngTemplateOutlet="orderControls"></ng-container>
+                        </ng-container>
                     </div>
                     <zx-nav-chips
                             *ngIf="letterChips.length"
@@ -174,3 +182,17 @@
         </div>
     </div>
 </zx-page-layout>
+
+<ng-template #orderControls>
+    <zx-sorting-selector
+            *ngIf="model"
+            [sortingSelector]="model.sortingSelector"
+            (sortingSelected)="sortingSelected($event)"
+    ></zx-sorting-selector>
+    <div class="layout-selector">
+        <zx-toggle
+            [options]="layoutOptions"
+            [(value)]="layout"
+        ></zx-toggle>
+    </div>
+</ng-template>

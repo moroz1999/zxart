@@ -1,5 +1,32 @@
+@use 'shared/breakpoints' as bp;
+
+:host {
+  display: inline-block;
+  max-width: 100%;
+}
+
 .zx-download-button__icon {
   width: var(--zx-download-button-icon-size);
   height: var(--zx-download-button-icon-size);
   margin-inline-end: var(--zx-download-button-icon-gap);
+}
+
+.zx-download-button__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zx-download-button__label--compact {
+  display: none;
+}
+
+@include bp.media-breakpoint-down(md) {
+  .zx-download-button__label--full {
+    display: none;
+  }
+
+  .zx-download-button__label--compact {
+    display: inline;
+  }
 }

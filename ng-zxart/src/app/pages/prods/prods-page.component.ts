@@ -9,6 +9,8 @@ import {
   ViewChild
 } from '@angular/core';
 import {ActivatedRoute, Params, Router} from '@angular/router';
+import {BreakpointObserver} from '@angular/cdk/layout';
+import {ZxBreakpoints} from '../../shared/breakpoints';
 import {Subscription} from 'rxjs';
 import {ElementsService, PostParameters} from '../../shared/services/elements.service';
 import {ZxProdCategory} from '../../entities/zx-prods-category/models/zx-prod-category';
@@ -39,7 +41,7 @@ import {TagsSelectorComponent} from '../../shared/components/tags-selector/tags-
 import {ZxCheckboxFieldComponent} from '../../shared/ui/zx-checkbox-field/zx-checkbox-field.component';
 import {ZxButtonComponent} from '../../shared/ui/zx-button/zx-button.component';
 import {ZxToggleComponent, ZxToggleOption} from '../../shared/ui/zx-toggle/zx-toggle.component';
-import {SvgIconRegistryService} from 'angular-svg-icon';
+import {SvgIconComponent, SvgIconRegistryService} from 'angular-svg-icon';
 import {HeadingDirective} from '../../shared/ui/typography/directives/heading.directive';
 import {ZxLoadingStateDirective} from '../../shared/ui/zx-loading-state/zx-loading-state.directive';
 import {ZxEditButtonComponent} from '../../shared/ui/zx-edit-button/zx-edit-button.component';
@@ -79,6 +81,7 @@ const CATALOGUE_TYPE = 'zxProdCategoriesCatalogue';
         ZxEditButtonComponent,
         ZxInlineComponent,
         ZxPageLayoutComponent,
+        SvgIconComponent,
     ],
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -136,6 +139,10 @@ export class ProdsPageComponent implements OnInit, OnDestroy {
     private loadSub?: Subscription;
     private routerSub?: Subscription;
     private langSub?: Subscription;
+    private phoneSub?: Subscription;
+    /** A phone screen folds the filters away under one button; a computer keeps them out. */
+    private phone = false;
+    private filtersUnfolded = false;
 
     constructor(
         private elementsService: ElementsService,
@@ -147,7 +154,28 @@ export class ProdsPageComponent implements OnInit, OnDestroy {
         private currentUserService: CurrentUserService,
         private breadcrumbService: BreadcrumbService,
         private pageMetadata: PageMetadataService,
+        private breakpoints: BreakpointObserver,
     ) {}
+
+    get isPhone(): boolean {
+        return this.phone;
+    }
+
+    get filtersShown(): boolean {
+        return !this.phone || this.filtersUnfolded;
+    }
+
+    toggleFilters(): void {
+        this.filtersUnfolded = !this.filtersUnfolded;
+    }
+
+    /** Filters in use, for the folding button; the category, sorting and page are not filters. */
+    get activeFiltersCount(): number {
+        const parameters = this.gatherParameters();
+        delete parameters['page'];
+        delete parameters['sorting'];
+        return Object.keys(parameters).length;
+    }
 
     /** Letter filter rendered as a chip strip; letters come from the backend, `''` is the "all" reset chip. */
     get letterChips(): ZxNavChip[] {
@@ -167,10 +195,14 @@ export class ProdsPageComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        for (const name of ['image', 'videogame-asset', 'photo-camera', 'list']) {
+        for (const name of ['image', 'videogame-asset', 'photo-camera', 'list', 'expand-more', 'expand-less']) {
             this.iconReg.loadSvg(`${environment.svgUrl}${name}.svg`, name)?.subscribe();
         }
         // Category (`cat`), filters and page all live in the URL query params.
+        this.phoneSub = this.breakpoints.observe(ZxBreakpoints.MobileAll).subscribe(state => {
+            this.phone = state.matches;
+            this.cdr.markForCheck();
+        });
         this.routerSub = this.route.queryParams.subscribe(params => this.applyQueryParams(params));
         // Categories, legal statuses and release types are named by the backend in
         // the language of the request, so a switch has to fetch the page again;
@@ -187,6 +219,7 @@ export class ProdsPageComponent implements OnInit, OnDestroy {
         this.loadSub?.unsubscribe();
         this.routerSub?.unsubscribe();
         this.langSub?.unsubscribe();
+        this.phoneSub?.unsubscribe();
     }
 
     /** Reads the full filter state from the URL query params and loads the page. */

@@ -162,3 +162,12 @@ zx-pagination {
   }
 }
 
+
+.zx-prods-list-phone-bar {
+  margin-bottom: var(--zx-prods-page-phone-bar-margin);
+}
+
+.zx-prods-list-phone-bar-icon {
+  width: var(--zx-prods-page-phone-bar-icon-size);
+  height: var(--zx-prods-page-phone-bar-icon-size);
+}
