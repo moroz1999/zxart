@@ -31,7 +31,7 @@
         ></zx-assistant-conversations>
       </zx-inset>
     } @else {
-      <zx-inset padding="md" class="ast-stream" #stream>
+      <zx-inset padding="md" class="ast-stream" #stream (scroll)="onStreamScroll()">
         <zx-stack gap="md">
           @for (item of view.items; track item.kind + (item.kind === 'message' ? item.message.id : item.activity.id)) {
             @if (item.kind === 'activity') {
@@ -60,8 +60,8 @@
           <zx-textarea
             [formControl]="text"
             [rows]="3"
-            [placeholder]="(view.running ? 'assistant.placeholder-running' : 'assistant.placeholder') | translate"
-            (keydown)="onKeydown($event)"
+            [placeholder]="'assistant.placeholder' | translate"
+            (keydown)="onKeydown($event, view.running)"
           ></zx-textarea>
           <zx-inline gap="sm" align="center" justify="between">
             <zx-inline class="ast-context" gap="xs" align="center">
@@ -71,12 +71,12 @@
               </span>
             </zx-inline>
             @if (view.running) {
-              <zx-button size="sm" color="outlined" (click)="stop()">
+              <zx-button size="sm" color="outlined" [disabled]="view.stopping" (click)="stop()">
                 <svg-icon name="stop" class="ast-small-icon" aria-hidden="true"></svg-icon>
-                {{ 'assistant.stop' | translate }}
+                {{ (view.stopping ? 'assistant.stopping' : 'assistant.stop') | translate }}
               </zx-button>
             } @else {
-              <zx-button size="sm" (click)="submit()">{{ 'assistant.send' | translate }}</zx-button>
+              <zx-button size="sm" [disabled]="(draft$ | async)?.trim() === ''" (click)="submit(view.running)">{{ 'assistant.send' | translate }}</zx-button>
             }
           </zx-inline>
         </zx-stack>

@@ -30,6 +30,9 @@ whether its releases can be downloaded:
 - **recovered** — lost and found again
 - **donationware** — free, but the authors ask for support
 
+A work offered for a minimum price of zero, which the buyer may pay as much as
+they want for, is donationware.
+
 A production that is sold or asks for donations offers a button to buy or donate
 rather than only a plain link to its site.
 

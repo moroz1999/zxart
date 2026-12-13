@@ -10,25 +10,11 @@ Everything the assistant calls is an action (see [Actions](#actions)).
 are refused, an unknown name is an `UnknownToolException`. They are listed in
 `di-definitions.php`.
 
-Read actions besides the entity reads:
-
-| Action | Class | Service |
-|---|---|---|
-| `search` | `Search\SearchAction` | `EntitySearchService` (see [search.md](search.md#entity-phrase-search)); `types` is `SearchableType`, exactly the six types |
-| `find_locations` | `Search\FindLocationsAction` | `PlaceSearchService` |
-| `find_parties` | `Search\FindPartiesAction` | `Parties\Dbal\PartySearchDbal` (see [search.md](search.md#typed-searches)) |
-| `search_prods` | `Prods\SearchProdsAction` | `ProdSearchService`, then `FoundProdsReader` |
-| `search_releases` | `Releases\SearchReleasesAction` | `ReleaseSearchService`, then `FoundReleasesReader` |
-| `search_authors` | `Authors\SearchAuthorsAction` | `AuthorSearchService`, then `FoundAuthorsReader` |
-| `search_groups` | `Groups\SearchGroupsAction` | `GroupSearchService`, then `FoundGroupsReader` |
-| `find_tags` | `Catalogues\FindTagsAction` | `Tags\Dbal\TagSearchDbal` (see [search.md](search.md#typed-searches)) |
-| `list_categories` | `Catalogues\ListCategoriesAction` | `CategoryManageService::getTree()`: id, parent, level, title, productions of the subtree |
-| `list_hardware` | `Catalogues\ListHardwareAction` | `HardwareCatalogService`: codes by group, named in the current language |
-| `list_options` | `Catalogues\ListOptionsAction` | `LegalStatus`, `ReleaseTypes`, `ReleaseFormatsProvider`, `LanguageCodes`, `GroupTypes`, `AuthorshipRoles`, `GroupMemberRoles` |
-| `load_skill` | `Skills\LoadSkillAction` | `Assistant\Skills\SkillCatalogue` (see [Skills](#skills)) |
-| `fetch_url` | `Web\FetchUrlAction` | `Shared\Http\PageFetcher` |
-| `view_image` | `Web\ViewImageAction` | `Shared\Images\RemoteImageReader` (`url`), `StoredImageReader` (`fileId`) |
-| `list_itch_io_files` | `Web\ListItchIoFilesAction` | `Releases\ItchIo\ItchIoDownloads::open()` (see [prod.md](prod.md)) |
+Besides the entity reads, the read actions are the phrase search, the typed
+searches of productions, releases, authors and groups, the finders of places,
+parties and tags, the reference books (categories, hardware, the closed lists
+of values), skills and the reading of other sites. Each runs the service the
+site itself uses for that search or list (see [search.md](search.md)).
 
 The catalogue lists take no arguments (`NoArgumentsDto`: no properties, none
 allowed); `OpenAiLlmClient` sends such a schema's `properties` as an empty
@@ -83,18 +69,9 @@ offered. Closed lists — legal statuses, release types, roles, group types, how
 an entity is linked to a production — are `enum`s in the schema; language,
 hardware and format codes are strings from `list_options` and
 `list_hardware`. They answer the total and one page of summaries, in the order the
-search found them. A summary (`Found<Entity>Dto`, read by
-`Found<Entities>Reader` in the entity's module) names related entities as
-`Shared\References\EntityRefDto` (type, id, title, from `EntityRefs::of()`)
-and credits as `Shared\Dto\CreditDto` (the author or alias ref and the
-roles, from `CreditsReader`):
-
-- production: year, authors with roles, groups that made it, publishers,
-  categories;
-- release: production, year, type, formats, file name, authors with roles,
-  publishers;
-- author: real name, country, city, aliases, groups;
-- group: abbreviation, type, country, city, aliases.
+search found them. A summary names related entities by type, id and title
+and credits by the credited entity and its roles, so the model can follow
+them without another call.
 
 ### Actions
 
@@ -126,96 +103,16 @@ fields by their path (`prods.title`). All are `ToolArgumentsException`s, told
 to the model. `Arguments::schema()` decodes a schema for whoever needs it
 as an array: the tool list offered to the model and `describe_write_tool`.
 
-The author actions, in `Assistant\Authors`, answer and show the assistant's own
-DTOs, built by `AuthorDtos` from the element:
+An entity is read as the assistant's own DTO of that entity, built from the
+element. Its fields carry the names the write actions take, so a plan finds
+what each argument replaces in the state by its name. The deny flags and the
+HTML flags of the description and instructions are not offered; a text written
+by the assistant keeps the flag stored.
 
-- `AuthorDto` — `id`, `title` (the nickname), `realName`, `countryId`,
-  `cityId`, `wikiLink`, `refs` (the country and city), `aliases` (`AliasDto`),
-  `groups` (`MembershipDto`), `counters` (`AuthorDetailsService::getCounters()`);
-- `AuthorAliasDto` — `id`, `title`, `authorId`, `startDate`, `endDate` (Unix
-  timestamps, 0 unknown), `refs` (the author), `groups`, `counters`.
-
-The group actions, in `Assistant\Groups`, the same way through `GroupDtos`:
-
-- `GroupDto` — `id`, `title`, `abbreviation`, `type` (`GroupTypes`),
-  `countryId`, `cityId`, `website`, `wikiLink`, `slogan`, `startDate`,
-  `endDate`, `subGroupIds`, `refs` (the country, city and subgroups),
-  `aliases`, `members` (`MembershipDto`), `parentGroups` (from
-  `structure_links`, `StructureLinksDbal::parentIds()`), `counters`
-  (`GroupDetailsService::getCounters()`);
-- `GroupAliasDto` — `id`, `title`, `groupId`, `startDate`, `endDate`, `refs`
-  (the group), `members`, `counters`.
-
-The production actions, in `Assistant\Prods`, through `ProdDtos`:
-
-- `ProdDto` — `id`, `title`, `altTitle`, `year`, `description`,
-  `instructions`, `legalStatus` (`LegalStatus`), `externalLink`, `youtubeId`,
-  `partyId`, `partyPlace`, `compo`, `languages`, `hardware`, `categoryIds`,
-  `groupIds` (groups and group aliases), `publisherIds` (groups, authors and
-  their aliases), `tags`, `compilationItemIds` (productions and releases),
-  `seriesProdIds`, `refs` (what the ids name), `authors` (`CreditDto`),
-  `releases` (`FoundReleaseDto`), `files` (`ListedFileDto`: kind, id, file
-  name), `inSeries`, `inCompilations` (from `structure_links`).
-
-The release actions, in `Assistant\Releases`, through `ReleaseDtos`:
-
-- `ReleaseDto` — `id`, `title`, `year`, `version`, `description`,
-  `releaseType` (`ReleaseTypes`), `releaseFormats`, `languages`, `hardware`,
-  `publisherIds`, `prodId`, `refs` (the publishers and the production),
-  `authors`, `files` (`ListedFileDto` of the release's file kinds),
-  `fileName`, `fileSize` (null when the release has no file or it is not
-  stored on this server), `prodHardware`, `prodLanguages` (of its
-  production).
-
-The deny flags and the HTML flags of the description and instructions are not
-offered; a text written by the assistant keeps the flag stored.
-
-The fields carry the names the write actions take, so a plan finds what each
-argument replaces in the state by its name.
-
-| Action | Arguments | State |
-|---|---|---|
-| `get_author`, `get_author_alias` | `id` | — |
-| `create_author` | `title`, `realName`, `countryId`, `cityId`, `wikiLink` | none |
-| `update_author` | `id` and the fields of `create_author` | the author |
-| `delete_author`, `convert_author_to_group` | `id` | the author |
-| `join_authors` | `mainId`, `joinedId`, `asAlias` | the joined author |
-| `create_author_alias` | `authorId`, `title`, `startDate`, `endDate` | none |
-| `update_author_alias` | `id` and the fields of `create_author_alias` | the alias |
-| `delete_author_alias`, `convert_author_alias_to_author` | `id` | the alias |
-| `join_author_aliases` | `mainId`, `joinedId` | the joined alias |
-| `get_group`, `get_group_alias` | `id` | — |
-| `create_group` | `title`, `abbreviation`, `type`, `countryId`, `cityId`, `website`, `wikiLink`, `slogan`, `startDate`, `endDate`, `subGroupIds` | none |
-| `update_group` | `id` and the fields of `create_group` | the group |
-| `delete_group`, `convert_group_to_author` | `id` | the group |
-| `join_groups` | `mainId`, `joinedId`, `asAlias` | the joined group |
-| `set_group_member` | `groupId`, `authorId`, `roles`, `startDate`, `endDate` | the group |
-| `remove_group_member` | `groupId`, `authorId` | the group |
-| `create_group_alias` | `groupId`, `title`, `startDate`, `endDate` | none |
-| `update_group_alias` | `id` and the fields of `create_group_alias` | the alias |
-| `delete_group_alias`, `convert_group_alias_to_group` | `id` | the alias |
-| `join_group_aliases` | `mainId`, `joinedId` | the joined alias |
-| `set_group_alias_member` | `aliasId`, `authorId`, `roles`, `startDate`, `endDate` | the alias |
-| `remove_group_alias_member` | `aliasId`, `authorId` | the alias |
-| `get_prod` | `id` | — |
-| `create_prod` | `title`, `altTitle`, `year`, `description`, `instructions`, `legalStatus`, `externalLink`, `youtubeId`, `partyId`, `partyPlace`, `compo`, `languages`, `hardware`, `categoryIds`, `groupIds`, `publisherIds`, `tags`, `compilationItemIds`, `seriesProdIds` | none |
-| `update_prod` | `id` and the fields of `create_prod` | the production |
-| `delete_prod` | `id` | the production |
-| `join_prods` | `mainId`, `joinedId`, `releasesOnly` | the joined production |
-| `set_prod_author` (link) | `prodId`, `authorId`, `roles` | the production |
-| `remove_prod_author` (unlink) | `prodId`, `authorId` | the production |
-| `add_prod_files` (attachFile) | `prodId`, `kind` (`ProdFileKind`), `urls` | the production |
-| `delete_prod_file` (deleteFile) | `prodId`, `fileId` | the production |
-| `get_release` | `id` | — |
-| `create_release` | `title`, `prodId`, `year`, `version`, `description`, `releaseType`, `releaseFormats`, `languages`, `hardware`, `publisherIds` | none |
-| `update_release` | `id` and the fields of `create_release` | the release |
-| `delete_release` | `id` | the release |
-| `set_release_author` (link) | `releaseId`, `authorId`, `roles` | the release |
-| `remove_release_author` (unlink) | `releaseId`, `authorId` | the release |
-| `add_release_files` (attachFile) | `releaseId`, `kind` (`ReleaseFileKind`), `urls` | the release |
-| `delete_release_file` (deleteFile) | `releaseId`, `fileId` | the release |
-| `set_release_file` (attachFile) | `releaseId`, `url`, `fileName` | the release |
-| `set_release_itch_io_file` (attachFile) | `releaseId`, `url` (the itch.io game), `uploadId` | the release |
+Every entity type has its create, update and delete actions, its links
+(credits, members) and, where the site has them, its joins and conversions;
+productions and releases add and delete files. A write's state is its target
+as it is now, none for a create; for a join, the entity joined away.
 
 `set_release_file` stores the file under `fileName`, else the name the
 response's `Content-Disposition` gives, else the one in the address.
@@ -326,7 +223,7 @@ environment variable (`docker-compose.yml` takes it from `.env`).
    run goes on.
 3. The run ends `done` on a reply without calls, `waitingApproval` once a plan
    is proposed, `stopped` when the user asked it to stop (checked before each
-   step, told as a `stopped` message), `failed` after 30 steps, 5 minutes or a
+   step, told as a `stopped` message), `failed` after 80 steps, 5 minutes or a
    model failure, with an `error` message.
 
 ### Skills
@@ -406,9 +303,11 @@ time limit, then the run continues in the same process.
   conversation (from the list, reloaded whenever the conversation or its run
   changes) and opens the conversation list
   (`AssistantConversationsComponent`), which then takes the place of the stream
-  and the composer. The composer is locked while a run works, and "Stop" takes
-  the place of "Send"; under it is the title of the page the next message
-  carries.
+  and the composer. The user may write while a run works, but not send: "Stop"
+  takes the place of "Send", and reads "Stopping…" once asked; under it is the
+  title of the page the next message carries. The stream is shown from its end
+  and kept there as it grows, unless the user has scrolled up to read: then it
+  stays where they read.
 - `AssistantConversationsComponent` — the conversations grouped into today,
   yesterday and earlier (`groupConversations()`), each a `zx-list-item` with
   its time and a delete button behind a confirm dialog.
@@ -420,7 +319,10 @@ time limit, then the run continues in the same process.
   it stopped at), a `zx-step` per action: its kind and entity type, its target
   by the state's title (a link once known, also for what the plan created; a
   create's by its `title` argument), each argument but `id` and those given as `null` beside the value
-  the state held under that name, dates as days, an error, the step a skipped
+  the state held under that name, named in words where the interface has them
+  (`assistant.field.<name>`), dates as days, the values of release types, legal
+  statuses, credit and member roles and group types by the words the interface
+  shows them with elsewhere, an error, the step a skipped
   one waited for, and for a delete, join or conversion the state's non-zero
   counters, releases and aliases as consequences. An id taken from an earlier
   step shows as that step's target with its number, a link once the step has
@@ -441,7 +343,8 @@ time limit, then the run continues in the same process.
   expanded to its JSON.
 - `AssistantPanelService` — open or closed, remembered per browser.
 - `AssistantStore` — the open conversation: a new one when the drawer starts,
-  created on the first message. Sending starts polling immediately, even while
+  created on the first message, and the message being written, which outlives
+  the drawer and is emptied only once sending it succeeds. Sending starts polling immediately, even while
   its POST remains open; at most five polls look for the run before its response
   arrives. Once a poll sees the run, its `activeRun` state alone keeps polling
   every 2 s and its disappearance stops it. Messages are merged by `seq`; plans

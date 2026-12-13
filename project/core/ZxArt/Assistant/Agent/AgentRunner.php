@@ -49,7 +49,7 @@ final readonly class AgentRunner
         private ConversationsDbal $conversations,
         private MessagesDbal $messages,
         private RunsDbal $runs,
-        private int $maxSteps = 30,
+        private int $maxSteps = 80,
         private int $timeLimitSeconds = 300,
     ) {
     }

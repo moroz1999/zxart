@@ -26,7 +26,7 @@
             @if (action.changes.length > 0) {
               <zx-item-data>
                 @for (change of action.changes; track change.field) {
-                  <zx-item-data-item [label]="change.field">
+                  <zx-item-data-item [label]="change.labelKey ? (change.labelKey | translate) : change.field">
                     <zx-inline gap="xs" align="baseline" [wrap]="true">
                       @if (change.before.length > 0) {
                         <del appText="body" tone="muted"><zx-assistant-text [segments]="change.before"></zx-assistant-text></del>

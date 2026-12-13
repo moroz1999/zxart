@@ -14,7 +14,7 @@
 <form *ngIf="!loading" zxForm [columns]="2" [formGroup]="form" (ngSubmit)="onSubmit()">
   <zx-form-section [title]="'form.identification' | translate" icon="image">
     <zx-form-field [fullWidth]="!batchUpload">
-      <zx-form-label for="picture-title" [required]="true">{{ 'picture-form.title' | translate }}</zx-form-label>
+      <zx-form-label for="picture-title" [required]="!batchUpload">{{ 'picture-form.title' | translate }}</zx-form-label>
       <zx-form-control>
         <zx-input id="picture-title" formControlName="title" type="text"></zx-input>
         <zx-control-errors [control]="form.controls['title']" [messages]="titleMessages"></zx-control-errors>

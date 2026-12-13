@@ -25,6 +25,7 @@ import {ConfirmDialogService} from '../../../../shared/ui/zx-confirm-dialog/conf
 import {AssistantPlanView, AssistantView} from '../../models/assistant-view';
 import {AssistantPanelService} from '../../services/assistant-panel.service';
 import {AssistantStore} from '../../services/assistant-store.service';
+import {isAtEnd} from '../../services/stick-to-end';
 import {AssistantMessageComponent} from '../assistant-message/assistant-message.component';
 import {AssistantConversationsComponent} from '../assistant-conversations/assistant-conversations.component';
 import {AssistantActivityComponent} from '../assistant-activity/assistant-activity.component';
@@ -67,6 +68,7 @@ export class AssistantDrawerComponent implements OnInit, AfterViewInit, OnDestro
 
   readonly view$ = this.store.view$;
   readonly conversations$ = this.store.conversations$;
+  readonly draft$ = this.store.draft$;
   readonly pageTitle$ = this.pageContext.title$;
   /** The open conversation's title; empty for a new one. */
   readonly title$: Observable<string> = combineLatest([this.store.view$, this.store.conversations$]).pipe(
@@ -76,6 +78,8 @@ export class AssistantDrawerComponent implements OnInit, AfterViewInit, OnDestro
   readonly text = new FormControl('', {nonNullable: true});
 
   private readonly subscription = new Subscription();
+  /** The reader is at the end of the stream; one who scrolled up to read is left where they are. */
+  private atEnd = true;
 
   constructor(
     private readonly store: AssistantStore,
@@ -98,44 +102,50 @@ export class AssistantDrawerComponent implements OnInit, AfterViewInit, OnDestro
       distinctUntilChanged(),
       switchMap(() => this.store.loadConversations()),
     ).subscribe());
-    // nothing is typed while the assistant works
-    this.subscription.add(this.store.view$.pipe(
-      map(view => view.running),
-      distinctUntilChanged(),
-    ).subscribe(running => running ? this.text.disable() : this.text.enable()));
+    // the message being written lives in the store, so it outlives the drawer
+    this.subscription.add(this.store.draft$.pipe(
+      filter(draft => draft !== this.text.value),
+    ).subscribe(draft => this.text.setValue(draft, {emitEvent: false})));
+    this.subscription.add(this.text.valueChanges.subscribe(text => this.store.setDraft(text)));
   }
 
   ngAfterViewInit(): void {
-    // a new message scrolls the stream to the bottom
+    // another conversation is shown from its end
     this.subscription.add(this.store.view$.pipe(
-      map(view => view.items.reduce((count, item) => count + (item.kind === 'activity' ? item.activity.steps.length : 1), 0) + (view.running ? 1 : 0)),
+      map(view => view.conversationId),
       distinctUntilChanged(),
-    ).subscribe(() => requestAnimationFrame(() => {
-      const element = this.stream?.nativeElement;
-      if (element) {
-        element.scrollTop = element.scrollHeight;
-      }
-    })));
+    ).subscribe(() => this.atEnd = true));
+    // what the stream grows by stays in sight while the reader is at its end
+    this.subscription.add(this.store.view$.pipe(
+      map(view => `${view.conversationId}:${view.items.reduce((count, item) => count + (item.kind === 'activity' ? item.activity.steps.length : 1), 0)}:${view.running}`),
+      distinctUntilChanged(),
+    ).subscribe(() => this.followEnd()));
   }
 
   ngOnDestroy(): void {
     this.subscription.unsubscribe();
   }
 
-  submit(): void {
-    const text = this.text.value.trim();
-    if (text === '') {
-      return;
+  onStreamScroll(): void {
+    const element = this.stream?.nativeElement;
+    if (element) {
+      this.atEnd = isAtEnd(element);
     }
-    this.text.setValue('');
-    this.subscription.add(this.store.send(text).subscribe());
+  }
+
+  /** Sends the message unless the assistant is still working on the last one. */
+  submit(running: boolean): void {
+    if (!running) {
+      this.atEnd = true;
+      this.subscription.add(this.store.send().subscribe());
+    }
   }
 
   /** Enter sends; Shift+Enter is a new line. */
-  onKeydown(event: KeyboardEvent): void {
+  onKeydown(event: KeyboardEvent, running: boolean): void {
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
       event.preventDefault();
-      this.submit();
+      this.submit(running);
     }
   }
 
@@ -170,6 +180,7 @@ export class AssistantDrawerComponent implements OnInit, AfterViewInit, OnDestro
 
   toggleList(): void {
     const open = !this.listOpen.getValue();
+    this.atEnd = true;
     this.listOpen.next(open);
     if (open) {
       this.subscription.add(this.store.loadConversations().subscribe());
@@ -200,5 +211,17 @@ export class AssistantDrawerComponent implements OnInit, AfterViewInit, OnDestro
 
   close(): void {
     this.panel.close();
+  }
+
+  private followEnd(): void {
+    if (!this.atEnd) {
+      return;
+    }
+    requestAnimationFrame(() => {
+      const element = this.stream?.nativeElement;
+      if (element) {
+        element.scrollTop = element.scrollHeight;
+      }
+    });
   }
 }

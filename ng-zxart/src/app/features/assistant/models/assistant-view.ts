@@ -14,10 +14,13 @@ export type AssistantSegment =
   | {kind: 'text'; text: string}
   | {kind: 'link'; text: string; url: string}
   | {kind: 'step'; step: number; text: string}
-  | {kind: 'image'; url: string};
+  | {kind: 'image'; url: string}
+  | {kind: 'word'; key: string};
 
 export interface AssistantChangeView {
   field: string;
+  /** The translation key naming the field; null when it has none and is named by `field`. */
+  labelKey: string | null;
   /** Empty when the field had no value. */
   before: AssistantSegment[];
   after: AssistantSegment[];
@@ -98,6 +101,8 @@ export interface AssistantView {
   hasConversation: boolean;
   items: AssistantStreamItem[];
   running: boolean;
+  /** The user asked the active run to stop and it has not stopped yet. */
+  stopping: boolean;
   error: string | null;
 }
 
