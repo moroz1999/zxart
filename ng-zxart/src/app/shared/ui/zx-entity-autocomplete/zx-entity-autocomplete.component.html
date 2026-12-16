@@ -43,7 +43,10 @@
         [class.zx-entity-autocomplete__option--active]="i === activeIndex"
         (mouseenter)="activeIndex = i"
         (click)="onSelect(result)"
-      >{{ result.title }}</button>
+      >
+        <zx-entity-type-icon [type]="result.type"></zx-entity-type-icon>
+        <span>{{ result.title }}</span>
+      </button>
     </div>
   </div>
 </ng-template>

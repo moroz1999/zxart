@@ -14,9 +14,10 @@ import {ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR} from '@angular/for
 import {CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition} from '@angular/cdk/overlay';
 import {Subject, Subscription} from 'rxjs';
 import {debounceTime, distinctUntilChanged, switchMap, tap} from 'rxjs/operators';
-import {EntityRef} from '../../models/entity-ref';
+import {EntityRef, FoundEntityRef} from '../../models/entity-ref';
 import {ChipItem} from '../../models/chip-item';
 import {EntityLookupApiService} from '../../api/entity-lookup-api.service';
+import {ZxEntityTypeIconComponent} from '../zx-entity-type-icon/zx-entity-type-icon.component';
 import {ZxInputComponent} from '../zx-input/zx-input.component';
 import {ZxSpinnerComponent} from '../zx-spinner/zx-spinner.component';
 import {ZxChipsComponent} from '../zx-chips/zx-chips.component';
@@ -43,6 +44,7 @@ import {listKeyboardNav} from '../../utils/list-keyboard-nav';
     FormsModule,
     CdkConnectedOverlay,
     CdkOverlayOrigin,
+    ZxEntityTypeIconComponent,
     ZxInputComponent,
     ZxSpinnerComponent,
     ZxChipsComponent,
@@ -70,7 +72,7 @@ export class ZxMultiEntityAutocompleteComponent implements OnInit, OnDestroy, Co
   chips: ChipItem[] = [];
   disabled = false;
   query = '';
-  searchResults: EntityRef[] = [];
+  searchResults: FoundEntityRef[] = [];
   loading = false;
   activeIndex = 0;
 
@@ -113,7 +115,7 @@ export class ZxMultiEntityAutocompleteComponent implements OnInit, OnDestroy, Co
   }
 
   /** Search hits not already picked — the only rows the dropdown offers. */
-  get visibleResults(): EntityRef[] {
+  get visibleResults(): FoundEntityRef[] {
     return this.searchResults.filter(result => !this.items.some(item => item.id === result.id));
   }
 

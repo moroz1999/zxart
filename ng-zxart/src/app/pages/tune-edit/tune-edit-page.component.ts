@@ -130,7 +130,7 @@ export class TuneEditPageComponent implements OnInit, OnDestroy {
   readonly deleteRequest = (id: number): Observable<EntityChangeResult> => this.tuneDataApi.delete(id);
 
   elementId = 0;
-  /** Element the batch upload was started from (author or party). */
+  /** Element the batch upload was started from (author, party or production). */
   private parentId = 0;
   private returnUrl = '/music';
   private batchFiles: File[] = [];
@@ -236,8 +236,8 @@ export class TuneEditPageComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * An upload started from an author or party page belongs to that element, so
-   * the matching field is filled in for the whole batch.
+   * An upload started from an author, party or production page belongs to that
+   * element, so the matching field is filled in for the whole batch.
    */
   private prefillFromParent(parent: FormParentRef | null): void {
     if (!this.batchUpload || parent === null) {
@@ -248,6 +248,8 @@ export class TuneEditPageComponent implements OnInit, OnDestroy {
       this.form.controls['authors'].setValue([ref]);
     } else if (parent.structureType === 'party') {
       this.form.controls['party'].setValue(ref);
+    } else if (parent.structureType === 'zxProd' || parent.structureType === 'zxRelease') {
+      this.form.controls['prod'].setValue(ref);
     }
   }
 

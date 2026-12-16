@@ -20,7 +20,7 @@ use ZxArt\Search\Services\PhraseSearchType;
 /**
  * What a relation picker offers: GET `/entity-lookup/?types=&query=`, the
  * types comma-separated structure types (unknown ones are skipped). Answers
- * `{items: [{id, title}]}`.
+ * `{items: [{id, title, type}]}`.
  *
  * @psalm-api
  */

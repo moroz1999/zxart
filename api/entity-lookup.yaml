@@ -52,13 +52,17 @@ components:
   schemas:
     EntityLookupItem:
       type: object
-      required: [id, title]
+      required: [id, title, type]
       properties:
         id:
           type: integer
         title:
           type: string
           description: The title with what tells the entity apart (an author's real name and country, an alias's owner, a work's year and authors)
+        type:
+          type: string
+          description: The structure type it was found as, one of the requested types
+          example: zxRelease
     ErrorResponse:
       type: object
       required: [errorMessage]

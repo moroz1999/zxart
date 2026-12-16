@@ -43,6 +43,7 @@ final readonly class EntityLookupService
             fn(PhraseSearchHitDto $hit): EntityLookupItemDto => new EntityLookupItemDto(
                 $hit->element->getId(),
                 $this->foundElementTitle->of($hit->element),
+                $hit->type->value,
             ),
             $result->hits,
         );

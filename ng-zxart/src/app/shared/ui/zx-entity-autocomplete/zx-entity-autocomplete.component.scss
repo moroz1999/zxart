@@ -58,7 +58,9 @@
 
 .zx-entity-autocomplete__option {
   box-sizing: border-box;
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
   width: 100%;
   padding: var(--space-8);
   border: 0;

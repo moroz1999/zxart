@@ -1497,6 +1497,8 @@
     "delete": "Удалить программу",
     "addrelease": "Добавить релиз",
     "addpressarticle": "Добавить статью",
+    "upload-music": "Загрузить музыку",
+    "upload-pictures": "Загрузить графику",
     "import-sc-screenshots": "Скачать картинки с SC",
     "import-sc-screenshots-done": "Скриншоты со Spectrum Computing добавлены в галерею.",
     "import-sc-screenshots-failed": "Новых скриншотов на Spectrum Computing не найдено.",

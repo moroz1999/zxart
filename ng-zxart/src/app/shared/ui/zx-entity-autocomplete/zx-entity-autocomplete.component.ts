@@ -5,8 +5,9 @@ import {CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition} from '@angular
 import {TranslateModule} from '@ngx-translate/core';
 import {Subject, Subscription} from 'rxjs';
 import {debounceTime, distinctUntilChanged, switchMap, tap} from 'rxjs/operators';
-import {EntityRef} from '../../models/entity-ref';
+import {EntityRef, FoundEntityRef} from '../../models/entity-ref';
 import {EntityLookupApiService} from '../../api/entity-lookup-api.service';
+import {ZxEntityTypeIconComponent} from '../zx-entity-type-icon/zx-entity-type-icon.component';
 import {ZxInputComponent} from '../zx-input/zx-input.component';
 import {ZxSpinnerComponent} from '../zx-spinner/zx-spinner.component';
 import {ZxCloseButtonComponent} from '../zx-close-button/zx-close-button.component';
@@ -27,6 +28,7 @@ import {listKeyboardNav} from '../../utils/list-keyboard-nav';
     TranslateModule,
     CdkConnectedOverlay,
     CdkOverlayOrigin,
+    ZxEntityTypeIconComponent,
     ZxInputComponent,
     ZxSpinnerComponent,
     ZxCloseButtonComponent,
@@ -51,7 +53,7 @@ export class ZxEntityAutocompleteComponent implements OnInit, OnDestroy, Control
   value: EntityRef | null = null;
   disabled = false;
   query = '';
-  searchResults: EntityRef[] = [];
+  searchResults: FoundEntityRef[] = [];
   loading = false;
   activeIndex = 0;
 

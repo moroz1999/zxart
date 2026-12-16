@@ -47,6 +47,8 @@ final class SpaRouterTest extends TestCase
         yield ['/party/42/pictures/add'];
         yield ['/prod/42/releases/add'];
         yield ['/prod/42/articles/add'];
+        yield ['/prod/42/music/add'];
+        yield ['/prod/42/pictures/add'];
         yield ['/author-alias/42/edit'];
         yield ['/authors/add'];
         yield ['/authors/a/add'];

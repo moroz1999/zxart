@@ -28,7 +28,6 @@ import {environment} from '../../../../../environments/environment';
 import {TextDirective} from '../../../../shared/ui/typography/directives/text.directive';
 import {Router, RouterLink} from '@angular/router';
 const MIN_QUERY_LENGTH = 2;
-const ICONS = ['person', 'list', 'videogame-asset', 'image', 'music-note'];
 
 @Component({
   selector: 'zx-search-dialog',
@@ -80,7 +79,6 @@ export class SearchDialogComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    ICONS.forEach(name => this.iconReg.loadSvg(`${environment.svgUrl}${name}.svg`, name)?.subscribe());
     this.inputRef.nativeElement.focus();
     this.subscription.add(
       this.querySubject.pipe(
@@ -100,6 +98,7 @@ export class SearchDialogComponent implements OnInit, OnDestroy {
           return this.searchService.search(q);
         }),
       ).subscribe(groups => {
+        groups.forEach(({icon}) => this.iconReg.loadSvg(`${environment.svgUrl}${icon}.svg`, icon)?.subscribe());
         this.groups = groups;
         this.loading = false;
         this.searched = true;

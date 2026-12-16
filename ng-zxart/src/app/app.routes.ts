@@ -158,6 +158,28 @@ const ROUTED_CHILDREN: Routes = [
     },
   },
   {
+    path: 'prod/:id/pictures/add',
+    loadComponent: () => import('./pages/picture-edit/picture-edit-page.component').then(m => m.PictureEditPageComponent),
+    canActivate: [editPrivilegeGuard],
+    data: {
+      batchUpload: true,
+      privilege: 'picturesUploadForm.batchUploadForm',
+      entityPath: 'prod',
+      titleKey: 'picture-form.batch-title',
+    },
+  },
+  {
+    path: 'prod/:id/music/add',
+    loadComponent: () => import('./pages/tune-edit/tune-edit-page.component').then(m => m.TuneEditPageComponent),
+    canActivate: [editPrivilegeGuard],
+    data: {
+      batchUpload: true,
+      privilege: 'musicUploadForm.batchUploadForm',
+      entityPath: 'prod',
+      titleKey: 'tune-form.batch-title',
+    },
+  },
+  {
     path: 'prod/:id/articles/add',
     loadComponent: () => import('./pages/press-edit/press-edit-page.component').then(m => m.PressEditPageComponent),
     canActivate: [editPrivilegeGuard],

@@ -3,20 +3,11 @@ import {HttpClient, HttpParams} from '@angular/common/http';
 import {Observable, of} from 'rxjs';
 import {catchError, map} from 'rxjs/operators';
 import {SearchResultDto, SearchResultGroup} from '../models/search-result.dto';
+import {entityTypeIcon} from '../../../shared/models/entity-type-icon';
 import {SearchItemDto, SearchResultsDto} from '../../search-results/models/search-item.dto';
 
 const SEARCH_TYPES = ['author', 'party', 'group', 'zxProd', 'zxPicture', 'zxMusic', 'pressArticle'];
 const PUBLIC_TYPE_ORDER = ['author', 'party', 'group', 'zxProd', 'zxPicture', 'zxMusic', 'pressArticle'];
-
-const TYPE_ICONS: Record<string, string> = {
-  author: 'person',
-  party: 'list',
-  group: 'person',
-  zxProd: 'videogame-asset',
-  zxPicture: 'image',
-  zxMusic: 'music-note',
-  pressArticle: 'list',
-};
 
 @Injectable({
   providedIn: 'root',
@@ -53,7 +44,7 @@ export class SearchService {
       .filter(type => buckets.has(type))
       .map(type => ({
         type,
-        icon: TYPE_ICONS[type] ?? 'list',
+        icon: entityTypeIcon(type),
         items: buckets.get(type)!,
       }));
   }

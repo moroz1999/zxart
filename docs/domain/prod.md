@@ -114,6 +114,11 @@ played alike. Every playable release can still be started from its own row or
 card; on a touch screen a release card shows its play button at once, since
 there is nothing to hover over.
 
+#### Music and graphics
+The tunes and pictures made for the production. Whoever may upload works can add
+several of them at once from the production's add menu; the production is then
+chosen for all of them already.
+
 ### Voting and Comments
 - **votes**, **votesAmount** — average rating and how many people voted
 - **denyVoting** — voting is closed for this production

@@ -22,7 +22,9 @@ looks at titles only rather than at full content. It has a single page of
 results, so it is ordered by closeness to the phrase instead: an exact title
 first, then titles beginning with it, then titles containing it. The page is
 shared out evenly between the kinds found, and what a kind with fewer results
-leaves goes to the others.
+leaves goes to the others. Every kind of result has an icon of its own, and the
+pickers of the edit forms show the same icons, so a production is told apart
+from a release of the same name.
 
 ### Detailed search
 Graphics and music have a search of their own, because they are looked for by

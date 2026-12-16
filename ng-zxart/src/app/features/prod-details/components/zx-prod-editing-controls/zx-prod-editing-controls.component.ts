@@ -25,7 +25,27 @@ const PROD_ADD_ACTIONS: readonly ZxEditingControlAction[] = [
     labelKey: 'prod-details.addpressarticle',
     color: 'secondary',
   },
+  {
+    action: 'musicUploadForm.batchUploadForm',
+    privilege: 'musicUploadForm.batchUploadForm',
+    labelKey: 'prod-details.upload-music',
+    color: 'secondary',
+  },
+  {
+    action: 'picturesUploadForm.batchUploadForm',
+    privilege: 'picturesUploadForm.batchUploadForm',
+    labelKey: 'prod-details.upload-pictures',
+    color: 'secondary',
+  },
 ];
+
+/** Routed segment of each add action, appended to the prod URL. */
+const ADD_ACTION_SEGMENTS: Record<string, string> = {
+  'zxRelease.publicAdd': 'releases/add',
+  'pressArticle.publicReceive': 'articles/add',
+  'musicUploadForm.batchUploadForm': 'music/add',
+  'picturesUploadForm.batchUploadForm': 'pictures/add',
+};
 
 /** Offered only for prods linked to a Spectrum Computing entry. */
 const IMPORT_SC_SCREENSHOTS_ACTION: ZxEditingControlAction = {
@@ -93,7 +113,5 @@ export class ZxProdEditingControlsComponent implements OnChanges {
   };
 
   readonly buildAddActionUrl = (action: string, elementId: number): string =>
-    action === 'pressArticle.publicReceive'
-      ? `/prod/${elementId}/articles/add`
-      : `/prod/${elementId}/releases/add`;
+    `/prod/${elementId}/${ADD_ACTION_SEGMENTS[action] ?? ''}`;
 }

@@ -20,7 +20,9 @@ also be written in Latin script.
 An author is linked to the pictures, tunes, productions and releases they made.
 For software the link also records what they did — code, graphics, music,
 design, testing and so on — and one person may have several roles in the same
-work.
+work. The role "unknown" says nothing is known about what they did, so it stands
+alone: as soon as a known role is recorded, it goes. The same holds for the roles
+of a group's members.
 
 An author who published somebody else's work counts as its publisher, and their
 page lists those productions under that role alongside the ones they made.

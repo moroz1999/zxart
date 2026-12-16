@@ -14,6 +14,9 @@ import {DropdownPopoverAnimation} from '../../animations/popover-animations';
 import {listKeyboardNav} from '../../utils/list-keyboard-nav';
 import {MemberFields, MemberRoleItem} from './zx-member-role-editor.models';
 
+/** Stands for nothing being known about what the member did. */
+const UNKNOWN_ROLE = 'unknown';
+
 interface EditableMember {
   id: number;
   title: string;
@@ -113,16 +116,24 @@ export class ZxMemberRoleEditorComponent implements OnChanges {
     this.emit();
   }
 
-  /** Roles still available for a member, filtered by its role search query. */
+  /**
+   * Roles still available for a member, filtered by its role search query. The
+   * unknown role makes no sense beside another one.
+   */
   availableFor(roles: Set<string>, query: string): string[] {
     const normalized = query.trim().toLowerCase();
     return this.availableRoles.filter(
-      role => !roles.has(role) && role.toLowerCase().includes(normalized),
+      role => !roles.has(role)
+        && (role !== UNKNOWN_ROLE || roles.size === 0)
+        && role.toLowerCase().includes(normalized),
     );
   }
 
   addRole(roles: Set<string>, role: string): void {
     roles.add(role);
+    if (role !== UNKNOWN_ROLE) {
+      roles.delete(UNKNOWN_ROLE);
+    }
     this.emit();
   }
 
@@ -227,7 +238,7 @@ export class ZxMemberRoleEditorComponent implements OnChanges {
     const end: Record<string, string> = {};
 
     for (const member of this.editable) {
-      role[member.id] = member.roles.size > 0 ? [...member.roles] : ['unknown'];
+      role[member.id] = member.roles.size > 0 ? [...member.roles] : [UNKNOWN_ROLE];
       start[member.id] = member.startDate;
       end[member.id] = member.endDate;
     }

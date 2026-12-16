@@ -2,12 +2,12 @@ import {HttpClient} from '@angular/common/http';
 import {Injectable} from '@angular/core';
 import {Observable, of} from 'rxjs';
 import {catchError, map} from 'rxjs/operators';
-import {EntityRef} from '../models/entity-ref';
+import {FoundEntityRef} from '../models/entity-ref';
 
 const ENDPOINT = '/entity-lookup/';
 
 interface EntityLookupResponse {
-  readonly items: EntityRef[];
+  readonly items: FoundEntityRef[];
 }
 
 /**
@@ -21,7 +21,7 @@ export class EntityLookupApiService {
   /**
    * @param types comma-separated structure types, e.g. `country`, `author,authorAlias`
    */
-  lookup(types: string, query: string): Observable<EntityRef[]> {
+  lookup(types: string, query: string): Observable<FoundEntityRef[]> {
     const trimmed = query.trim();
     if (trimmed === '') {
       return of([]);

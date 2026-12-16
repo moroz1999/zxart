@@ -70,7 +70,8 @@ The same form is reachable from an author, group or party page
 (`/author/:id/prods/add`, `/group/:id/prods/add`, `/party/:id/prods/add`). The
 entity id is passed to `/formdata/` as `parentId` and the form prefills the
 field that element belongs in, so the uploaded productions are attached to it. Pictures and
-music have the same routes (`…/pictures/add`, `…/music/add`) backed by the
+music have the same routes (`…/pictures/add`, `…/music/add`), open from a
+production's page too (`/prod/:id/music/add`, `/prod/:id/pictures/add`), backed by the
 `picturesUploadForm` and `musicUploadForm` pipelines, and a production's releases
 are added at `/prod/:id/releases/add`.
 

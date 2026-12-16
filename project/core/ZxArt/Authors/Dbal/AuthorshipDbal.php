@@ -134,9 +134,7 @@ final class AuthorshipDbal
             ->first()
         ) {
             $existingRoles = $this->readStoredRoles((string)$existingRecord['roles'], $elementId, $authorId, $type);
-            $allRoles = array_unique(array_merge($roles, $existingRoles));
-            array_filter($allRoles, fn($role) => $role !== 'unknown');
-            $this->updateRoles($elementId, (int)$authorId, $type->value, $allRoles, (int)$startDate, (int)$endDate);
+            $this->updateRoles($elementId, (int)$authorId, $type->value, array_merge($roles, $existingRoles), (int)$startDate, (int)$endDate);
         } else {
             $this->insertRoles($elementId, (int)$authorId, $type->value, $roles, (int)$startDate, (int)$endDate);
         }
@@ -243,11 +241,24 @@ final class AuthorshipDbal
             ->where('type', '=', $type->value)
             ->first()
         ) {
-            $roles = array_filter($roles, fn($role) => $role !== 'unknown');
             $this->updateRoles($elementId, (int)$authorId, $type->value, $roles, (int)$startDate, (int)$endDate);
         } else {
             $this->insertRoles($elementId, (int)$authorId, $type->value, $roles, (int)$startDate, (int)$endDate);
         }
+    }
+
+    /**
+     * Each role once; `unknown` says nothing is known, so a known role drops it.
+     *
+     * @param array<array-key, mixed> $roles
+     * @return list<mixed>
+     */
+    private function rolesToStore(array $roles): array
+    {
+        $uniqueRoles = array_values(array_unique($roles));
+        $knownRoles = array_values(array_diff($uniqueRoles, ['unknown']));
+
+        return $knownRoles !== [] ? $knownRoles : $uniqueRoles;
     }
 
     private function insertRoles(int $elementId, int $authorId, string $type, array $roles, int $startDate, int $endDate): void
@@ -256,7 +267,7 @@ final class AuthorshipDbal
             'elementId' => $elementId,
             'type' => $type,
             'authorId' => $authorId,
-            'roles' => json_encode(array_unique($roles), JSON_THROW_ON_ERROR),
+            'roles' => json_encode($this->rolesToStore($roles), JSON_THROW_ON_ERROR),
         ];
         if ($startDate) {
             $data['startDate'] = $startDate;
@@ -279,7 +290,7 @@ final class AuthorshipDbal
      */
     public function setAuthorship(int $elementId, int $authorId, EntityType $type, array $roles, ?int $startDate, ?int $endDate): void
     {
-        $data = ['roles' => json_encode(array_values(array_unique($roles)), JSON_THROW_ON_ERROR)];
+        $data = ['roles' => json_encode($this->rolesToStore($roles), JSON_THROW_ON_ERROR)];
         if ($startDate !== null) {
             $data['startDate'] = $startDate;
         }
@@ -361,10 +372,9 @@ final class AuthorshipDbal
         if ($roles === []) {
             $roles = ['unknown'];
         }
-        $updatedRoles = array_values($roles);
 
         $data = [
-            'roles' => json_encode($updatedRoles, JSON_THROW_ON_ERROR),
+            'roles' => json_encode($this->rolesToStore($roles), JSON_THROW_ON_ERROR),
         ];
         if ($startDate) {
             $data['startDate'] = $startDate;

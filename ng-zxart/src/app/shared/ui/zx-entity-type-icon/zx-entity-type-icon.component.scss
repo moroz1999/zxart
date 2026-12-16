@@ -1,0 +1,10 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.zx-entity-type-icon__svg {
+  width: var(--zx-entity-type-icon-size);
+  height: var(--zx-entity-type-icon-size);
+}

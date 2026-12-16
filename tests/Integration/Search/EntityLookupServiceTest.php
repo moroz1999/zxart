@@ -17,6 +17,12 @@ use ZxArt\Authors\UseCases\CreateAuthorHandler;
 use ZxArt\Groups\Dto\GroupFieldsDto;
 use ZxArt\Groups\UseCases\CreateGroupCommand;
 use ZxArt\Groups\UseCases\CreateGroupHandler;
+use ZxArt\Prods\Dto\ProdFieldsDto;
+use ZxArt\Prods\UseCases\CreateProdCommand;
+use ZxArt\Prods\UseCases\CreateProdHandler;
+use ZxArt\Releases\Dto\ReleaseFieldsDto;
+use ZxArt\Releases\UseCases\CreateReleaseCommand;
+use ZxArt\Releases\UseCases\CreateReleaseHandler;
 use ZxArt\Search\Dto\EntityLookupItemDto;
 use ZxArt\Search\Services\EntityLookupService;
 use ZxArt\Search\Services\PhraseSearchType;
@@ -46,7 +52,7 @@ final class EntityLookupServiceTest extends EntityWriteTestCase
         ))->id;
 
         self::assertEquals(
-            [new EntityLookupItemDto($authorId, 'Qzxlook Writer'), new EntityLookupItemDto($aliasId, 'Qzxlook Wanderer (Qzxlook Writer)')],
+            [new EntityLookupItemDto($authorId, 'Qzxlook Writer', 'author'), new EntityLookupItemDto($aliasId, 'Qzxlook Wanderer (Qzxlook Writer)', 'authorAlias')],
             $this->lookup('qzx-look', [PhraseSearchType::Author, PhraseSearchType::AuthorAlias]),
         );
     }
@@ -56,7 +62,20 @@ final class EntityLookupServiceTest extends EntityWriteTestCase
         $this->container->get(CreateAuthorHandler::class)->handle(new CreateAuthorCommand(new AuthorFieldsDto(title: 'Qzxlook Writer')));
         $groupId = $this->container->get(CreateGroupHandler::class)->handle(new CreateGroupCommand(new GroupFieldsDto(title: 'Qzxlook Crew')))->id;
 
-        self::assertEquals([new EntityLookupItemDto($groupId, 'Qzxlook Crew')], $this->lookup('qzxlook', [PhraseSearchType::Group]));
+        self::assertEquals([new EntityLookupItemDto($groupId, 'Qzxlook Crew', 'group')], $this->lookup('qzxlook', [PhraseSearchType::Group]));
+    }
+
+    public function testAProductionAndItsReleaseOfTheSameNameAreToldApartByTheirType(): void
+    {
+        $prodId = $this->container->get(CreateProdHandler::class)->handle(new CreateProdCommand(new ProdFieldsDto(title: 'Qzxlook Game')))->id;
+        $releaseId = $this->container->get(CreateReleaseHandler::class)->handle(new CreateReleaseCommand(new ReleaseFieldsDto(title: 'Qzxlook Game', prodId: $prodId)))->id;
+
+        $offered = array_map(
+            static fn(EntityLookupItemDto $item): array => ['id' => $item->id, 'type' => $item->type],
+            $this->lookup('qzxlook', [PhraseSearchType::ZxProd, PhraseSearchType::ZxRelease]),
+        );
+
+        self::assertSame([['id' => $prodId, 'type' => 'zxProd'], ['id' => $releaseId, 'type' => 'zxRelease']], $offered);
     }
 
     public function testACountryIsOfferedByItsName(): void

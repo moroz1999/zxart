@@ -1497,6 +1497,8 @@
     "delete": "Delete production",
     "addrelease": "Add release",
     "addpressarticle": "Add article",
+    "upload-music": "Upload music",
+    "upload-pictures": "Upload graphics",
     "import-sc-screenshots": "Download screenshots from SC",
     "import-sc-screenshots-done": "Screenshots from Spectrum Computing have been added to the gallery.",
     "import-sc-screenshots-failed": "No new screenshots were found on Spectrum Computing.",
