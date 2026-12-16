@@ -38,7 +38,7 @@ export class RadioPresetCriteriaService {
           case 'press':
             return {...EMPTY_RADIO_CRITERIA, minRating, prodCategoriesInclude: [CATEGORY_IDS.press]};
           case 'ay':
-            return {...EMPTY_RADIO_CRITERIA, minRating, formatGroupsInclude: ['ay', 'aycovox', 'aydigitalay', 'ts']};
+            return {...EMPTY_RADIO_CRITERIA, minRating, formatGroupsInclude: ['ay', 'aycovox', 'aydigitalay', 'ts', 'aynext']};
           case 'beeper':
             return {...EMPTY_RADIO_CRITERIA, minRating, formatGroupsInclude: ['beeper', 'aybeeper']};
           case 'exotic':

@@ -6,7 +6,7 @@ export const MUSIC_SEARCH_SORT_PARAMETERS = [
 ] as const;
 
 export const MUSIC_SEARCH_FORMAT_GROUPS = [
-  'ay', 'beeper', 'digitalbeeper', 'beeperdigitalbeeper', 'digitalay', 'ts',
+  'ay', 'beeper', 'digitalbeeper', 'beeperdigitalbeeper', 'digitalay', 'ts', 'aynext',
   'fm', 'tsfm', 'aybeeper', 'aydigitalay', 'aycovox', 'saa', 'gs',
 ] as const;
 

@@ -273,6 +273,8 @@ class mp3ConversionManager extends errorLogger implements DependencyInjectionCon
 
         if ($info->type == 'TS' || ($info->type == 'PT3' && $info->channels == 6)) {
             $element->formatGroup = 'ts';
+        } elseif ($info->type == 'DAW' || $info->type == 'NDR') {
+            $element->formatGroup = 'aynext';
         } elseif ($info->type == 'COP') {
             $element->formatGroup = 'saa';
         } elseif ($info->type == 'DMM' || $info->type == 'SQD' || $info->type == 'DST' || $info->type == 'STR' || $info->type == 'ET1' || $info->type == 'CHI' || $info->type == 'PDT') {

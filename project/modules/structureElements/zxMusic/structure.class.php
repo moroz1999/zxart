@@ -28,6 +28,7 @@ use ZxArt\Tags\TagsHolderInterface;
  * @property string $plays @deprecated use {@see self::getPlaysCount()} - DB column is text, magic-property returns string
  * @property string $type
  * @property string $compo
+ * @property string $formatGroup
  */
 class zxMusicElement extends ZxArtItem implements
     OpenGraphDataProviderInterface,
@@ -523,7 +524,7 @@ class zxMusicElement extends ZxArtItem implements
 
     public function hasChipChannelsType(): bool
     {
-        return in_array($this->formatGroup, ['ay', 'ts', 'tsfm', 'fm', 'aydigitalay', 'aycovox']);
+        return in_array($this->formatGroup, ['ay', 'ts', 'aynext', 'tsfm', 'fm', 'aydigitalay', 'aycovox']);
     }
 
     /**

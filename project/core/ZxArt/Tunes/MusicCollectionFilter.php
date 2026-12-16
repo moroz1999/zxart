@@ -55,7 +55,7 @@ enum MusicCollectionFilter: string
             self::Beeper => ['beeper', 'digitalbeeper', 'beeperdigitalbeeper'],
             self::DigitalAy => ['digitalay', 'aydigitalay'],
             self::SamCoupe => ['saa'],
-            self::TurboSound => ['ts', 'tsfm'],
+            self::TurboSound => ['ts', 'aynext', 'tsfm'],
             self::Fm => ['fm', 'tsfm'],
             self::Cover, self::Original, self::Games, self::Demos, self::Press => [],
         };

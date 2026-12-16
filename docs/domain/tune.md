@@ -23,13 +23,15 @@ formats. A tune is a standalone musical work.
   site names a group the same way — the upload form, the tune page, the music
   search, an author's music and the radio — and the tune page links from it to
   the music search narrowed to that sound. Some families are recognised from
-  the file itself (TurboSound, SAA, digital AY, FM and General Sound modules) and the recognised value
-  wins over the one that was picked.
+  the file itself (TurboSound, Turbo Sound Next, SAA, digital AY, FM and General Sound modules) and the recognised value
+  wins over the one that was picked. Turbo Sound Next is the three AY chips of
+  the ZX Spectrum Next, nine channels in all; NextDAW songs are written for it,
+  both its projects (DAW) and the songs exported for its player (NDR).
 
 #### Sound Characteristics
 - **chipType** — the sound chip: AY-3-8910, AY-3-8912, YM2149, or TurboSound
   (two chips)
-- **channels** — how many channels, normally 3 or 6
+- **channels** — how many channels: normally 3 or 6, and 9 for Turbo Sound Next
 - **channelsType** — the channel order: ABC for the standard three, its
   permutations (ACB, BAC…), or ABCABC for TurboSound's six
 - **frequency**, **intFrequency** — the chip and interrupt frequency
@@ -131,7 +133,8 @@ identity there.
 4. The title and author written inside the file are read out of it on upload.
 5. Conversion adapts a track to different playback parameters.
 6. The inspiration source is named for covers and remixes.
-7. TurboSound's six channels need a second chip, real or emulated.
+7. TurboSound's six channels need a second chip, real or emulated; Turbo Sound
+   Next's nine need three.
 8. A tune is announced with its audio for link previews only when an MP3 exists.
 
 How it is built: [../features/tune.md](../features/tune.md)

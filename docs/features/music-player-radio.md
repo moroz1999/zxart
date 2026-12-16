@@ -39,7 +39,7 @@ Use legacy parity criteria for presets:
 - `games`: prod category = Games (including subcategories) + min rating = averageVote + 0.2
 - `demoscene`: prod category = Demoscene (`CategoryIds::DEMOSCENE`, including subcategories) + min rating = averageVote + 0.2
 - `press`: prod category = Press (including subcategories) + min rating = averageVote + 0.2
-- `ay`: formatGroup in [ay, aycovox, aydigitalay, ts] + min rating = averageVote + 0.2
+- `ay`: formatGroup in [ay, aycovox, aydigitalay, ts, aynext] + min rating = averageVote + 0.2
 - `beeper`: formatGroup in [beeper, aybeeper] + min rating = averageVote + 0.2
 - `exotic`: formatGroup in [digitalbeeper, tsfm, fm, digitalay, saa, gs] + min rating = averageVote + 0.2
 - `discover`: not voted by current user + best votes = 100
