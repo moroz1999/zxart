@@ -21,15 +21,25 @@ readonly class ElementPrivilegesService
 
     /**
      * @param string[] $requestedPrivileges
+     * @param string[] $expectedTypes structure types the element may have; empty accepts any type
      */
     public function getPrivileges(
         int $elementId,
         array $requestedPrivileges,
-        ?StructureType $expectedType = null,
+        array $expectedTypes = [],
     ): ElementPrivilegesDto
     {
+        foreach ($expectedTypes as $expectedType) {
+            if (StructureType::tryFrom($expectedType) === null) {
+                throw new TagsException('Invalid element type', 400);
+            }
+        }
+
         $element = $this->structureManager->getElementById($elementId);
-        if (!$element instanceof structureElement || ($expectedType !== null && $element->structureType !== $expectedType->value)) {
+        if (
+            !$element instanceof structureElement
+            || ($expectedTypes !== [] && !in_array($element->structureType, $expectedTypes, true))
+        ) {
             throw new TagsException('Element not found', 404);
         }
 

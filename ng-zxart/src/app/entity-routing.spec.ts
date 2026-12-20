@@ -8,6 +8,7 @@ import {TranslateModule} from '@ngx-translate/core';
 import {firstValueFrom, of, ReplaySubject, throwError} from 'rxjs';
 import {afterEach, describe, expect, it} from 'vitest';
 import {APP_ROUTES} from './app.routes';
+import {editPrivilegeGuard} from './shared/guards/edit-privilege.guard';
 import {CurrentUserService} from './shared/services/current-user.service';
 import {RootPrivilegeService} from './shared/services/root-privilege.service';
 
@@ -123,6 +124,48 @@ describe('entity routes', () => {
 
     expectNotFound(harness, url);
     expect(requests.map(request => request.url)).toEqual(['/element-privileges/']);
+  });
+
+  it('declares the allowed entity types on every privilege-guarded form route', () => {
+    const collect = (routes: Routes): Routes => routes.flatMap(route => [route, ...collect(route.children ?? [])]);
+    const guarded = collect(APP_ROUTES).filter(route => route.canActivate?.includes(editPrivilegeGuard));
+
+    expect(guarded.length).toBeGreaterThan(0);
+    const missing = guarded
+      .filter(route => !Array.isArray(route.data?.['entityTypes']) || route.data['entityTypes'].length === 0)
+      .map(route => route.path);
+    expect(missing).toEqual([]);
+  });
+
+  it.each([
+    ['/author/42/pictures/add', 'author,authorAlias'],
+    ['/author/42/music/add', 'author,authorAlias'],
+    ['/author/42/prods/add', 'author,authorAlias'],
+    ['/author/42/aliases/add', 'author'],
+    ['/author/42/edit', 'author'],
+    ['/author/42/join', 'author'],
+    ['/author-alias/42/edit', 'authorAlias'],
+    ['/author-alias/42/join', 'authorAlias'],
+    ['/group/42/prods/add', 'group,groupAlias'],
+    ['/group/42/join', 'group'],
+    ['/group-alias/42/edit', 'groupAlias'],
+    ['/party/42/pictures/add', 'party'],
+    ['/prod/42/releases/add', 'zxProd'],
+    ['/prod/42/split', 'zxProd'],
+    ['/release/42/edit', 'zxRelease'],
+    ['/picture/42/edit', 'zxPicture'],
+    ['/tune/42/edit', 'zxMusic'],
+    ['/press/42/ai', 'pressArticle'],
+  ])('opens %s only for an element of the types %s', async (url, types) => {
+    const requests = configureRoutes(request => {
+      const privileges = (request.params.get('privileges') ?? '').split(',');
+      return of(new HttpResponse({status: 200, body: Object.fromEntries(privileges.map(name => [name, true]))}));
+    });
+    const harness = await RouterTestingHarness.create(url);
+
+    const privilegeRequest = requests.find(request => request.url === '/element-privileges/');
+    expect(privilegeRequest?.params.get('type')).toBe(types);
+    expect(harness.routeNativeElement?.textContent).toContain('Page opened');
   });
 
   it.each(['/geo/country/42', '/geo/city/42', '/manage/hardware/42'])(

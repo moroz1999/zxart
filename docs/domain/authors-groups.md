@@ -113,6 +113,9 @@ Groups are browsed the same way.
 
 Registered visitors can add an author or a group from those listings, and add an
 alias from an author's page.
+Pictures, music and productions can be uploaded from an author's page or from an
+alias page, and productions from a group's page or a group alias page; works
+uploaded from an alias page are filed under that alias.
 
 ### Merging and converting
 Two records of the same person or group can be merged: the one that was picked

@@ -60,6 +60,45 @@ class ElementPrivilegesServiceTest extends TestCase
 
         $this->service->getPrivileges(42, ['submitTags']);
     }
+
+    public function testGetPrivilegesAcceptsElementOfAnyListedType(): void
+    {
+        $this->structureManager->method('getElementById')->with(42)
+            ->willReturn(new TestPrivilegeStructureElement('authorAlias'));
+        $this->privilegesManager->method('checkPrivilegesForAction')->willReturn(true);
+
+        $result = $this->service->getPrivileges(42, ['picturesUploadForm.batchUploadForm'], ['author', 'authorAlias']);
+
+        $this->assertSame(['picturesUploadForm.batchUploadForm' => true], $result->privileges);
+    }
+
+    public function testGetPrivilegesRejectsElementOfUnlistedTypeAsNotFound(): void
+    {
+        $this->structureManager->method('getElementById')->with(42)
+            ->willReturn(new TestPrivilegeStructureElement('authorAlias'));
+
+        try {
+            $this->service->getPrivileges(42, ['publicReceive'], ['author']);
+            $this->fail('Expected TagsException');
+        } catch (TagsException $e) {
+            $this->assertSame('Element not found', $e->getMessage());
+            $this->assertSame(404, $e->getStatusCode());
+        }
+    }
+
+    public function testGetPrivilegesRejectsUnknownTypeAsBadRequest(): void
+    {
+        $this->structureManager->method('getElementById')->with(42)
+            ->willReturn(new TestPrivilegeStructureElement('author'));
+
+        try {
+            $this->service->getPrivileges(42, ['publicReceive'], ['author', 'noSuchType']);
+            $this->fail('Expected TagsException');
+        } catch (TagsException $e) {
+            $this->assertSame('Invalid element type', $e->getMessage());
+            $this->assertSame(400, $e->getStatusCode());
+        }
+    }
 }
 
 final class TestPrivilegeStructureElement extends structureElement

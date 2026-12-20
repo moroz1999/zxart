@@ -66,6 +66,7 @@ const ROUTED_CHILDREN: Routes = [
       create: true,
       privilege: 'authorAlias.showPublicForm',
       entityPath: 'author',
+      entityTypes: ['author'],
       titleKey: 'author-details.action.add-alias',
     },
   },
@@ -77,6 +78,7 @@ const ROUTED_CHILDREN: Routes = [
       batchUpload: true,
       privilege: 'picturesUploadForm.batchUploadForm',
       entityPath: 'author',
+      entityTypes: ['author', 'authorAlias'],
       titleKey: 'picture-form.batch-title',
     },
   },
@@ -88,6 +90,7 @@ const ROUTED_CHILDREN: Routes = [
       batchUpload: true,
       privilege: 'musicUploadForm.batchUploadForm',
       entityPath: 'author',
+      entityTypes: ['author', 'authorAlias'],
       titleKey: 'tune-form.batch-title',
     },
   },
@@ -99,6 +102,7 @@ const ROUTED_CHILDREN: Routes = [
       batchUpload: true,
       privilege: 'zxProdsUploadForm.batchUploadForm',
       entityPath: 'author',
+      entityTypes: ['author', 'authorAlias'],
       titleKey: 'author-details.action.upload-prods',
     },
   },
@@ -110,6 +114,7 @@ const ROUTED_CHILDREN: Routes = [
       batchUpload: true,
       privilege: 'zxProdsUploadForm.batchUploadForm',
       entityPath: 'group',
+      entityTypes: ['group', 'groupAlias'],
       titleKey: 'group-details.action.upload-prods',
     },
   },
@@ -121,6 +126,7 @@ const ROUTED_CHILDREN: Routes = [
       batchUpload: true,
       privilege: 'picturesUploadForm.batchUploadForm',
       entityPath: 'party',
+      entityTypes: ['party'],
       titleKey: 'picture-form.batch-title',
     },
   },
@@ -132,6 +138,7 @@ const ROUTED_CHILDREN: Routes = [
       batchUpload: true,
       privilege: 'musicUploadForm.batchUploadForm',
       entityPath: 'party',
+      entityTypes: ['party'],
       titleKey: 'tune-form.batch-title',
     },
   },
@@ -143,6 +150,7 @@ const ROUTED_CHILDREN: Routes = [
       batchUpload: true,
       privilege: 'zxProdsUploadForm.batchUploadForm',
       entityPath: 'party',
+      entityTypes: ['party'],
       titleKey: 'party-details.action.upload-prods',
     },
   },
@@ -154,6 +162,7 @@ const ROUTED_CHILDREN: Routes = [
       create: true,
       privilege: 'zxRelease.publicAdd',
       entityPath: 'prod',
+      entityTypes: ['zxProd'],
       titleKey: 'prod-details.addrelease',
     },
   },
@@ -165,6 +174,7 @@ const ROUTED_CHILDREN: Routes = [
       batchUpload: true,
       privilege: 'picturesUploadForm.batchUploadForm',
       entityPath: 'prod',
+      entityTypes: ['zxProd'],
       titleKey: 'picture-form.batch-title',
     },
   },
@@ -176,6 +186,7 @@ const ROUTED_CHILDREN: Routes = [
       batchUpload: true,
       privilege: 'musicUploadForm.batchUploadForm',
       entityPath: 'prod',
+      entityTypes: ['zxProd'],
       titleKey: 'tune-form.batch-title',
     },
   },
@@ -187,6 +198,7 @@ const ROUTED_CHILDREN: Routes = [
       create: true,
       privilege: 'pressArticle.publicReceive',
       entityPath: 'prod',
+      entityTypes: ['zxProd'],
       titleKey: 'prod-details.addpressarticle',
       formTitleKey: 'form-page-title.add-press',
     },
@@ -218,6 +230,7 @@ const ROUTED_CHILDREN: Routes = [
     data: {
       privilege: 'publicReceive',
       entityPath: 'author',
+      entityTypes: ['author'],
       titleKey: 'author-details.action.showPublicForm',
       formTitleKey: 'form-page-title.edit-author',
     },
@@ -229,6 +242,7 @@ const ROUTED_CHILDREN: Routes = [
     data: {
       privilege: 'showJoinForm',
       entityPath: 'author',
+      entityTypes: ['author'],
       titleKey: 'join-form.submit',
       pickers: [
         {field: 'joinAsAlias', labelKey: 'join-form.author-as-alias', types: 'author,authorAlias'},
@@ -250,6 +264,7 @@ const ROUTED_CHILDREN: Routes = [
     data: {
       privilege: 'publicReceive',
       entityPath: 'author',
+      entityTypes: ['authorAlias'],
       titleKey: 'author-details.action.showPublicForm',
       formTitleKey: 'form-page-title.edit-author-alias',
     },
@@ -261,6 +276,7 @@ const ROUTED_CHILDREN: Routes = [
     data: {
       privilege: 'showJoinForm',
       entityPath: 'author',
+      entityTypes: ['authorAlias'],
       titleKey: 'join-form.submit',
       pickers: [{field: 'joinAndDelete', labelKey: 'join-form.author-merge', types: 'author,authorAlias'}],
     },
@@ -272,6 +288,7 @@ const ROUTED_CHILDREN: Routes = [
     data: {
       privilege: 'publicReceive',
       entityPath: 'group',
+      entityTypes: ['group'],
       titleKey: 'group-details.action.showPublicForm',
       formTitleKey: 'form-page-title.edit-group',
     },
@@ -283,6 +300,7 @@ const ROUTED_CHILDREN: Routes = [
     data: {
       privilege: 'showJoinForm',
       entityPath: 'group',
+      entityTypes: ['group'],
       titleKey: 'join-form.submit',
       pickers: [
         {field: 'joinAsAlias', labelKey: 'join-form.group-as-alias', types: 'group,groupAlias'},
@@ -305,6 +323,7 @@ const ROUTED_CHILDREN: Routes = [
       alias: true,
       privilege: 'publicReceive',
       entityPath: 'group',
+      entityTypes: ['groupAlias'],
       titleKey: 'group-details.action.showPublicForm',
       formTitleKey: 'form-page-title.edit-group-alias',
     },
@@ -316,6 +335,7 @@ const ROUTED_CHILDREN: Routes = [
     data: {
       privilege: 'showJoinForm',
       entityPath: 'group',
+      entityTypes: ['groupAlias'],
       titleKey: 'join-form.submit',
       pickers: [{field: 'joinAndDelete', labelKey: 'join-form.group-merge', types: 'group,groupAlias'}],
     },
@@ -327,6 +347,7 @@ const ROUTED_CHILDREN: Routes = [
     data: {
       privilege: 'publicReceive',
       entityPath: 'party',
+      entityTypes: ['party'],
       titleKey: 'party-details.action.showPublicForm',
       formTitleKey: 'form-page-title.edit-party',
     },
@@ -345,6 +366,7 @@ const ROUTED_CHILDREN: Routes = [
     data: {
       privilege: 'publicReceive',
       entityPath: 'prod',
+      entityTypes: ['zxProd'],
       titleKey: 'prod-details.edit',
       formTitleKey: 'form-page-title.edit-prod',
     },
@@ -356,6 +378,7 @@ const ROUTED_CHILDREN: Routes = [
     data: {
       privilege: 'showAiForm',
       entityPath: 'prod',
+      entityTypes: ['zxProd'],
       titleKey: 'ai-form.title',
       formTitleKey: 'form-page-title.ai-prod',
       fields: [
@@ -372,6 +395,7 @@ const ROUTED_CHILDREN: Routes = [
     data: {
       privilege: 'showJoinForm',
       entityPath: 'prod',
+      entityTypes: ['zxProd'],
       titleKey: 'join-form.submit',
       pickers: [{field: 'joinAndDelete', labelKey: 'join-form.prod-merge', types: 'zxProd'}],
       checkboxes: [{field: 'releasesOnly', labelKey: 'join-form.releases-only'}],
@@ -384,6 +408,7 @@ const ROUTED_CHILDREN: Routes = [
     data: {
       privilege: 'showSplitForm',
       entityPath: 'prod',
+      entityTypes: ['zxProd'],
       titleKey: 'split-form.submit',
       formTitleKey: 'form-page-title.split-prod',
     },
@@ -404,6 +429,7 @@ const ROUTED_CHILDREN: Routes = [
     data: {
       privilege: 'publicReceive',
       entityPath: 'release',
+      entityTypes: ['zxRelease'],
       titleKey: 'release-details.edit',
       formTitleKey: 'form-page-title.edit-release',
     },
@@ -416,6 +442,7 @@ const ROUTED_CHILDREN: Routes = [
     data: {
       privilege: 'publicReceive',
       entityPath: 'picture',
+      entityTypes: ['zxPicture'],
       titleKey: 'picture-details.edit',
       formTitleKey: 'form-page-title.edit-picture',
     },
@@ -428,6 +455,7 @@ const ROUTED_CHILDREN: Routes = [
     data: {
       privilege: 'publicReceive',
       entityPath: 'tune',
+      entityTypes: ['zxMusic'],
       titleKey: 'tune-details.edit',
       formTitleKey: 'form-page-title.edit-tune',
     },
@@ -440,6 +468,7 @@ const ROUTED_CHILDREN: Routes = [
     data: {
       privilege: 'publicReceive',
       entityPath: 'press',
+      entityTypes: ['pressArticle'],
       titleKey: 'press-details.edit',
       formTitleKey: 'form-page-title.edit-press',
     },
@@ -451,6 +480,7 @@ const ROUTED_CHILDREN: Routes = [
     data: {
       privilege: 'showAiForm',
       entityPath: 'press',
+      entityTypes: ['pressArticle'],
       titleKey: 'ai-form.title',
       formTitleKey: 'form-page-title.ai-press',
       fields: [

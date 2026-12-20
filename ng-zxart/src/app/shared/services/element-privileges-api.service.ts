@@ -18,12 +18,12 @@ export class ElementPrivilegesApiService {
     );
   }
 
-  requestPrivileges(elementId: number, privilegeNames: string[], type?: string): Observable<Record<string, boolean>> {
+  requestPrivileges(elementId: number, privilegeNames: string[], types: readonly string[] = []): Observable<Record<string, boolean>> {
     return this.http.get<Record<string, boolean>>(this.apiUrl, {
       params: {
         id: elementId,
         privileges: privilegeNames.join(','),
-        ...(type ? {type} : {}),
+        ...(types.length ? {type: types.join(',')} : {}),
       },
     });
   }
