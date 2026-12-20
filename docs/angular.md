@@ -34,6 +34,22 @@ Every component referenced by a route is stored in `pages/` and composed with
 `<h1 appHeading="display" zxPageHeader>`; the layout owns spacing below the
 header and between independent page content blocks.
 
+#### Entity Form Routes
+
+A form route of an existing entity (`…/:id/edit`, `join`, `split`, `ai`, `…/add`)
+declares the structure types its id may point to in `data.entityTypes`, and
+`editPrivilegeGuard` sends them to `/element-privileges/`, which answers 404 for
+an element of any other type. The type is never derived from the URL: one URL
+prefix can serve several types (an alias page lives under `/author/:id`).
+
+#### Form Field Errors
+
+A field's error (`zx-control-errors`, or an error `zx-form-message` about that
+field) is placed inside its `zx-form-field`. After a submit `zxForm` scrolls to
+the first field showing an error and focuses its input, so a long form never
+fails silently below the fold. A whole-form error stays outside the fields, next
+to the actions, and does not scroll.
+
 #### Form Select Options
 
 Options of entity select fields (compos, chip and channel types, frequencies,
