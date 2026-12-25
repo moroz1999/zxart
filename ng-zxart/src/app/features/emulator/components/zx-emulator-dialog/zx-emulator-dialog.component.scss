@@ -73,6 +73,13 @@
   background-color: rgba(0, 0, 0, 0.5);
 }
 
+/* A release may hold dozens of files, and a phone held sideways is low */
+.zx-emulator-dialog__launch-files {
+  width: min(480px, 80%);
+  max-height: 80%;
+  overflow-y: auto;
+}
+
 .zx-emulator-dialog__note {
   margin: 0;
   padding: var(--space-8) var(--space-12) 0;

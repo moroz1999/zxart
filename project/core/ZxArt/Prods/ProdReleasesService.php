@@ -111,6 +111,7 @@ readonly class ProdReleasesService
             emulatorType: $emulatorType,
             launchFileId: $isPlayable ? $release->getLaunchFileId() : null,
             launchFilePath: $isPlayable ? $release->getLaunchFilePath() : null,
+            launchFiles: $isPlayable ? $release->getLaunchFiles() : [],
             prodLegalStatus: $prodLegalStatus,
             prodExternalLink: $prodExternalLink,
             downloadsCount: $release->getDownloadsCount(),

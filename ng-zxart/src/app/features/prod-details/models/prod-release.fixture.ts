@@ -7,7 +7,7 @@ export function release(id: number, fields: Partial<ProdReleaseDto> = {}): ProdR
     releaseTypeLabel: null, runsOnHardware: [], description: '', isRealtime: false, party: null,
     languages: [], hardware: [], releaseBy: [], formats: [], isDownloadable: true, isPlayable: true,
     downloadUrl: `/file/${id}`, playUrl: `/play/${id}`, fileName: `game${id}.tap`, emulatorType: 'zxm8',
-    launchFileId: null, launchFilePath: null, prodLegalStatus: 'allowed', prodExternalLink: '',
+    launchFileId: null, launchFilePath: null, launchFiles: [], prodLegalStatus: 'allowed', prodExternalLink: '',
     downloadsCount: 0, playsCount: 0, voting: {votes: 0, votesAmount: 0, userVote: null, denyVoting: false},
     externalLinks: [], screenshots: [],
     ...fields,

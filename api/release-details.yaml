@@ -78,6 +78,7 @@ components:
         - emulatorType
         - launchFileId
         - launchFilePath
+        - launchFiles
         - prodLegalStatus
         - prodExternalLink
         - downloadsCount
@@ -168,6 +169,13 @@ components:
             unpacked. The bare name when the release is a single file.
           type: string
           nullable: true
+        launchFiles:
+          description: >-
+            Every file of the release the visitor may start, the recommended
+            one first. Empty when the release is not playable.
+          type: array
+          items:
+            $ref: '#/components/schemas/LaunchFile'
         prodLegalStatus:
           type: string
         prodExternalLink:
@@ -214,6 +222,19 @@ components:
             - $ref: 'prod-details.yaml#/components/schemas/ProdSubmitter'
             - type: 'null'
           nullable: true
+
+    LaunchFile:
+      type: object
+      required:
+        - path
+        - playUrl
+      properties:
+        path:
+          description: Path inside the release file, or the bare name when the release is a single file.
+          type: string
+        playUrl:
+          description: What the emulator loads to start this file; the whole release for emulators handed it whole.
+          type: string
 
     ReleaseProdRef:
       type: object

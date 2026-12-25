@@ -6,6 +6,7 @@ namespace ZxArt\Prods\Dto;
 
 use Symfony\Component\ObjectMapper\Attribute\Map;
 use ZxArt\Prods\Rest\ProdReleaseRestDto;
+use ZxArt\Releases\Dto\LaunchFileDto;
 
 #[Map(target: ProdReleaseRestDto::class)]
 readonly class ProdReleaseDto
@@ -16,6 +17,7 @@ readonly class ProdReleaseDto
      * @param ProdHardwareInfoDto[]  $hardware
      * @param ProdGroupRefDto[]      $releaseBy
      * @param ProdReleaseFormatDto[] $formats
+     * @param LaunchFileDto[]        $launchFiles
      * @param ProdLinkInfoDto[]      $externalLinks
      * @param ProdFileDto[]          $screenshots
      */
@@ -43,6 +45,7 @@ readonly class ProdReleaseDto
         public ?string $emulatorType,
         public ?int $launchFileId,
         public ?string $launchFilePath,
+        public array $launchFiles,
         public string $prodLegalStatus,
         public string $prodExternalLink,
         public int $downloadsCount,

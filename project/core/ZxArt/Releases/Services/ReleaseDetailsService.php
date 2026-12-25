@@ -120,6 +120,7 @@ readonly class ReleaseDetailsService
             emulatorType: $emulatorType,
             launchFileId: $isPlayable ? $release->getLaunchFileId() : null,
             launchFilePath: $isPlayable ? $release->getLaunchFilePath() : null,
+            launchFiles: $isPlayable ? $release->getLaunchFiles() : [],
             prodLegalStatus: $release->getLegalStatus(),
             prodExternalLink: $release->getProd()?->externalLink ?? '',
             downloadsCount: $release->getDownloadsCount(),

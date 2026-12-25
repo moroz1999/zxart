@@ -1,3 +1,4 @@
+import {LaunchFileDto} from '../../emulator/models/launch-file.dto';
 import {
   ProdAuthorInfoDto,
   ProdCategoryPathDto,
@@ -74,6 +75,8 @@ export interface ReleaseDetailsDto {
   launchFileId: number | null;
   /** That file's path inside the release file, as the emulator meets it unpacked. */
   launchFilePath: string | null;
+  /** Every file the visitor may start, the recommended one first. */
+  launchFiles: LaunchFileDto[];
   prodLegalStatus: string;
   prodExternalLink: string;
   downloadsCount: number;

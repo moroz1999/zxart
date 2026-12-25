@@ -13,6 +13,11 @@ import {release} from '../../features/prod-details/models/prod-release.fixture';
 import {VoteService} from '../../shared/services/vote.service';
 import {ZxProdReleaseCardComponent} from './zx-prod-release-card.component';
 
+const launchFiles = [
+  {path: 'part1.tap', playUrl: '/play/7/part1.tap'},
+  {path: 'part2.tap', playUrl: '/play/7/part2.tap'},
+];
+
 /** A release card on a screen that can or cannot hover. */
 function render(canHover: boolean) {
   const open = vi.fn();
@@ -30,7 +35,7 @@ function render(canHover: boolean) {
     ],
   });
   const fixture = TestBed.createComponent(ZxProdReleaseCardComponent);
-  fixture.componentRef.setInput('release', release(7, {playUrl: '/play/7'}));
+  fixture.componentRef.setInput('release', release(7, {playUrl: '/play/7', launchFiles}));
   fixture.componentRef.setInput('canUploadScreenshot', false);
   fixture.detectChanges();
   return {host: fixture.nativeElement as HTMLElement, open};
@@ -53,6 +58,14 @@ describe('ZxProdReleaseCardComponent', () => {
     (playButton(host)?.querySelector('button') as HTMLElement).click();
 
     expect(open).toHaveBeenCalledWith(expect.objectContaining({fileUrl: '/play/7'}));
+  });
+
+  it('hands the emulator every file the release can be started from', () => {
+    const {host, open} = render(false);
+
+    (playButton(host)?.querySelector('button') as HTMLElement).click();
+
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({launchFiles}));
   });
 
   it('with a mouse keeps the card quiet until the pointer comes over it', () => {

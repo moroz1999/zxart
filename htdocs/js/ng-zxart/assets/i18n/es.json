@@ -1665,6 +1665,7 @@
   "emulator": {
     "close": "Cerrar emulador",
     "loading": "Cargando el emulador…",
+    "choose-file": "Elija el archivo que desea iniciar",
     "fullscreen": "Abrir en pantalla completa",
     "screenshot-format-label": "Formato de captura",
     "screenshot-selection": {

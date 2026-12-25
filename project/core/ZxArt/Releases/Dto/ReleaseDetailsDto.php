@@ -31,6 +31,7 @@ readonly class ReleaseDetailsDto
      * @param ProdAuthorInfoDto[]            $authors
      * @param ProdGroupRefDto[]              $publishers
      * @param ProdReleaseFormatDto[]         $formats
+     * @param LaunchFileDto[]                $launchFiles
      * @param ProdLinkInfoDto[]              $externalLinks
      * @param ProdFileDto[]                  $screenshots
      * @param ProdCoverGroupDto[]            $covers
@@ -63,6 +64,7 @@ readonly class ReleaseDetailsDto
         public ?string $emulatorType,
         public ?int $launchFileId,
         public ?string $launchFilePath,
+        public array $launchFiles,
         public string $prodLegalStatus,
         public string $prodExternalLink,
         public int $downloadsCount,

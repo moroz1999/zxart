@@ -16,6 +16,8 @@ import {DIALOG_DATA, DialogRef} from '@angular/cdk/dialog';
 import {ZxButtonComponent} from '../../../../shared/ui/zx-button/zx-button.component';
 import {ZxButtonControlsComponent} from '../../../../shared/ui/zx-button-controls/zx-button-controls.component';
 import {ZxDialogComponent} from '../../../../shared/ui/zx-dialog/zx-dialog.component';
+import {ZxListItemComponent} from '../../../../shared/ui/zx-list-item/zx-list-item.component';
+import {ZxPanelComponent} from '../../../../shared/ui/zx-panel/zx-panel.component';
 import {ZxExtLinksComponent, ZxExtLinkDto} from '../../../../shared/ui/zx-ext-links/zx-ext-links.component';
 import {ZxCloseButtonComponent} from '../../../../shared/ui/zx-close-button/zx-close-button.component';
 import {TextDirective} from '../../../../shared/ui/typography/directives/text.directive';
@@ -28,6 +30,7 @@ import {ZxNextEngine} from '../../engines/zxnext.engine';
 import {BetaDiskEngine} from '../../engines/beta-disk.engine';
 import {Zxm8Engine} from '../../engines/zxm8.engine';
 import {EMULATOR_HOMEPAGES, EmulatorHomepage} from '../../models/emulator-homepage';
+import {LaunchFileDto} from '../../models/launch-file.dto';
 import {EmulatorScreenshotService} from '../../services/emulator-screenshot.service';
 import {AnalyticsService} from '../../../../shared/services/analytics.service';
 
@@ -36,6 +39,8 @@ export interface EmulatorDialogData {
   fileUrl: string;
   /** Path inside the release file of the program to start, for emulators that mount the whole release. */
   launchFilePath?: string;
+  /** Every file the release can be started from; of several, the visitor picks one. */
+  launchFiles?: LaunchFileDto[];
   /** The hardware the release needs, which decides the sound cards a machine is fitted with. */
   hardware?: string[];
   /** Prod or release element the captured screenshot is attached to. */
@@ -58,6 +63,8 @@ const F2_SCREENSHOT_DELAY_MS = 300;
     ZxButtonComponent,
     ZxButtonControlsComponent,
     ZxExtLinksComponent,
+    ZxListItemComponent,
+    ZxPanelComponent,
     ZxCloseButtonComponent,
     TextDirective,
   ],
@@ -71,7 +78,9 @@ export class ZxEmulatorDialogComponent implements OnInit, OnDestroy {
   @ViewChild('canvasWrap', {static: true}) canvasWrapRef!: ElementRef<HTMLElement>;
 
   screenshotSelection: ScreenSelection = 'shown';
-  loading = true;
+  loading = false;
+  /** The files to choose from, while the visitor has not chosen one yet. */
+  launchChoices: LaunchFileDto[] = [];
   error: string | null = null;
   /** What a slow start is doing right now, as a translation key and its parameters. */
   statusKey: string | null = null;
@@ -120,34 +129,17 @@ export class ZxEmulatorDialogComponent implements OnInit, OnDestroy {
     }
     const homepage: EmulatorHomepage | null = EMULATOR_HOMEPAGES[this.data.emulatorType];
     this.homepageLinks = homepage ? [{url: homepage.url, label: homepage.name}] : [];
-    this.engine = this.createEngine(this.data.emulatorType);
-    this.engine
-      .start(this.canvasRef.nativeElement, this.data.fileUrl, this.canvasWrapRef.nativeElement, {
-        launchFilePath: this.data.launchFilePath,
-        hardware: this.data.hardware,
-        onScreenshotKey: () => this.takeScreenshot(),
-        onStatus: (key, params) => {
-          this.statusKey = key;
-          this.statusParams = params;
-          this.cdr.markForCheck();
-        },
-      })
-      .then(() => {
-        this.loading = false;
-        this.statusKey = null;
-        this.cdr.markForCheck();
-        this.analytics.reachGoal('emulatorstart');
-      })
-      .catch((err: unknown) => {
-        this.loading = false;
-        if (err instanceof EmulatorError) {
-          this.errorKey = err.translationKey;
-          this.errorParams = err.params;
-        } else {
-          this.error = err instanceof Error ? err.message : String(err);
-        }
-        this.cdr.markForCheck();
-      });
+    const launchFiles = this.data.launchFiles ?? [];
+    if (launchFiles.length > 1) {
+      this.launchChoices = launchFiles;
+      return;
+    }
+    this.start(this.data.fileUrl, this.data.launchFilePath);
+  }
+
+  onLaunchFilePicked(file: LaunchFileDto): void {
+    this.launchChoices = [];
+    this.start(file.playUrl, file.path);
   }
 
   ngOnDestroy(): void {
@@ -198,6 +190,38 @@ export class ZxEmulatorDialogComponent implements OnInit, OnDestroy {
         });
       });
     }, F2_SCREENSHOT_DELAY_MS);
+  }
+
+  private start(fileUrl: string, launchFilePath?: string): void {
+    this.loading = true;
+    this.engine = this.createEngine(this.data.emulatorType);
+    this.engine
+      .start(this.canvasRef.nativeElement, fileUrl, this.canvasWrapRef.nativeElement, {
+        launchFilePath,
+        hardware: this.data.hardware,
+        onScreenshotKey: () => this.takeScreenshot(),
+        onStatus: (key, params) => {
+          this.statusKey = key;
+          this.statusParams = params;
+          this.cdr.markForCheck();
+        },
+      })
+      .then(() => {
+        this.loading = false;
+        this.statusKey = null;
+        this.cdr.markForCheck();
+        this.analytics.reachGoal('emulatorstart');
+      })
+      .catch((err: unknown) => {
+        this.loading = false;
+        if (err instanceof EmulatorError) {
+          this.errorKey = err.translationKey;
+          this.errorParams = err.params;
+        } else {
+          this.error = err instanceof Error ? err.message : String(err);
+        }
+        this.cdr.markForCheck();
+      });
   }
 
   private createEngine(type: EmulatorType): EmulatorEngine {

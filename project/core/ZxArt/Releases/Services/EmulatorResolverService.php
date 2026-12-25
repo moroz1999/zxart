@@ -219,6 +219,9 @@ final class EmulatorResolverService
         return null;
     }
 
+    /**
+     * @return string[]
+     */
     public function getRunnableTypesForEmulator(?string $emulator): array
     {
         return self::EMULATORS[$emulator]['extensions'] ?? [];

@@ -1668,6 +1668,7 @@
   "emulator": {
     "close": "Close emulator",
     "loading": "Loading emulator…",
+    "choose-file": "Choose a file to start",
     "fullscreen": "Open in fullscreen",
     "screenshot-format-label": "Screenshot format",
     "screenshot-selection": {

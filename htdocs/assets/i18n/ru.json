@@ -1666,6 +1666,7 @@
   "emulator": {
     "close": "Закрыть эмулятор",
     "loading": "Загрузка эмулятора…",
+    "choose-file": "Выберите файл для запуска",
     "fullscreen": "Развернуть на полный экран",
     "screenshot-format-label": "Формат скриншота",
     "screenshot-selection": {

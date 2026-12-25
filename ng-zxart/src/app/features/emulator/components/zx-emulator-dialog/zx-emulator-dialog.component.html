@@ -14,6 +14,12 @@
           errorKey ? (errorKey | translate:errorParams) : error
         }}</span>
       </div>
+      <div *ngIf="launchChoices.length" class="zx-emulator-dialog__overlay">
+        <zx-panel class="zx-emulator-dialog__launch-files" [title]="'emulator.choose-file' | translate">
+          <zx-list-item *ngFor="let file of launchChoices" [title]="file.path"
+                        (picked)="onLaunchFilePicked(file)"></zx-list-item>
+        </zx-panel>
+      </div>
       <zx-close-button class="zx-emulator-dialog__close" size="xl" [overlay]="true"
                        [ariaLabel]="'emulator.close' | translate" (closed)="close()"></zx-close-button>
     </div>
@@ -36,7 +42,7 @@
           </select>
         </label>
         <zx-button *ngIf="canRestart" size="sm" color="outlined" (click)="restart()">{{ 'emulator.restart' | translate }}</zx-button>
-        <zx-button size="sm" color="outlined" (click)="setFullscreen()">{{ 'emulator.fullscreen' | translate }}</zx-button>
+        <zx-button *ngIf="!launchChoices.length" size="sm" color="outlined" (click)="setFullscreen()">{{ 'emulator.fullscreen' | translate }}</zx-button>
       </zx-button-controls>
     </div>
   </div>

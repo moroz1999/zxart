@@ -30,6 +30,7 @@ readonly class ReleaseDetailsRestDto
      * @param ProdAuthorInfoRestDto[]                $authors
      * @param ProdGroupRefRestDto[]                  $publishers
      * @param ProdReleaseFormatRestDto[]             $formats
+     * @param LaunchFileRestDto[]                    $launchFiles
      * @param ProdLinkInfoRestDto[]                  $externalLinks
      * @param ProdFileRestDto[]                      $screenshots
      * @param ProdCoverGroupRestDto[]                $covers
@@ -67,6 +68,8 @@ readonly class ReleaseDetailsRestDto
         public ?string $emulatorType,
         public ?int $launchFileId,
         public ?string $launchFilePath,
+        #[Map(transform: MapCollection::class)]
+        public array $launchFiles,
         public string $prodLegalStatus,
         public string $prodExternalLink,
         public int $downloadsCount,

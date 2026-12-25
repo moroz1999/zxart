@@ -2,6 +2,7 @@ import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {EmulatorModalService} from '../../../features/emulator/services/emulator-modal.service';
 import {EmulatorType, toSupportedEmulatorType} from '../../../features/emulator/engines/emulator-engine';
+import {LaunchFileDto} from '../../../features/emulator/models/launch-file.dto';
 import {ZxButtonComponent} from '../zx-button/zx-button.component';
 
 @Component({
@@ -26,6 +27,7 @@ export class ZxEmulatorPlayButtonComponent {
   @Input({required: true}) playUrl!: string | null;
   @Input({required: true}) emulatorType!: string | null;
   @Input() launchFilePath: string | null = null;
+  @Input() launchFiles: LaunchFileDto[] = [];
   @Input() hardware: string[] | null = null;
   @Input() canUploadScreenshot = false;
   @Input() screenshotUploadElementId: number | null = null;
@@ -55,6 +57,7 @@ export class ZxEmulatorPlayButtonComponent {
       emulatorType: type,
       fileUrl: this.playUrl,
       launchFilePath: this.launchFilePath ?? undefined,
+      launchFiles: this.launchFiles,
       hardware: this.hardware ?? undefined,
       uploadElementId: this.screenshotUploadElementId ?? undefined,
       canScreenshot: this.canUploadScreenshot,

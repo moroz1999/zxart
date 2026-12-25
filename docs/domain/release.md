@@ -128,7 +128,14 @@ release is opened from its file browser — which is what lets a tape belonging
 to a Next release run as a Next release rather than turning the machine into an
 ordinary 128K.
 
-Which file the release is arranged around is not simply the first one found: a
+A release holding several files the machine can start asks the visitor which of
+them to run, with the recommended one at the top of the list; nothing starts
+before the choice. This includes the disks of a multi-disk release, which cannot
+be told from separate programs. A file inside an archive that is itself inside
+the release is left out where the machine is given the release whole. A release
+with one such file starts at once.
+
+Which file is recommended is not simply the first one found: a
 Next program wins over a NextBASIC program, which wins over a tape; a TSConf
 program wins over a TR-DOS disk, which wins over a whole card image; and a file
 near the top of the release wins over one buried deeper, so a game's own

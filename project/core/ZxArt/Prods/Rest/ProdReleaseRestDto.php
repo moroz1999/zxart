@@ -6,6 +6,7 @@ namespace ZxArt\Prods\Rest;
 
 use Symfony\Component\ObjectMapper\Attribute\Map;
 use Symfony\Component\ObjectMapper\Transform\MapCollection;
+use ZxArt\Releases\Rest\LaunchFileRestDto;
 
 readonly class ProdReleaseRestDto
 {
@@ -15,6 +16,7 @@ readonly class ProdReleaseRestDto
      * @param ProdHardwareInfoRestDto[]  $hardware
      * @param ProdGroupRefRestDto[]      $releaseBy
      * @param ProdReleaseFormatRestDto[] $formats
+     * @param LaunchFileRestDto[]        $launchFiles
      * @param ProdLinkInfoRestDto[]      $externalLinks
      * @param ProdFileRestDto[]          $screenshots
      */
@@ -46,6 +48,8 @@ readonly class ProdReleaseRestDto
         public ?string $emulatorType,
         public ?int $launchFileId,
         public ?string $launchFilePath,
+        #[Map(transform: MapCollection::class)]
+        public array $launchFiles,
         public string $prodLegalStatus,
         public string $prodExternalLink,
         public int $downloadsCount,
