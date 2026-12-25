@@ -68,6 +68,8 @@ export interface AssistantMessageView {
   /** The message's payload as pretty JSON, for the details toggle. */
   details: string | null;
   plan: AssistantPlanView | null;
+  /** The user's message the working run has not read yet. */
+  queued: boolean;
 }
 
 /** One tool call of an activity. */

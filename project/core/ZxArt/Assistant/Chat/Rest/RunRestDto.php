@@ -14,6 +14,7 @@ final readonly class RunRestDto
         public ?string $error,
         public int $startedAt,
         public bool $stopRequested,
+        public int $readSeq,
     ) {
     }
 }

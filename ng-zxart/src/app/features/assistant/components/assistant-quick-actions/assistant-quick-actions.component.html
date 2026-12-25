@@ -1,0 +1,6 @@
+<zx-inline gap="xs" [wrap]="true">
+  <zx-button size="xs" color="outlined" (click)="pick('import')">{{ 'assistant.quick.import' | translate }}</zx-button>
+  @if (onEntityPage$ | async) {
+    <zx-button size="xs" color="outlined" (click)="pick('comments')">{{ 'assistant.quick.comments' | translate }}</zx-button>
+  }
+</zx-inline>

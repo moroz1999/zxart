@@ -23,6 +23,7 @@ use ZxArt\Assistant\Chat\Rest\ConversationIdRequestDto;
 use ZxArt\Assistant\Chat\Rest\ConversationSummaryRestDto;
 use ZxArt\Assistant\Chat\Rest\ConversationRestDto;
 use ZxArt\Assistant\Chat\Rest\ConversationStateRestDto;
+use ZxArt\Assistant\Chat\Rest\MessageSentRestDto;
 use ZxArt\Assistant\Chat\Rest\RunStartedRestDto;
 use ZxArt\Assistant\Chat\Rest\SendRequestDto;
 use ZxArt\ElementPrivileges\ElementPrivilegesService;
@@ -35,7 +36,8 @@ use ZxArt\Shared\Http\ResponseCloser;
  * answers what is new in one; `POST ?action=create|send|approvePlan|cancelPlan|stop|delete`
  * changes them. `send` and `approvePlan`
  * answer at once and then run the agent or the plan in the same process, after
- * the response is out; the client polls `get` meanwhile.
+ * the response is out; the client polls `get` meanwhile. A message sent while a
+ * run works is only stored: that run reads it.
  *
  * Everything requires the `aiAssistant` privilege on the public root.
  */
@@ -146,13 +148,15 @@ class AssistantData extends LoggedControllerApplication
      * @throws AssistantException
      * @throws JsonException
      */
-    private function send(int $userId, ?callable &$afterResponse): RunStartedRestDto
+    private function send(int $userId, ?callable &$afterResponse): MessageSentRestDto
     {
         $request = $this->deserialize(SendRequestDto::class);
         $runId = $this->chatService->send($userId, $request->conversationId, $request->text, $request->page);
-        $afterResponse = fn() => $this->chatService->continueChat($runId);
+        if ($runId !== null) {
+            $afterResponse = fn() => $this->chatService->continueChat($runId);
+        }
 
-        return new RunStartedRestDto($runId);
+        return new MessageSentRestDto($runId);
     }
 
     /**

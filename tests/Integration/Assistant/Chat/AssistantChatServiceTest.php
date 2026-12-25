@@ -59,13 +59,41 @@ final class AssistantChatServiceTest extends WriteToolTestCase
         self::assertSame('Исправь год', $service->conversation(self::USER_ID, $conversation->id)->title);
     }
 
-    public function testNothingIsSentWhileARunIsActive(): void
+    public function testAMessageSentWhileARunIsActiveIsQueuedForThatRun(): void
+    {
+        $service = $this->service();
+        $conversation = $service->create(self::USER_ID);
+        $runId = $service->send(self::USER_ID, $conversation->id, 'one', null);
+
+        $startedRunId = $service->send(self::USER_ID, $conversation->id, 'two', null);
+
+        self::assertNull($startedRunId);
+        $state = $service->state(self::USER_ID, $conversation->id, 0);
+        self::assertSame($runId, $state->activeRun?->id);
+        self::assertSame(['one', 'two'], array_map(static fn($message): string => $message->text, $state->messages));
+        self::assertSame($state->messages[0]->seq, $state->activeRun->readSeq);
+    }
+
+    public function testNothingIsQueuedForARunThatIsStopping(): void
     {
         $service = $this->service();
         $conversation = $service->create(self::USER_ID);
         $service->send(self::USER_ID, $conversation->id, 'one', null);
+        $service->stop(self::USER_ID, $conversation->id);
 
         $this->assertAssistantRefused(409, fn() => $service->send(self::USER_ID, $conversation->id, 'two', null));
+    }
+
+    public function testAMessageSentWhileAPlanRunsLeavesThePlanRunning(): void
+    {
+        $service = $this->service();
+        $conversation = $service->create(self::USER_ID);
+        $planId = $this->container->get(PlansDbal::class)->create($conversation->id, 'Fix', [], time());
+        $service->approvePlan(self::USER_ID, $planId);
+
+        self::assertNull($service->send(self::USER_ID, $conversation->id, 'И ещё год', null));
+
+        self::assertSame(PlanStatus::Executing, $this->container->get(PlansDbal::class)->find($planId)?->status);
     }
 
     public function testARunLeftRunningTooLongNoLongerHoldsTheConversation(): void

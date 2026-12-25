@@ -43,7 +43,10 @@ readonly class CommentsTransformer
         $hasDeletePrivilege = $this->privilegesManager->checkPrivilegesForAction((int)$comment->id, 'delete', 'comment');
         $canDelete = $hasDeletePrivilege && ($isOwnComment ? $isEditable : true);
 
-        return $this->buildDto($comment, $children, $languageCode, $canEdit, $canDelete, $hasEditPrivilege);
+        $mayMarkHandled = $this->privilegesManager->checkPrivilegesForAction((int)$comment->id, 'markHandled', 'comment') === true;
+        $handled = $mayMarkHandled ? (int)$comment->getValue('handled') === 1 : null;
+
+        return $this->buildDto($comment, $children, $languageCode, $canEdit, $canDelete, $hasEditPrivilege, $handled);
     }
 
     /**
@@ -52,7 +55,7 @@ readonly class CommentsTransformer
      */
     public function transformToReadOnlyDto(commentElement $comment, ?string $languageCode = null): CommentDto
     {
-        return $this->buildDto($comment, [], $languageCode, false, false, false);
+        return $this->buildDto($comment, [], $languageCode, false, false, false, null);
     }
 
     /**
@@ -65,6 +68,7 @@ readonly class CommentsTransformer
         bool $canEdit,
         bool $canDelete,
         bool $canRetranslate,
+        ?bool $handled,
     ): CommentDto
     {
         $authorUser = $comment->getUserElement();
@@ -115,6 +119,7 @@ readonly class CommentsTransformer
             parentId: $parentId,
             children: $children,
             canRetranslate: $canRetranslate,
+            handled: $handled,
         );
     }
 

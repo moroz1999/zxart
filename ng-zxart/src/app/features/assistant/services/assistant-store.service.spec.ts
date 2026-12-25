@@ -16,6 +16,18 @@ function message(seq: number) {
   return {id: seq, seq, role: 'user' as const, kind: 'text' as const, text: `m${seq}`, payload: null, createdAt: 0};
 }
 
+const RUN = {id: 3, type: 'chat' as const, status: 'running' as const, steps: 0, error: null, startedAt: 0, stopRequested: false, readSeq: 0};
+
+async function shownTexts(store: AssistantStore): Promise<string[]> {
+  const view = await firstValueFrom(store.view$);
+  return view.items.flatMap(item => item.kind === 'message' ? item.message.segments.map(segment => 'text' in segment ? segment.text : '') : []);
+}
+
+async function queuedFlags(store: AssistantStore): Promise<boolean[]> {
+  const view = await firstValueFrom(store.view$);
+  return view.items.flatMap(item => item.kind === 'message' ? [item.message.queued] : []);
+}
+
 /** A store with conversation 5 open. */
 function openStore(api: object): AssistantStore {
   const store = new AssistantStore(api as AssistantDataApiService, pageContext);
@@ -68,7 +80,7 @@ describe('AssistantStore', () => {
 
   it('polls before send responds and stops when the run is over', () => {
     vi.useFakeTimers();
-    const run = {id: 3, type: 'chat' as const, status: 'running' as const, steps: 0, error: null, startedAt: 0, stopRequested: false};
+    const run = {id: 3, type: 'chat' as const, status: 'running' as const, steps: 0, error: null, startedAt: 0, stopRequested: false, readSeq: 0};
     const sent = new Subject<{runId: number}>();
     const api = {
       create: vi.fn().mockReturnValue(of({id: 8, title: '', createdAt: 0, lastMessageAt: 0})),
@@ -234,7 +246,7 @@ describe('AssistantStore', () => {
 
   it('polls while a run is active and stops once it is over', () => {
     vi.useFakeTimers();
-    const run = {id: 3, type: 'chat' as const, status: 'running' as const, steps: 0, error: null, startedAt: 0, stopRequested: false};
+    const run = {id: 3, type: 'chat' as const, status: 'running' as const, steps: 0, error: null, startedAt: 0, stopRequested: false, readSeq: 0};
     const api = {
       get: vi.fn()
         .mockReturnValueOnce(of(state({activeRun: run})))
@@ -287,7 +299,7 @@ describe('AssistantStore', () => {
   });
 
   it('shows the run as stopping as soon as the user asks it to stop', async () => {
-    const run = {id: 3, type: 'chat' as const, status: 'running' as const, steps: 0, error: null, startedAt: 0, stopRequested: false};
+    const run = {id: 3, type: 'chat' as const, status: 'running' as const, steps: 0, error: null, startedAt: 0, stopRequested: false, readSeq: 0};
     const api = {
       get: vi.fn().mockReturnValue(of(state({activeRun: run}))),
       stop: vi.fn().mockReturnValue(of([])),
@@ -299,6 +311,96 @@ describe('AssistantStore', () => {
     await firstValueFrom(store.stop(), {defaultValue: undefined});
 
     expect((await firstValueFrom(store.view$)).stopping).toBe(true);
+  });
+
+  it('empties the message being written at once and shows it in the stream, without waiting for the server', async () => {
+    const store = openStore({send: vi.fn().mockReturnValue(new Subject())});
+
+    store.setDraft('Hello');
+    store.send().subscribe();
+
+    expect(await firstValueFrom(store.draft$)).toBe('');
+    expect(await shownTexts(store)).toEqual(['Hello']);
+  });
+
+  it('shows a sent message once when the server tells it before the sending is over', async () => {
+    const api = {
+      send: vi.fn().mockReturnValue(new Subject()),
+      get: vi.fn().mockReturnValue(of(state({messages: [{...message(1), text: 'Hello'}], activeRun: {...RUN, readSeq: 1}}))),
+    };
+    const store = openStore(api);
+
+    store.setDraft('Hello');
+    store.send().subscribe();
+    await firstValueFrom(store.refresh());
+
+    expect(await shownTexts(store)).toEqual(['Hello']);
+  });
+
+  it('gives a message back when sending it fails, before what has been written since', async () => {
+    const sent = new Subject<{runId: number}>();
+    const store = openStore({send: vi.fn().mockReturnValue(sent)});
+
+    store.setDraft('Hello');
+    store.send().subscribe();
+    store.setDraft('More');
+    sent.error(new HttpErrorResponse({status: 500, error: {errorMessage: 'Broken'}}));
+
+    expect(await firstValueFrom(store.draft$)).toBe('Hello\nMore');
+    expect(await shownTexts(store)).toEqual([]);
+  });
+
+  it('sends a message while a run works and shows it queued until the run has read it', async () => {
+    const queued = {...message(2), text: 'And the year'};
+    const api = {
+      send: vi.fn().mockReturnValue(of({runId: null})),
+      get: vi.fn()
+        .mockReturnValueOnce(of(state({messages: [message(1)], activeRun: {...RUN, readSeq: 1}})))
+        .mockReturnValueOnce(of(state({messages: [queued], activeRun: {...RUN, readSeq: 1}})))
+        .mockReturnValue(of(state({activeRun: {...RUN, readSeq: 2}}))),
+    };
+    const store = openStore(api);
+    await firstValueFrom(store.refresh());
+
+    store.setDraft('And the year');
+    await firstValueFrom(store.send());
+    expect(api.send).toHaveBeenCalledWith(5, 'And the year', {url: 'https://zxart.ee/'});
+    expect(await queuedFlags(store)).toEqual([false, true]);
+
+    await firstValueFrom(store.refresh());
+    expect(await queuedFlags(store)).toEqual([false, true]);
+
+    await firstValueFrom(store.refresh());
+    expect(await queuedFlags(store)).toEqual([false, false]);
+    expect((await firstValueFrom(store.view$)).running).toBe(true);
+  });
+
+  it('sends two quick first messages to one new conversation', () => {
+    const created = new Subject<{id: number; title: string; createdAt: number; lastMessageAt: number}>();
+    const api = {create: vi.fn().mockReturnValue(created), send: vi.fn().mockReturnValue(new Subject())};
+    const store = new AssistantStore(api as unknown as AssistantDataApiService, pageContext);
+
+    store.setDraft('one');
+    store.send().subscribe();
+    store.setDraft('two');
+    store.send().subscribe();
+    created.next({id: 8, title: '', createdAt: 0, lastMessageAt: 0});
+    created.complete();
+
+    expect(api.create).toHaveBeenCalledTimes(1);
+    expect(api.send.mock.calls.map(call => [call[0], call[1]])).toEqual([[8, 'one'], [8, 'two']]);
+  });
+
+  it('opens a new conversation with the text of a quick action, keeping what was being written', async () => {
+    const api = {send: vi.fn()};
+    const store = openStore(api);
+    store.setDraft('https://example.com/game');
+
+    store.startWith('Import');
+
+    expect((await firstValueFrom(store.view$)).hasConversation).toBe(false);
+    expect(await firstValueFrom(store.draft$)).toBe('Import\nhttps://example.com/game');
+    expect(api.send).not.toHaveBeenCalled();
   });
 
   it('starts over without a request when a new conversation is asked for', async () => {

@@ -7,3 +7,4 @@ $moduleActions[] = 'show';
 $moduleActions[] = 'showForm';
 $moduleActions[] = 'comment';
 $moduleActions[] = 'vote';
+$moduleActions[] = 'markHandled';

@@ -710,6 +710,8 @@
     "error-content": "El contenido es obligatorio (mínimo 2 caracteres).",
     "show-original": "mostrar original",
     "show-translation": "mostrar traducción",
+    "handled": "Resuelto",
+    "handled-failed": "No se pudo cambiar la marca, inténtelo más tarde.",
     "all-comments": "Todos los comentarios"
   },
   "ratings": {
@@ -2319,6 +2321,13 @@
     "new": "Nueva conversación",
     "placeholder": "Mensaje…",
     "send": "Enviar",
+    "queued": "En cola",
+    "quick": {
+      "import": "Importar",
+      "import-text": "Importa los programas uno por uno",
+      "comments": "Corregir según comentarios",
+      "comments-text": "Lee los comentarios de este elemento y haz las correcciones que piden."
+    },
     "running": "Trabajando…",
     "approve": "Ejecutar el plan",
     "cancel": "Cancelar",
@@ -2384,6 +2393,7 @@
       "get_author_alias": "Ficha del alias de autor",
       "get_group": "Ficha del grupo",
       "get_group_alias": "Ficha del alias de grupo",
+      "get_comments": "Comentarios",
       "fetch_url": "Carga de página",
       "view_image": "Vista de imagen",
       "describe_write_tool": "Campos que necesita una escritura",
@@ -2460,6 +2470,7 @@
       "releaseFormats": "Formatos",
       "url": "Dirección",
       "fileName": "Nombre de archivo",
+      "handled": "Resuelto",
       "uploadId": "Archivo de itch.io"
     }
   },

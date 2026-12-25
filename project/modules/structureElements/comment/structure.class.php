@@ -14,6 +14,7 @@ use App\Users\CurrentUserService;
  * @property string text_ru
  * @property string text_es
  * @property int is_translated
+ * @property int handled the corrections it asks for are made
  * @property string ipAddress
  * @property string targetType
  * @property int dateTime
@@ -51,6 +52,7 @@ class commentElement extends structureElement implements MetadataProviderInterfa
         $moduleStructure['text_ru'] = 'textarea';
         $moduleStructure['text_es'] = 'textarea';
         $moduleStructure['is_translated'] = 'checkbox';
+        $moduleStructure['handled'] = 'checkbox';
         $moduleStructure['userId'] = 'text';
         $moduleStructure['votes'] = 'naturalNumber';
 

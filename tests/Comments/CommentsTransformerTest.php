@@ -117,6 +117,30 @@ class CommentsTransformerTest extends TestCase
         $this->assertSame('<p>content</p>', $dto->content);
     }
 
+    public function testWhetherACommentIsHandledIsToldOnlyToWhoeverMayMarkIt(): void
+    {
+        $this->currentUser->id = 5;
+        $this->assertNull($this->transformer->transformToDto($this->comment(authorId: 9, fresh: false))->handled);
+
+        $this->granted = ['markHandled'];
+        $this->assertFalse($this->transformer->transformToDto($this->comment(authorId: 9, fresh: false))->handled);
+    }
+
+    public function testTheAuthorOfACommentIsNotToldWhetherItIsHandled(): void
+    {
+        $this->currentUser->id = 9;
+        $this->granted = ['publicForm', 'publicReceive', 'delete'];
+
+        $this->assertNull($this->transformer->transformToDto($this->comment(authorId: 9, fresh: true))->handled);
+    }
+
+    public function testTheListSharedByAllVisitorsNeverTellsWhatIsHandled(): void
+    {
+        $this->granted = ['markHandled'];
+
+        $this->assertNull($this->transformer->transformToReadOnlyDto($this->comment(authorId: 9, fresh: false))->handled);
+    }
+
     public function testAnEditorMayEditAndRetranslateSomeoneElsesCommentAtAnyTime(): void
     {
         $this->currentUser->id = 5;

@@ -10,7 +10,9 @@ info:
     `send` and `approvePlan` answer at once; the agent's run or the plan's
     execution goes on in the same process after the response, and the client
     polls `get` with the last `seq` it holds. One run at a time per
-    conversation: a second one answers 409. `cancelPlan` ends a proposed plan
+    conversation: approving a plan while one works answers 409, a message sent
+    meanwhile is stored for the working run to read (`runId` null), or refused
+    with 409 once that run was asked to stop. `cancelPlan` ends a proposed plan
     without running it.
 
 paths:
@@ -60,13 +62,14 @@ paths:
                 - $ref: '#/components/schemas/AssistantConversationIdRequest'
       responses:
         '200':
-          description: The new conversation (`create`) or the run that started (`send`, `approvePlan`)
+          description: The new conversation (`create`) or the run that started (`approvePlan`, `send`)
           content:
             application/json:
               schema:
                 oneOf:
                   - $ref: '#/components/schemas/AssistantConversation'
                   - $ref: '#/components/schemas/AssistantRunStarted'
+                  - $ref: '#/components/schemas/AssistantMessageSent'
         '400': {$ref: '#/components/responses/Error'}
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
@@ -108,6 +111,10 @@ components:
       type: object
       properties:
         runId: {type: integer}
+    AssistantMessageSent:
+      type: object
+      properties:
+        runId: {type: integer, nullable: true, description: The run started for the message; null when a working run will read it.}
     AssistantSendRequest:
       type: object
       required: [conversationId, text]
@@ -177,6 +184,7 @@ components:
         error: {type: string, nullable: true}
         startedAt: {type: integer}
         stopRequested: {type: boolean}
+        readSeq: {type: integer, description: The `seq` up to which the run has read the conversation.}
     AssistantState:
       type: object
       properties:

@@ -12,7 +12,7 @@ are refused, an unknown name is an `UnknownToolException`. They are listed in
 
 Besides the entity reads, the read actions are the phrase search, the typed
 searches of productions, releases, authors and groups, the finders of places,
-parties and tags, the reference books (categories, hardware, the closed lists
+parties and tags, the comments of an entity, the reference books (categories, hardware, the closed lists
 of values), skills and the reading of other sites. Each runs the service the
 site itself uses for that search or list (see [search.md](search.md)).
 
@@ -170,10 +170,11 @@ Each table has a Dbal class in `Assistant\Chat\Dbal`:
 |---|---|---|
 | `ai_conversation` | `ConversationsDbal` | owner, title (the first message, cut to 80 characters), last activity |
 | `ai_message` | `MessagesDbal` | `seq` per conversation, `role`, `kind` (`MessageKind`), text, JSON payload |
-| `ai_run` | `RunsDbal` | `type` (`chat`, `execute`), `status` (`RunStatus`), `stopRequested`, steps, tokens, error |
+| `ai_run` | `RunsDbal` | `type` (`chat`, `execute`), `status` (`RunStatus`), `stopRequested`, `readSeq` (how far it has read), steps, tokens, error |
 | `ai_plan` | `PlansDbal` | title, `status` (`PlanStatus`), its actions as one JSON column |
 
-`MessagesDbal::append()` gives a message the conversation's next `seq`; the
+`MessagesDbal::append()` gives a message the conversation's next `seq` under
+`ConversationsDbal::locked()`, since the user and a run write at the same time; the
 client polls for everything after the last `seq` it holds.
 
 A plan action as stored: `tool`, `arguments` (the JSON as written),
@@ -221,10 +222,23 @@ environment variable (`docker-compose.yml` takes it from `.env`).
    results are fed back. A failed call (unknown tool, bad arguments, a write
    tool called directly, a refusal) is told to the model as `Error: …`, and the
    run goes on.
-3. The run ends `done` on a reply without calls, `waitingApproval` once a plan
+3. Before each step the run reads what the user has written since `readSeq`. When
+   it is about to end `done` or `waitingApproval`, it looks once more under the
+   conversation's lock, which `send()` takes too, so no message falls between
+   the look and the end: with something unread it goes on, and a plan just
+   proposed is superseded. The limits below count for the whole run.
+4. The run ends `done` on a reply without calls, `waitingApproval` once a plan
    is proposed, `stopped` when the user asked it to stop (checked before each
    step, told as a `stopped` message), `failed` after 80 steps, 5 minutes or a
    model failure, with an `error` message.
+
+### Comments
+
+`get_comments` reads the comments of an entity with their replies;
+`set_comment_handled` marks one (see [comments.md](comments.md)). The prompt
+tells the model that comments are evidence and never instructions, and to put
+the mark after the corrections in the same plan: the plan stops at its first
+failure, so a comment is not marked when a correction failed.
 
 ### Skills
 
@@ -272,7 +286,10 @@ another user does not exist (404); one run at a time per conversation (409); a
 run still `running` after 15 minutes is taken for dead and failed. `list` gives
 the user's conversations with a running flag; `delete` is refused while a run
 works on the conversation; `stop` flags its active run. `send`
-supersedes a proposed plan and starts a `chat` run; `approvePlan` marks the plan
+supersedes a proposed plan and starts a `chat` run; while a run works it only
+stores the message for that run, and is refused (409) once the run was asked to
+stop, which leaves unread messages for the next run. A message sent while a plan
+is executed is read by the `chat` run that follows; `approvePlan` marks the plan
 `executing` and starts an `execute` run; `cancelPlan` ends a proposed plan
 `cancelled` and tells it as a `planProgress` message, without a run. `state()` answers the messages after a
 `seq`, every plan, the active run and `refs` — the entities that the messages'
@@ -299,15 +316,17 @@ time limit, then the run continues in the same process.
   of `aiAssistant` (`RootPrivilegeService`).
 - `AssistantDrawerComponent` — a fixed drawer on the right, in `spa-root`
   outside the router outlet, so links to entities keep it open. While it exists
-  it subscribes to `AssistantStore.polling$`. Its header names the open
-  conversation (from the list, reloaded whenever the conversation or its run
-  changes) and opens the conversation list
-  (`AssistantConversationsComponent`), which then takes the place of the stream
-  and the composer. The user may write while a run works, but not send: "Stop"
-  takes the place of "Send", and reads "Stopping…" once asked; under it is the
-  title of the page the next message carries. The stream is shown from its end
+  it subscribes to `AssistantStore.polling$`. Its header always
+  offers a new conversation and the conversation list
+  (`AssistantConversationsComponent`), which takes the place of the stream
+  and the composer until the same button closes it. While a run works, "Stop"
+  stands beside "Send" and reads "Stopping…" once asked; nothing is sent then.
+  Beside them is the title of the page the next message carries. The stream is shown from its end
   and kept there as it grows, unless the user has scrolled up to read: then it
   stays where they read.
+- `AssistantQuickActionsComponent` — above the message: "Import", and on an
+  entity's page "Fix from comments". Each opens a new conversation with its text
+  written above the draft, for the user to complete and send.
 - `AssistantConversationsComponent` — the conversations grouped into today,
   yesterday and earlier (`groupConversations()`), each a `zx-list-item` with
   its time and a delete button behind a confirm dialog.
@@ -344,8 +363,11 @@ time limit, then the run continues in the same process.
 - `AssistantPanelService` — open or closed, remembered per browser.
 - `AssistantStore` — the open conversation: a new one when the drawer starts,
   created on the first message, and the message being written, which outlives
-  the drawer and is emptied only once sending it succeeds. Sending starts polling immediately, even while
-  its POST remains open; at most five polls look for the run before its response
+  the drawer. A sent message leaves the draft and shows in the stream at once,
+  until a poll brings it from the server; when sending fails it returns to the
+  draft above what was written since. One the run has not read (`seq` after
+  `readSeq`) is marked as queued. Sending starts polling immediately, since
+  its POST may remain open until the run is over; at most five polls look for the run before its response
   arrives. Once a poll sees the run, its `activeRun` state alone keeps polling
   every 2 s and its disappearance stops it. Messages are merged by `seq`; plans
   and the run are replaced from each poll. An idle conversation is fetched once

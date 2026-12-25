@@ -24,6 +24,8 @@ readonly class CommentDto
         public ?int $parentId = null,
         public array $children = [],
         public bool $canRetranslate = false,
+        /** Whether the corrections it asks for are made; null when the reader may not know. */
+        public ?bool $handled = null,
     ) {
     }
 }

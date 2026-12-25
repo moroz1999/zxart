@@ -18,6 +18,8 @@ use ZxArt\Ai\ChunkProcessor;
 use ZxArt\Assistant\Catalogues\FindTagsAction;
 use ZxArt\Assistant\Catalogues\ListCategoriesAction;
 use ZxArt\Assistant\Catalogues\ListHardwareAction;
+use ZxArt\Assistant\Comments\GetCommentsAction;
+use ZxArt\Assistant\Comments\SetCommentHandledAction;
 use ZxArt\Assistant\Catalogues\ListOptionsAction;
 use ZxArt\Assistant\Authors\GetAuthorAction;
 use ZxArt\Assistant\Authors\GetAuthorAliasAction;
@@ -307,6 +309,7 @@ return [
         DI\get(GetAuthorAliasAction::class),
         DI\get(GetGroupAction::class),
         DI\get(GetGroupAliasAction::class),
+        DI\get(GetCommentsAction::class),
         DI\get(FetchUrlAction::class),
         DI\get(ViewImageAction::class),
         DI\get(ListItchIoFilesAction::class),
@@ -338,6 +341,7 @@ return [
         DI\get(JoinAuthorAliasesAction::class),
         DI\get(UpdateAuthorAliasAction::class),
         DI\get(ConvertGroupToAuthorAction::class),
+        DI\get(SetCommentHandledAction::class),
         DI\get(CreateGroupAction::class),
         DI\get(DeleteGroupAction::class),
         DI\get(JoinGroupsAction::class),

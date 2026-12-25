@@ -2,20 +2,10 @@
   <zx-stack gap="none" class="ast-body">
     <zx-inset padding="sm" class="ast-header">
       <zx-inline gap="xs" align="center" justify="between">
-        <zx-button class="ast-title" size="sm" color="transparent" (click)="toggleList()" [attr.aria-expanded]="listOpen | async">
-          <span appText="body" tone="strong" [truncate]="true">
-            @if (listOpen | async) {
-              {{ 'assistant.conversations' | translate }}
-            } @else {
-              {{ (title$ | async) || ('assistant.new' | translate) }}
-            }
-          </span>
-          <svg-icon [name]="(listOpen | async) ? 'expand-less' : 'expand-more'" class="ast-icon" aria-hidden="true"></svg-icon>
-        </zx-button>
+        <span class="ast-title" appText="body" tone="strong" [truncate]="true">{{ 'assistant.title' | translate }}</span>
         <zx-inline class="ast-actions" gap="xs" align="center">
-          @if (view.hasConversation || (listOpen | async)) {
-            <zx-button size="sm" color="transparent" (click)="startNew()">{{ 'assistant.new' | translate }}</zx-button>
-          }
+          <zx-button size="sm" color="transparent" (click)="toggleList()" [attr.aria-expanded]="listOpen | async">{{ 'assistant.conversations' | translate }}</zx-button>
+          <zx-button size="sm" color="transparent" (click)="startNew()">{{ 'assistant.new' | translate }}</zx-button>
           <zx-close-button size="lg" [ariaLabel]="'assistant.close' | translate" (closed)="close()"></zx-close-button>
         </zx-inline>
       </zx-inline>
@@ -57,11 +47,12 @@
 
       <zx-inset padding="sm" class="ast-composer">
         <zx-stack gap="sm">
+          <zx-assistant-quick-actions (picked)="startWith($event)"></zx-assistant-quick-actions>
           <zx-textarea
             [formControl]="text"
             [rows]="3"
             [placeholder]="'assistant.placeholder' | translate"
-            (keydown)="onKeydown($event, view.running)"
+            (keydown)="onKeydown($event, view.stopping)"
           ></zx-textarea>
           <zx-inline gap="sm" align="center" justify="between">
             <zx-inline class="ast-context" gap="xs" align="center">
@@ -70,14 +61,15 @@
                 {{ 'assistant.context' | translate: {title: pageTitle$ | async} }}
               </span>
             </zx-inline>
-            @if (view.running) {
-              <zx-button size="sm" color="outlined" [disabled]="view.stopping" (click)="stop()">
-                <svg-icon name="stop" class="ast-small-icon" aria-hidden="true"></svg-icon>
-                {{ (view.stopping ? 'assistant.stopping' : 'assistant.stop') | translate }}
-              </zx-button>
-            } @else {
-              <zx-button size="sm" [disabled]="(draft$ | async)?.trim() === ''" (click)="submit(view.running)">{{ 'assistant.send' | translate }}</zx-button>
-            }
+            <zx-inline class="ast-actions" gap="xs" align="center">
+              @if (view.running) {
+                <zx-button size="sm" color="outlined" [disabled]="view.stopping" (click)="stop()">
+                  <svg-icon name="stop" class="ast-small-icon" aria-hidden="true"></svg-icon>
+                  {{ (view.stopping ? 'assistant.stopping' : 'assistant.stop') | translate }}
+                </zx-button>
+              }
+              <zx-button size="sm" [disabled]="view.stopping || (draft$ | async)?.trim() === ''" (click)="submit(view.stopping)">{{ 'assistant.send' | translate }}</zx-button>
+            </zx-inline>
           </zx-inline>
         </zx-stack>
       </zx-inset>

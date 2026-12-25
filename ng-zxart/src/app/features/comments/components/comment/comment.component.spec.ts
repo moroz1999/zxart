@@ -19,6 +19,7 @@ const COMMENT: CommentDto = {
   canEdit: false,
   canDelete: false,
   canRetranslate: false,
+  handled: null,
   target: {
     title: 'Target production',
     url: '/prod/151567',
@@ -53,6 +54,10 @@ function renderComment(comment: CommentDto = COMMENT, commentsService: Partial<C
 function retranslateButton(element: HTMLElement): HTMLElement | undefined {
   return Array.from(element.querySelectorAll<HTMLElement>('zx-button'))
     .find(button => button.textContent?.includes('comments.retranslate'));
+}
+
+function handledCheckbox(element: HTMLElement): HTMLElement | null {
+  return element.querySelector<HTMLElement>('.comment-handled-toggle');
 }
 
 describe('CommentComponent', () => {
@@ -120,5 +125,47 @@ describe('CommentComponent', () => {
 
     expect(element.textContent).toContain('comments.retranslate-failed');
     expect(element.textContent).toContain('Old translation');
+  });
+
+  it('says nothing about being handled to whoever may not mark it', () => {
+    const element = renderComment({...COMMENT, handled: null});
+
+    expect(handledCheckbox(element)).toBeNull();
+    expect(element.querySelector('.comment-handled')).toBeNull();
+  });
+
+  it('shows a handled comment with a badge', () => {
+    const element = renderComment({...COMMENT, handled: true});
+
+    expect(element.querySelector('.comment-handled')?.textContent).toContain('comments.handled');
+  });
+
+  it('shows no badge on a comment not handled yet', () => {
+    const element = renderComment({...COMMENT, handled: false});
+
+    expect(handledCheckbox(element)).not.toBeNull();
+    expect(element.querySelector('.comment-handled')).toBeNull();
+  });
+
+  it('marks the comment handled from its checkbox', async () => {
+    const setHandled = vi.fn(() => of({...COMMENT, handled: true}));
+    const element = renderComment({...COMMENT, handled: false}, {setHandled});
+
+    handledCheckbox(element)?.dispatchEvent(new CustomEvent('checkedChange'));
+    await Promise.resolve();
+
+    expect(setHandled).toHaveBeenCalledWith(601327, true);
+    expect(element.querySelector('.comment-handled')).not.toBeNull();
+  });
+
+  it('says so when the comment could not be marked, and leaves it as it was', async () => {
+    const setHandled = vi.fn(() => throwError(() => new Error('Refused')));
+    const element = renderComment({...COMMENT, handled: false}, {setHandled});
+
+    handledCheckbox(element)?.dispatchEvent(new CustomEvent('checkedChange'));
+    await Promise.resolve();
+
+    expect(element.textContent).toContain('comments.handled-failed');
+    expect(element.querySelector('.comment-handled')).toBeNull();
   });
 });

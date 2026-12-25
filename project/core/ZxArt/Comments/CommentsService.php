@@ -96,6 +96,21 @@ readonly class CommentsService
     }
 
     /**
+     * Returns one comment, without the replies to it.
+     *
+     * @throws CommentNotFoundException If comment is not found
+     */
+    public function getComment(int $commentId): CommentDto
+    {
+        $commentElement = $this->structureManager->getElementById($commentId);
+        if (!($commentElement instanceof commentElement)) {
+            throw new CommentNotFoundException("Comment not found: {$commentId}");
+        }
+
+        return $this->transformer->transformToDto($commentElement);
+    }
+
+    /**
      * Returns the reply tree (nested children) of a single comment, transformed to DTOs.
      *
      * @return CommentDto[]
@@ -296,6 +311,8 @@ readonly class CommentsService
 
             $commentElement->content = $content;
             $this->resetTranslationFields($commentElement);
+            // the new text may ask for something else
+            $commentElement->setValue('handled', 0);
             $commentElement->persistElementData();
 
             $this->clearCommentsCache();
@@ -408,6 +425,29 @@ readonly class CommentsService
         }
         $commentElement->persistElementData();
         $this->clearCommentsCache();
+
+        return $this->transformer->transformToDto($commentElement, [], $languageCode);
+    }
+
+    /**
+     * Marks that the corrections a comment asks for are made, or takes the mark
+     * back. The latest-comments list does not tell it, so it stays cached.
+     *
+     * @throws CommentNotFoundException If comment is not found
+     * @throws CommentAccessDeniedException If no permission to mark it
+     */
+    public function setHandled(int $commentId, bool $handled, ?string $languageCode = null): CommentDto
+    {
+        $commentElement = $this->structureManager->getElementById($commentId);
+        if (!($commentElement instanceof commentElement)) {
+            throw new CommentNotFoundException("Comment not found: {$commentId}");
+        }
+        if ($this->privilegesManager->checkPrivilegesForAction($commentId, 'markHandled', 'comment') !== true) {
+            throw new CommentAccessDeniedException("No permission to mark comment as handled: {$commentId}");
+        }
+
+        $commentElement->setValue('handled', $handled ? 1 : 0);
+        $commentElement->persistElementData();
 
         return $this->transformer->transformToDto($commentElement, [], $languageCode);
     }

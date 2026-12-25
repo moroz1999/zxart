@@ -710,6 +710,8 @@
     "error-content": "Content is required (min 2 characters).",
     "show-original": "show original",
     "show-translation": "show translation",
+    "handled": "Handled",
+    "handled-failed": "Could not change the mark, try again later.",
     "all-comments": "All Comments"
   },
   "ratings": {
@@ -2322,6 +2324,13 @@
     "new": "New conversation",
     "placeholder": "Message…",
     "send": "Send",
+    "queued": "Queued",
+    "quick": {
+      "import": "Import",
+      "import-text": "Import the programs one by one",
+      "comments": "Fix from comments",
+      "comments-text": "Read the comments on this item and make the corrections they ask for."
+    },
     "running": "Working…",
     "approve": "Run the plan",
     "cancel": "Cancel",
@@ -2387,6 +2396,7 @@
       "get_author_alias": "Author alias card",
       "get_group": "Group card",
       "get_group_alias": "Group alias card",
+      "get_comments": "Comments",
       "fetch_url": "Page fetch",
       "view_image": "Image view",
       "describe_write_tool": "Fields a write needs",
@@ -2463,6 +2473,7 @@
       "releaseFormats": "Formats",
       "url": "Address",
       "fileName": "File name",
+      "handled": "Handled",
       "uploadId": "itch.io file"
     }
   },

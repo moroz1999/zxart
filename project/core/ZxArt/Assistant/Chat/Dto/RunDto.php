@@ -27,6 +27,8 @@ final readonly class RunDto
         public int $startedAt,
         public ?int $finishedAt,
         public bool $stopRequested,
+        /** The `seq` up to which the run has read the conversation. */
+        public int $readSeq,
     ) {
     }
 }

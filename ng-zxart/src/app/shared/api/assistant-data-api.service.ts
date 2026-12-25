@@ -1,7 +1,7 @@
 import {HttpClient} from '@angular/common/http';
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
-import {AssistantConversation, AssistantConversationSummary, AssistantPage, AssistantRunStarted, AssistantState} from '../models/assistant-data';
+import {AssistantConversation, AssistantConversationSummary, AssistantMessageSent, AssistantPage, AssistantRunStarted, AssistantState} from '../models/assistant-data';
 
 const ENDPOINT = '/assistant-data/';
 
@@ -38,8 +38,8 @@ export class AssistantDataApiService {
   }
 
   /** Stores the message and starts the run that answers it. */
-  send(conversationId: number, text: string, page: AssistantPage): Observable<AssistantRunStarted> {
-    return this.http.post<AssistantRunStarted>(ENDPOINT, {conversationId, text, page}, {params: {action: 'send'}});
+  send(conversationId: number, text: string, page: AssistantPage): Observable<AssistantMessageSent> {
+    return this.http.post<AssistantMessageSent>(ENDPOINT, {conversationId, text, page}, {params: {action: 'send'}});
   }
 
   /** Ends a proposed plan without running it. */

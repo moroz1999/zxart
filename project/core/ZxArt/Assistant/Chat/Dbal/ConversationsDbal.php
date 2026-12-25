@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ZxArt\Assistant\Chat\Dbal;
 
+use Closure;
 use Illuminate\Database\Connection;
 use ZxArt\Assistant\Chat\Dto\ConversationDto;
 use ZxArt\Shared\DatabaseTable;
@@ -59,6 +60,29 @@ final readonly class ConversationsDbal extends AbstractDbal
         $this->db->table($this->tableName(DatabaseTable::AiConversation))
             ->where('id', '=', $id)
             ->delete();
+    }
+
+    /**
+     * Does the work while nobody else writes to the conversation: a message
+     * sent and the run that would read it never miss each other.
+     *
+     * @template T
+     * @param Closure(): T $work
+     * @return T
+     */
+    public function locked(int $id, Closure $work): mixed
+    {
+        /** @var T $result */
+        $result = $this->db->transaction(function () use ($id, $work): mixed {
+            $this->db->table($this->tableName(DatabaseTable::AiConversation))
+                ->where('id', '=', $id)
+                ->lockForUpdate()
+                ->first(['id']);
+
+            return $work();
+        });
+
+        return $result;
     }
 
     public function touch(int $id, int $lastMessageAt): void

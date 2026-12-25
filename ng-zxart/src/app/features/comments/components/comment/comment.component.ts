@@ -8,6 +8,8 @@ import {CommentsService} from '../../services/comments.service';
 import {ZxButtonComponent} from '../../../../shared/ui/zx-button/zx-button.component';
 import {ZxPanelComponent} from '../../../../shared/ui/zx-panel/zx-panel.component';
 import {ZxFormMessageComponent} from '../../../../shared/ui/zx-form/zx-form-message/zx-form-message.component';
+import {ZxCheckboxComponent} from '../../../../shared/ui/zx-checkbox/zx-checkbox.component';
+import {ZxChipComponent} from '../../../../shared/ui/zx-chip/zx-chip.component';
 import {CommentFormComponent} from '../comment-form/comment-form.component';
 import {ZxUserComponent} from '../../../../entities/zx-user/zx-user.component';
 import {ZxStackComponent} from "../../../../shared/ui/zx-stack/zx-stack.component";
@@ -31,6 +33,8 @@ import {CommentLink, commentLink} from '../../utils/comment-link';
     ZxInlineComponent,
     ZxInsetComponent,
     ZxFormMessageComponent,
+    ZxCheckboxComponent,
+    ZxChipComponent,
     TextDirective
   ],
   templateUrl: './comment.component.html',
@@ -47,6 +51,10 @@ export class CommentComponent {
   showOriginal = false;
   retranslating = false;
   retranslateFailed = false;
+  markingHandled = false;
+  handledFailed = false;
+  /** What the checkbox shows while the mark is being set; null once the comment tells it. */
+  handledShown: boolean | null = null;
 
   constructor(
     private commentsService: CommentsService,
@@ -110,6 +118,7 @@ export class CommentComponent {
       this.comment.date = comment.date;
       this.comment.canEdit = comment.canEdit;
       this.comment.canDelete = comment.canDelete;
+      this.comment.handled = comment.handled;
       this.commentChanged.emit({type: 'edit', comment});
       return;
     }
@@ -142,6 +151,20 @@ export class CommentComponent {
     });
   }
 
+  onHandledChange(): void {
+    const handled = this.comment.handled !== true;
+    this.markingHandled = true;
+    this.handledFailed = false;
+    this.handledShown = handled;
+    this.commentsService.setHandled(this.comment.id, handled).subscribe({
+      next: comment => {
+        this.comment.handled = comment.handled;
+        this.finishMarkingHandled(false);
+      },
+      error: () => this.finishMarkingHandled(true),
+    });
+  }
+
   toggleTranslation(): void {
     this.showOriginal = !this.showOriginal;
   }
@@ -152,5 +175,12 @@ export class CommentComponent {
       this.comment.children = children.filter(child => child.id !== event.comment.id);
     }
     this.commentChanged.emit(event);
+  }
+
+  private finishMarkingHandled(failed: boolean): void {
+    this.handledFailed = failed;
+    this.markingHandled = false;
+    this.handledShown = null;
+    this.cdr.markForCheck();
   }
 }

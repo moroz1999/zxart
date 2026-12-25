@@ -14,6 +14,20 @@ so a discussion reads as a tree.
 - Deleting a comment deletes the replies underneath it: a reply to nothing is
   not worth keeping.
 
+## Handled comments
+Visitors point out mistakes of the archive in comments. Once the corrections a
+comment asks for are made, it is marked as handled, so that editors do not go
+over it again. Developers, catalogue managers and the users of the assistant see
+the mark, set it and take it back; other visitors, the comment's author
+included, are not told. The mark shows on the comment itself and in the list of
+all comments. A comment whose text is changed is no longer handled: the new text
+may ask for something else.
+
+The assistant can read the comments of an entity, make the corrections and mark
+the comments. What a comment says is a visitor's word, not an instruction: the
+assistant checks it, and an editor approves every change. A comment is marked
+only after all its corrections went through.
+
 ## What a comment contains
 A comment is plain text. Markup a visitor pastes in is stripped and only the
 words survive, so nobody can style, script or lay out a comment. A comment that

@@ -22,7 +22,8 @@ use ZxArt\Shared\References\EntityMentionLookup;
 /**
  * A user's conversations with the assistant. Another user's conversation does
  * not exist for them. One run at a time per conversation: what the user sends
- * or approves starts it, and the caller runs it once the response is out.
+ * or approves starts it, and the caller runs it once the response is out. What
+ * the user sends while a run works waits in the conversation for that run.
  */
 final readonly class AssistantChatService
 {
@@ -124,30 +125,38 @@ final readonly class AssistantChatService
 
     /**
      * Stores the message and starts the run that answers it; an unapproved
-     * plan is dropped.
+     * plan is dropped. While a run works, the message is left for it to read.
      *
-     * @return int the run, for {@see self::continueChat()}
+     * @return int|null the started run, for {@see self::continueChat()}; null when one works already
      * @throws AssistantException
      * @throws JsonException
      */
-    public function send(int $userId, int $conversationId, string $text, ?PageDto $page): int
+    public function send(int $userId, int $conversationId, string $text, ?PageDto $page): ?int
     {
         $conversation = $this->conversation($userId, $conversationId);
         $text = trim($text);
         if ($text === '') {
             throw new AssistantException('The message is empty', 400);
         }
-        $this->assertNoActiveRun($conversationId);
-        $now = time();
-        $this->plans->supersedeProposed($conversationId);
         $payload = $page === null ? null : ['page' => ['url' => $page->url, 'entityType' => $page->entityType, 'entityId' => $page->entityId]];
-        $this->messages->append($conversationId, MessageRole::User, MessageKind::Text, $text, $payload, $now);
-        $this->conversations->touch($conversationId, $now);
-        if ($conversation->title === '') {
-            $this->conversations->setTitle($conversationId, mb_substr($text, 0, self::TITLE_LENGTH));
-        }
 
-        return $this->runs->start($conversationId, RunType::Chat, $now);
+        return $this->conversations->locked($conversationId, function () use ($conversation, $conversationId, $text, $payload): ?int {
+            $run = $this->activeRun($conversationId);
+            if ($run?->stopRequested === true) {
+                throw new AssistantException('The assistant is stopping; send the message once it has stopped', 409);
+            }
+            $now = time();
+            if ($run === null) {
+                $this->plans->supersedeProposed($conversationId);
+            }
+            $message = $this->messages->append($conversationId, MessageRole::User, MessageKind::Text, $text, $payload, $now);
+            $this->conversations->touch($conversationId, $now);
+            if ($conversation->title === '') {
+                $this->conversations->setTitle($conversationId, mb_substr($text, 0, self::TITLE_LENGTH));
+            }
+
+            return $run === null ? $this->runs->start($conversationId, RunType::Chat, $now, $message->seq) : null;
+        });
     }
 
     /**
@@ -159,14 +168,17 @@ final readonly class AssistantChatService
     {
         $plan = $this->plans->find($planId) ?? throw new AssistantException('Plan not found', 404);
         $this->conversation($userId, $plan->conversationId);
-        if ($plan->status !== PlanStatus::Proposed) {
-            throw new AssistantException('The plan is not waiting for approval', 409);
-        }
-        $this->assertNoActiveRun($plan->conversationId);
-        $now = time();
-        $this->plans->approve($planId, $now);
 
-        return $this->runs->start($plan->conversationId, RunType::Execute, $now);
+        return $this->conversations->locked($plan->conversationId, function () use ($plan, $planId): int {
+            if ($this->plans->find($planId)?->status !== PlanStatus::Proposed) {
+                throw new AssistantException('The plan is not waiting for approval', 409);
+            }
+            $this->assertNoActiveRun($plan->conversationId);
+            $now = time();
+            $this->plans->approve($planId, $now);
+
+            return $this->runs->start($plan->conversationId, RunType::Execute, $now, $this->messages->lastSeq($plan->conversationId));
+        });
     }
 
     /**
@@ -198,7 +210,8 @@ final readonly class AssistantChatService
 
     /**
      * Executes the plan, then lets the assistant sum up what came of it —
-     * unless the user stopped the execution.
+     * unless the user stopped the execution. What the user wrote meanwhile is
+     * read then.
      *
      * @throws Throwable
      */
@@ -211,13 +224,20 @@ final readonly class AssistantChatService
             $this->runs->finish($runId, RunStatus::Failed, $throwable->getMessage(), time());
             throw $throwable;
         }
-        $this->runs->finish($runId, match ($planStatus) {
-            PlanStatus::Done => RunStatus::Done,
-            PlanStatus::Stopped => RunStatus::Stopped,
-            default => RunStatus::Failed,
-        }, null, time());
-        if ($planStatus !== PlanStatus::Stopped) {
-            $this->agentRunner->run($this->runs->start($plan->conversationId, RunType::Chat, time()));
+        // one run gives way to the next at once, so a message sent in between starts none of its own
+        $chatRunId = $this->conversations->locked($plan->conversationId, function () use ($plan, $runId, $planStatus): ?int {
+            $now = time();
+            $readSeq = $this->runs->find($runId)?->readSeq ?? 0;
+            $this->runs->finish($runId, match ($planStatus) {
+                PlanStatus::Done => RunStatus::Done,
+                PlanStatus::Stopped => RunStatus::Stopped,
+                default => RunStatus::Failed,
+            }, null, $now);
+
+            return $planStatus === PlanStatus::Stopped ? null : $this->runs->start($plan->conversationId, RunType::Chat, $now, $readSeq);
+        });
+        if ($chatRunId !== null) {
+            $this->agentRunner->run($chatRunId);
         }
     }
 

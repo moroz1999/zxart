@@ -68,6 +68,8 @@ export interface AssistantRun {
   error: string | null;
   startedAt: number;
   stopRequested: boolean;
+  /** The `seq` up to which the run has read the conversation. */
+  readSeq: number;
 }
 
 export interface AssistantMention {
@@ -91,4 +93,9 @@ export interface AssistantPage {
 
 export interface AssistantRunStarted {
   runId: number;
+}
+
+export interface AssistantMessageSent {
+  /** The run started for the message; null when a working run will read it. */
+  runId: number | null;
 }

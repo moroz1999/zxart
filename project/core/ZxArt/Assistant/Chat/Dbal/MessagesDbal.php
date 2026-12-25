@@ -21,6 +21,7 @@ final readonly class MessagesDbal extends AbstractDbal
 
     public function __construct(
         private Connection $db,
+        private ConversationsDbal $conversations,
     ) {
     }
 
@@ -32,20 +33,45 @@ final readonly class MessagesDbal extends AbstractDbal
      */
     public function append(int $conversationId, MessageRole $role, MessageKind $kind, string $text, ?array $payload, int $now): MessageDto
     {
-        $seq = (int)$this->db->table($this->tableName(DatabaseTable::AiMessage))
-            ->where('conversationId', '=', $conversationId)
-            ->max('seq') + 1;
-        $id = (int)$this->db->table($this->tableName(DatabaseTable::AiMessage))->insertGetId([
-            'conversationId' => $conversationId,
-            'seq' => $seq,
-            'role' => $role->value,
-            'kind' => $kind->value,
-            'text' => $text,
-            'payload' => $payload === null ? null : json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
-            'createdAt' => $now,
-        ]);
+        $encoded = $payload === null ? null : json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 
-        return new MessageDto($id, $conversationId, $seq, $role, $kind, $text, $payload, $now);
+        // the user and the assistant write at the same time, each `seq` once
+        return $this->conversations->locked($conversationId, function () use ($conversationId, $role, $kind, $text, $payload, $encoded, $now): MessageDto {
+            $seq = $this->lastSeq($conversationId) + 1;
+            $id = (int)$this->db->table($this->tableName(DatabaseTable::AiMessage))->insertGetId([
+                'conversationId' => $conversationId,
+                'seq' => $seq,
+                'role' => $role->value,
+                'kind' => $kind->value,
+                'text' => $text,
+                'payload' => $encoded,
+                'createdAt' => $now,
+            ]);
+
+            return new MessageDto($id, $conversationId, $seq, $role, $kind, $text, $payload, $now);
+        });
+    }
+
+    /**
+     * @return int 0 for a conversation without messages
+     */
+    public function lastSeq(int $conversationId): int
+    {
+        return (int)$this->db->table($this->tableName(DatabaseTable::AiMessage))
+            ->where('conversationId', '=', $conversationId)
+            ->max('seq');
+    }
+
+    /**
+     * @return list<MessageDto> what the user wrote after the `seq`, in order
+     * @throws JsonException
+     */
+    public function findFromUserAfter(int $conversationId, int $afterSeq): array
+    {
+        return array_values(array_filter(
+            $this->findAfter($conversationId, $afterSeq),
+            static fn(MessageDto $message): bool => $message->role === MessageRole::User,
+        ));
     }
 
     /**

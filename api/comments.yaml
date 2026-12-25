@@ -154,10 +154,11 @@ paths:
 
   /comments-data/:
     post:
-      summary: Comment actions (Add, Update, Delete, Retranslate)
+      summary: Comment actions (Add, Update, Delete, Retranslate, Mark handled)
       description: |
         Performs actions on comments based on the 'action' parameter. Uses application/x-www-form-urlencoded.
         'retranslate' translates the comment again at once; it needs the right to edit someone's comment.
+        'setHandled' marks that the corrections the comment asks for are made, or takes the mark back; it needs a right of its own.
       requestBody:
         required: true
         content:
@@ -167,22 +168,26 @@ paths:
               properties:
                 id:
                   type: integer
-                  description: ID of the target entity (for 'add') or comment ID (for 'update'/'delete'/'retranslate').
+                  description: ID of the target entity (for 'add') or comment ID (for 'update'/'delete'/'retranslate'/'setHandled').
                 action:
                   type: string
-                  enum: [add, update, delete, retranslate]
+                  enum: [add, update, delete, retranslate, setHandled]
                 content:
                   type: string
                   description: Comment text (required for 'add' and 'update').
+                handled:
+                  type: integer
+                  enum: [0, 1]
+                  description: Whether the comment is handled (for 'setHandled').
                 lang:
                   type: string
-                  description: Interface language code of the answered comment's translation (for 'retranslate').
+                  description: Interface language code of the answered comment's translation (for 'retranslate' and 'setHandled').
               required:
                 - id
                 - action
       responses:
         '200':
-          description: Created, updated or retranslated CommentDto (add/update/retranslate), or null (delete).
+          description: The CommentDto as it became (add/update/retranslate/setHandled), or null (delete).
           content:
             application/json:
               schema:
@@ -192,7 +197,7 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '403':
-          description: No right to edit or retranslate the comment.
+          description: No right to edit, retranslate or mark the comment.
         '500':
           $ref: '#/components/responses/InternalError'
         '502':
@@ -248,6 +253,10 @@ components:
         canRetranslate:
           type: boolean
           description: The current user may translate the comment again.
+        handled:
+          type: boolean
+          nullable: true
+          description: Whether the corrections it asks for are made; null when the current user may not mark it, and always in the latest comments.
         target:
           $ref: '#/components/schemas/CommentTargetDto'
           nullable: true

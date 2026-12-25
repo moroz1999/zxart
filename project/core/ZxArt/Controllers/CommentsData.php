@@ -56,6 +56,8 @@ class CommentsData extends LoggedControllerApplication
             $this->handleDelete();
         } elseif ($action === 'retranslate') {
             $this->handleRetranslate();
+        } elseif ($action === 'setHandled') {
+            $this->handleSetHandled();
         } elseif ($action === 'latest') {
             $this->handleLatest();
         } elseif ($action === 'byAuthor') {
@@ -165,6 +167,31 @@ class CommentsData extends LoggedControllerApplication
         } catch (Throwable $e) {
             $this->logThrowable('CommentsData::handleDelete', $e);
             $this->assignError('Failed to delete comment');
+        }
+    }
+
+    protected function handleSetHandled(): void
+    {
+        $commentId = (int)$this->getParameter('id');
+        if (!$commentId) {
+            $this->assignError('Missing ID', 400);
+            return;
+        }
+
+        try {
+            $commentDto = $this->commentsService->setHandled(
+                $commentId,
+                (int)$this->getParameter('handled') === 1,
+                $this->getLanguageCodeParameter(),
+            );
+            $this->assignSuccess($this->objectMapper->map($commentDto, CommentRestDto::class));
+        } catch (CommentAccessDeniedException $e) {
+            $this->assignError($e->getMessage(), 403);
+        } catch (CommentsException $e) {
+            $this->assignError($e->getMessage(), 400);
+        } catch (Throwable $e) {
+            $this->logThrowable('CommentsData::handleSetHandled', $e);
+            $this->assignError('Failed to mark comment as handled');
         }
     }
 

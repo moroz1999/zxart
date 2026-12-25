@@ -29,6 +29,9 @@
           <zx-inline spacing="sm" [wrap]="true">
             <zx-user *ngIf="comment.author" [user]="comment.author"></zx-user>
             <span class="comment-date" appText="label" tone="muted">{{ comment.date }}</span>
+            @if (comment.handled) {
+              <zx-chip class="comment-handled" size="sm" color="primary">{{ 'comments.handled' | translate }}</zx-chip>
+            }
           </zx-inline>
 
           <div class="comment-body">
@@ -64,9 +67,21 @@
             <zx-button *ngIf="comment.canDelete" size="xs" color="danger"
                        (click)="onDelete()">{{ 'comments.delete' | translate }}
             </zx-button>
+            @if (comment.handled !== null) {
+              <label>
+                <zx-inline gap="xs" align="center">
+                  <zx-checkbox class="comment-handled-toggle" [checked]="handledShown ?? comment.handled" [disabled]="markingHandled"
+                               (checkedChange)="onHandledChange()"></zx-checkbox>
+                  <span appText="bodySm" tone="muted">{{ 'comments.handled' | translate }}</span>
+                </zx-inline>
+              </label>
+            }
           </zx-inline>
           <zx-form-message *ngIf="retranslateFailed" variant="error">
             {{ 'comments.retranslate-failed' | translate }}
+          </zx-form-message>
+          <zx-form-message *ngIf="handledFailed" variant="error">
+            {{ 'comments.handled-failed' | translate }}
           </zx-form-message>
         </zx-stack>
       </div>

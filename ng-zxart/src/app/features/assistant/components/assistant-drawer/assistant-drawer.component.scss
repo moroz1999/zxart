@@ -46,7 +46,7 @@
   height: var(--zx-assistant-small-icon-size);
 }
 
-// a long title (a link, say) is cut with an ellipsis instead of pushing the actions out
+// the title gives way to the actions
 .ast-title {
   flex: 0 1 auto;
   min-width: 0;
@@ -54,10 +54,4 @@
 
 .ast-actions {
   flex: none;
-}
-
-.ast-icon {
-  flex: none;
-  width: var(--zx-assistant-icon-size);
-  height: var(--zx-assistant-icon-size);
 }

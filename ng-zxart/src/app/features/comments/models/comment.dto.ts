@@ -22,6 +22,8 @@ export interface CommentDto {
   canEdit: boolean;
   canDelete: boolean;
   canRetranslate: boolean;
+  /** Whether the corrections it asks for are made; null when the user may not mark it. */
+  handled: boolean | null;
   target?: CommentTargetDto;
   parentId?: number;
   children: CommentDto[];

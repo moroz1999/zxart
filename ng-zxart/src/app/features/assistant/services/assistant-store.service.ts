@@ -6,17 +6,21 @@ import {AssistantDataApiService} from '../../../shared/api/assistant-data-api.se
 import {AssistantConversationSummary, AssistantPlan, AssistantRun, AssistantState} from '../../../shared/models/assistant-data';
 import {AssistantView} from '../models/assistant-view';
 import {AssistantPageContextService} from './assistant-page-context.service';
-import {AssistantViewInput, buildAssistantView} from './assistant-view';
+import {AssistantOutgoingMessage, AssistantViewInput, buildAssistantView} from './assistant-view';
 import {AssistantMarkdownRenderer, createAssistantMarkdown} from './assistant-markdown';
 
 const FAST_POLL_MS = 2000;
 const START_POLL_LIMIT = 5;
 
 interface StoreState extends AssistantViewInput {
+  outgoing: AssistantOutgoingMessage[];
   lastSeq: number;
   runPending: boolean;
-  runObserved: boolean;
+  /** The last run a poll has seen. */
+  observedRunId: number | null;
   startPollsLeft: number;
+  /** The error tells of a message given back; the polls keep it. */
+  sendFailed: boolean;
 }
 
 /**
@@ -29,8 +33,11 @@ export class AssistantStore {
   private readonly state: BehaviorSubject<StoreState>;
   private readonly conversations = new BehaviorSubject<AssistantConversationSummary[]>([]);
   private readonly draft = new BehaviorSubject<string>('');
+  /** The conversation being created for the messages sent to a new one. */
+  private creation: Observable<number> | null = null;
+  private lastOutgoingId = 0;
 
-  /** The message being written; it outlives the panel being closed and stays until it is sent. */
+  /** The message being written; it outlives the panel being closed. */
   readonly draft$ = this.draft.asObservable();
 
   /** The user's conversations as last loaded by {@see loadConversations}. */
@@ -98,30 +105,40 @@ export class AssistantStore {
     this.draft.next(text);
   }
 
-  /** Sends the message being written; it is emptied once the message is taken, kept when sending fails. */
+  /**
+   * Sends the message being written. It leaves the draft and joins the stream
+   * at once — the server may answer only when the run is over — and comes back
+   * to the draft when sending fails. While a run works, that run reads it.
+   */
   send(): Observable<void> {
     const text = this.draft.getValue().trim();
     if (text === '') {
       return EMPTY;
     }
     const page = this.pageContext.current();
+    const outgoing = this.addOutgoing(text);
+    this.draft.next('');
+    let target: number | null = null;
     return this.conversationId().pipe(
       switchMap(conversationId => {
-        this.startRunRequest(conversationId);
+        target = conversationId;
+        this.startMessage(conversationId);
         return this.api.send(conversationId, text, page).pipe(
-          tap(started => {
-            this.draft.next('');
-            this.finishRunRequest(started.runId, 'chat');
-          }),
+          tap(sent => this.finishMessage(conversationId, sent.runId)),
         );
       }),
       map(() => undefined),
       catchError((error: unknown) => {
-        this.cancelRunRequest();
-        this.fail(error);
+        this.failMessage(target, outgoing, error);
         return EMPTY;
       }),
     );
+  }
+
+  /** Opens a new conversation with the text to send, above what was being written. */
+  startWith(text: string): void {
+    this.startNew();
+    this.putBeforeDraft(text);
   }
 
   /** Shows the run as started at once, as sending does: the plan locks and the polling begins. */
@@ -130,7 +147,7 @@ export class AssistantStore {
     if (conversationId === null) {
       return EMPTY;
     }
-    this.startRunRequest(conversationId);
+    this.startRunRequest();
     return this.api.approvePlan(planId).pipe(
       tap(started => this.finishRunRequest(started.runId, 'execute')),
       map(() => undefined),
@@ -166,6 +183,7 @@ export class AssistantStore {
 
   /** Opens another conversation; the poll fetches it. */
   select(conversationId: number): void {
+    this.creation = null;
     this.state.next(this.emptyState(conversationId));
   }
 
@@ -200,20 +218,98 @@ export class AssistantStore {
   }
 
   startNew(): void {
+    this.creation = null;
     this.state.next(this.emptyState(null));
   }
 
   /**
-   * The open conversation, or a new one created for the first message. A new
-   * one is not opened here: opening it fetches it, and a fetch sent alongside
-   * the message would answer it without the run and stop the polling.
+   * The open conversation, or a new one created for its first messages. It is
+   * opened together with the run it waits for ({@see startMessage}): opening it
+   * fetches it, and a fetch sent alongside the message would answer it without
+   * the run and stop the polling.
    */
   private conversationId(): Observable<number> {
     const current = this.state.getValue().conversationId;
     if (current !== null) {
       return of(current);
     }
-    return this.api.create().pipe(map(conversation => conversation.id));
+    if (this.creation === null) {
+      const creation: Observable<number> = this.api.create().pipe(
+        tap(conversation => {
+          // the user may have opened another conversation meanwhile
+          if (this.creation === creation) {
+            this.creation = null;
+            this.state.next({
+              ...this.state.getValue(),
+              conversationId: conversation.id,
+              runPending: true,
+              startPollsLeft: START_POLL_LIMIT,
+            });
+          }
+        }),
+        map(conversation => conversation.id),
+        shareReplay({bufferSize: 1, refCount: false}),
+      );
+      this.creation = creation;
+    }
+    return this.creation;
+  }
+
+  private addOutgoing(text: string): AssistantOutgoingMessage {
+    const state = this.state.getValue();
+    const outgoing = {id: --this.lastOutgoingId, text, queued: state.activeRun !== null || state.runPending};
+    this.state.next({...state, outgoing: [...state.outgoing, outgoing], error: null, sendFailed: false});
+    return outgoing;
+  }
+
+  private startMessage(conversationId: number): void {
+    const state = this.state.getValue();
+    if (state.conversationId === conversationId && state.activeRun === null && !state.runPending) {
+      this.state.next({...state, runPending: true, startPollsLeft: START_POLL_LIMIT});
+    }
+  }
+
+  private finishMessage(conversationId: number, runId: number | null): void {
+    const state = this.state.getValue();
+    if (state.conversationId !== conversationId) {
+      return;
+    }
+    if (runId !== null) {
+      this.finishRunRequest(runId, 'chat');
+      return;
+    }
+    // a run the panel may not have seen reads the message: look for it
+    this.state.next({...state, runPending: false, startPollsLeft: state.activeRun === null ? START_POLL_LIMIT : 0});
+  }
+
+  /** Gives the message back, unless a poll has shown that it arrived after all. */
+  private failMessage(conversationId: number | null, message: AssistantOutgoingMessage, error: unknown): void {
+    const state = this.state.getValue();
+    if (conversationId === null) {
+      this.creation = null;
+    }
+    if (state.conversationId !== conversationId) {
+      this.putBeforeDraft(message.text);
+      return;
+    }
+    if (!state.outgoing.includes(message)) {
+      this.state.next({...state, runPending: false});
+      return;
+    }
+    this.state.next({
+      ...state,
+      outgoing: state.outgoing.filter(item => item !== message),
+      runPending: false,
+      startPollsLeft: 0,
+    });
+    this.putBeforeDraft(message.text);
+    this.fail(error);
+    this.state.next({...this.state.getValue(), sendFailed: true});
+  }
+
+  private putBeforeDraft(text: string): void {
+    const written = this.draft.getValue();
+    this.draft.next(written.trim() === '' ? text : `${text}\n${written}`);
   }
 
   private merge(response: AssistantState): void {
@@ -227,29 +323,43 @@ export class AssistantStore {
     for (const plan of response.plans) {
       plans[plan.id] = plan;
     }
+    const outgoing = [...state.outgoing];
+    for (const message of appended) {
+      const index = message.role === 'user' ? outgoing.findIndex(item => item.text === message.text.trim()) : -1;
+      if (index !== -1) {
+        outgoing.splice(index, 1);
+      }
+    }
     this.state.next({
       ...state,
       messages: [...state.messages, ...appended],
+      outgoing,
       lastSeq: Math.max(state.lastSeq, ...appended.map(message => message.seq)),
       plans,
       refs: {...state.refs, ...response.refs},
       activeRun: response.activeRun,
-      runObserved: state.runObserved || response.activeRun !== null,
-      startPollsLeft: response.activeRun !== null ? 0 : Math.max(0, state.startPollsLeft - 1),
-      error: null,
+      observedRunId: response.activeRun?.id ?? state.observedRunId,
+      startPollsLeft: this.startPollsLeft(state, response.activeRun, outgoing),
+      error: state.sendFailed ? state.error : null,
     });
   }
 
-  private startRunRequest(conversationId: number): void {
-    const state = this.state.getValue();
-    const base = conversationId === state.conversationId ? state : this.emptyState(conversationId);
-    this.state.next({...base, runPending: true, runObserved: false, startPollsLeft: START_POLL_LIMIT, error: null});
+  private startPollsLeft(state: StoreState, activeRun: AssistantRun | null, outgoing: AssistantOutgoingMessage[]): number {
+    if (activeRun !== null) {
+      return 0;
+    }
+    // the run ended before it read a message on its way: that one starts a run of its own
+    return state.activeRun !== null && outgoing.some(message => message.queued) ? START_POLL_LIMIT : Math.max(0, state.startPollsLeft - 1);
+  }
+
+  private startRunRequest(): void {
+    this.state.next({...this.state.getValue(), runPending: true, startPollsLeft: START_POLL_LIMIT, error: null, sendFailed: false});
   }
 
   private finishRunRequest(runId: number, type: AssistantRun['type']): void {
     const state = this.state.getValue();
-    if (state.runObserved) {
-      this.state.next({...state, runPending: false, runObserved: false});
+    if (state.observedRunId !== null && state.observedRunId >= runId) {
+      this.state.next({...state, runPending: false});
       return;
     }
     this.markRunning(runId, type);
@@ -257,13 +367,15 @@ export class AssistantStore {
 
   private cancelRunRequest(): void {
     const state = this.state.getValue();
-    this.state.next({...state, runPending: false, runObserved: false, startPollsLeft: 0});
+    this.state.next({...state, runPending: false, startPollsLeft: 0});
   }
 
   private markRunning(runId: number, type: AssistantRun['type']): void {
-    const run: AssistantRun = {id: runId, type, status: 'running', steps: 0, error: null, startedAt: Date.now() / 1000, stopRequested: false};
     const state = this.state.getValue();
-    this.state.next({...state, activeRun: run, runPending: false, runObserved: false, startPollsLeft: 0, error: null});
+    const run: AssistantRun = {
+      id: runId, type, status: 'running', steps: 0, error: null, startedAt: Date.now() / 1000, stopRequested: false, readSeq: state.lastSeq,
+    };
+    this.state.next({...state, activeRun: run, runPending: false, startPollsLeft: 0});
   }
 
   private markStopping(): void {
@@ -284,14 +396,16 @@ export class AssistantStore {
     return {
       conversationId,
       messages: [],
+      outgoing: [],
       plans: {},
       refs: {},
       activeRun: null,
       error: null,
       lastSeq: 0,
       runPending: false,
-      runObserved: false,
+      observedRunId: null,
       startPollsLeft: 0,
+      sendFailed: false,
     };
   }
 }

@@ -8,6 +8,7 @@ use App\Users\CurrentUser;
 use App\Users\CurrentUserService;
 use commentElement;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use privilegesManager;
@@ -140,6 +141,57 @@ class CommentsServiceTest extends TestCase
         $work->expects($this->once())->method('recalculateComments');
 
         $this->service->deleteComment(7);
+    }
+
+    #[TestWith([true, 1])]
+    #[TestWith([false, 0])]
+    public function testWhoeverHoldsTheRightMarksACommentHandledAndUnmarksIt(bool $handled, int $expected): void
+    {
+        $stored = [];
+        $comment = $this->storingComment($stored);
+        $this->structureManager->method('getElementById')->with(7)->willReturn($comment);
+        $this->privilegesManager->method('checkPrivilegesForAction')->with(7, 'markHandled', 'comment')->willReturn(true);
+        $comment->expects($this->once())->method('persistElementData');
+
+        $this->service->setHandled(7, $handled, 'eng');
+
+        $this->assertSame($expected, $stored['handled'] ?? null);
+    }
+
+    public function testACommentIsNotMarkedHandledWithoutTheRight(): void
+    {
+        $comment = $this->createMock(commentElement::class);
+        $this->structureManager->method('getElementById')->willReturn($comment);
+        $this->privilegesManager->method('checkPrivilegesForAction')->willReturn(false);
+        $comment->expects($this->never())->method('persistElementData');
+
+        $this->expectException(CommentAccessDeniedException::class);
+        $this->service->setHandled(7, true, 'eng');
+    }
+
+    public function testAnEditedCommentIsNoLongerHandled(): void
+    {
+        $stored = ['handled' => 1];
+        $comment = $this->storingComment($stored);
+        $this->structureManager->method('getElementById')->willReturn($comment);
+        $this->privilegesManager->method('checkPrivilegesForAction')->willReturn(true);
+
+        $this->service->updateComment(7, 'The year is wrong too');
+
+        $this->assertSame(0, $stored['handled']);
+    }
+
+    /**
+     * @param array<string, mixed> $stored collects what is set
+     */
+    private function storingComment(array &$stored): commentElement&MockObject
+    {
+        $comment = $this->createMock(commentElement::class);
+        $comment->method('setValue')->willReturnCallback(static function (string $field, mixed $value) use (&$stored): void {
+            $stored[$field] = $value;
+        });
+
+        return $comment;
     }
 
     public function testLatestCommentsAreServedFromCache(): void

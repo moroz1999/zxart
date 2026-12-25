@@ -20,9 +20,19 @@ import {
 } from '../models/assistant-view';
 import {AssistantMarkdownRenderer} from './assistant-markdown';
 
+/** A message on its way to the server, shown until the server tells it. */
+export interface AssistantOutgoingMessage {
+  /** Negative, so it never meets the id of a stored message. */
+  id: number;
+  text: string;
+  /** A run was working when it was sent. */
+  queued: boolean;
+}
+
 export interface AssistantViewInput {
   conversationId: number | null;
   messages: AssistantMessage[];
+  outgoing?: AssistantOutgoingMessage[];
   plans: Record<number, AssistantPlan>;
   refs: Record<string, AssistantMention>;
   activeRun: AssistantRun | null;
@@ -51,7 +61,7 @@ const PHRASED_TOOLS = new Set([
   'search', 'find_locations', 'find_parties', 'search_prods', 'search_releases', 'search_authors', 'search_groups',
   'find_tags', 'list_categories', 'list_hardware', 'list_options',
   'get_prod', 'get_release', 'get_author', 'get_author_alias', 'get_group', 'get_group_alias',
-  'fetch_url', 'view_image', 'describe_write_tool', 'load_skill',
+  'fetch_url', 'view_image', 'describe_write_tool', 'load_skill', 'get_comments',
 ]);
 
 /** The entity a `get_*` tool reads, by its `id` argument. */
@@ -100,6 +110,9 @@ export function buildAssistantView(input: AssistantViewInput, markdown: Assistan
       continue;
     }
     items.push({kind: 'message', message: messageView(message, input, running, markdown)});
+  }
+  for (const message of input.outgoing ?? []) {
+    items.push({kind: 'message', message: outgoingView(message, running)});
   }
   for (const item of items) {
     if (item.kind === 'activity') {
@@ -193,6 +206,20 @@ function messageView(
     html: markdown !== null && message.kind === 'text' && message.role === 'assistant' ? markdown(message.text, input.refs) : null,
     details: plan ? JSON.stringify(plan, null, 2) : payload !== null ? JSON.stringify(payload, null, 2) : null,
     plan: plan ? planView(plan, input.refs, running) : null,
+    queued: message.role === 'user' && input.activeRun !== null && message.seq > input.activeRun.readSeq,
+  };
+}
+
+function outgoingView(message: AssistantOutgoingMessage, running: boolean): AssistantMessageView {
+  return {
+    id: message.id,
+    role: 'user',
+    kind: 'text',
+    segments: [{kind: 'text', text: message.text}],
+    html: null,
+    details: null,
+    plan: null,
+    queued: message.queued && running,
   };
 }
 
@@ -303,7 +330,7 @@ const FIELD_LABELS = [
   'year', 'description', 'instructions', 'legalStatus', 'externalLink', 'youtubeId', 'partyId', 'partyPlace', 'compo',
   'languages', 'hardware', 'categoryIds', 'groupIds', 'publisherIds', 'tags', 'compilationItemIds', 'seriesProdIds',
   'releasesOnly', 'prodId', 'kind', 'urls', 'fileId', 'releaseId', 'version', 'releaseType', 'releaseFormats', 'url',
-  'fileName', 'uploadId',
+  'fileName', 'uploadId', 'handled',
 ];
 
 /** The tools whose `roles` are those of a member of a group; the roles of every other tool are credits. */

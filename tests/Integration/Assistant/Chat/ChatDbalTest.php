@@ -169,6 +169,7 @@ final class ChatDbalTest extends TestCase
             startedAt: self::NOW,
             finishedAt: null,
             stopRequested: false,
+            readSeq: 0,
         ), $this->runs->findActive($conversationId));
 
         $this->runs->finish($runId, RunStatus::Failed, 'model unavailable', self::NOW + 9);

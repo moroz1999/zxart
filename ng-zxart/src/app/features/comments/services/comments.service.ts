@@ -119,6 +119,21 @@ export class CommentsService {
     );
   }
 
+  /** Marks that the corrections the comment asks for are made, or takes the mark back. */
+  setHandled(commentId: number, handled: boolean): Observable<CommentDto> {
+    return this.languageService.languageCode$.pipe(
+      take(1),
+      switchMap(languageCode => this.http.post<CommentDto>('/comments-data/', new HttpParams()
+        .set('id', commentId.toString())
+        .set('action', 'setHandled')
+        .set('handled', handled ? '1' : '0')
+        .set('lang', languageCode), {
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'}
+      })),
+      catchError(err => throwError(() => new Error(err.error?.errorMessage || 'Failed to mark comment as handled')))
+    );
+  }
+
   deleteComment(commentId: number): Observable<void> {
     const body = new HttpParams()
       .set('id', commentId.toString())

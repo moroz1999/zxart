@@ -11,7 +11,7 @@ import {AsyncPipe} from '@angular/common';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {SvgIconComponent, SvgIconRegistryService} from 'angular-svg-icon';
-import {BehaviorSubject, combineLatest, Observable, Subscription} from 'rxjs';
+import {BehaviorSubject, Subscription} from 'rxjs';
 import {distinctUntilChanged, filter, map, switchMap} from 'rxjs/operators';
 import {ZxButtonComponent} from '../../../../shared/ui/zx-button/zx-button.component';
 import {ZxCloseButtonComponent} from '../../../../shared/ui/zx-close-button/zx-close-button.component';
@@ -29,6 +29,7 @@ import {isAtEnd} from '../../services/stick-to-end';
 import {AssistantMessageComponent} from '../assistant-message/assistant-message.component';
 import {AssistantConversationsComponent} from '../assistant-conversations/assistant-conversations.component';
 import {AssistantActivityComponent} from '../assistant-activity/assistant-activity.component';
+import {AssistantQuickActionsComponent} from '../assistant-quick-actions/assistant-quick-actions.component';
 import {AssistantPageContextService} from '../../services/assistant-page-context.service';
 import {AssistantConversationSummary} from '../../../../shared/models/assistant-data';
 import {environment} from '../../../../../environments/environment';
@@ -58,6 +59,7 @@ import {environment} from '../../../../../environments/environment';
     AssistantMessageComponent,
     AssistantConversationsComponent,
     AssistantActivityComponent,
+    AssistantQuickActionsComponent,
   ],
   templateUrl: './assistant-drawer.component.html',
   styleUrls: ['./assistant-drawer.component.scss'],
@@ -70,10 +72,6 @@ export class AssistantDrawerComponent implements OnInit, AfterViewInit, OnDestro
   readonly conversations$ = this.store.conversations$;
   readonly draft$ = this.store.draft$;
   readonly pageTitle$ = this.pageContext.title$;
-  /** The open conversation's title; empty for a new one. */
-  readonly title$: Observable<string> = combineLatest([this.store.view$, this.store.conversations$]).pipe(
-    map(([view, conversations]) => conversations.find(item => item.id === view.conversationId)?.title ?? ''),
-  );
   readonly listOpen = new BehaviorSubject<boolean>(false);
   readonly text = new FormControl('', {nonNullable: true});
 
@@ -89,14 +87,14 @@ export class AssistantDrawerComponent implements OnInit, AfterViewInit, OnDestro
     private readonly pageContext: AssistantPageContextService,
     iconReg: SvgIconRegistryService,
   ) {
-    for (const icon of ['expand-more', 'expand-less', 'file', 'stop']) {
+    for (const icon of ['file', 'stop']) {
       iconReg.loadSvg(`${environment.svgUrl}${icon}.svg`, icon)?.subscribe();
     }
   }
 
   ngOnInit(): void {
     this.subscription.add(this.store.polling$.subscribe());
-    // the list knows the titles: a conversation gets one with its first message
+    // a conversation joins the list, and gets its title, with its first message
     this.subscription.add(this.store.view$.pipe(
       map(view => `${view.conversationId}:${view.running}`),
       distinctUntilChanged(),
@@ -133,19 +131,19 @@ export class AssistantDrawerComponent implements OnInit, AfterViewInit, OnDestro
     }
   }
 
-  /** Sends the message unless the assistant is still working on the last one. */
-  submit(running: boolean): void {
-    if (!running) {
+  /** Sends the message, to a working assistant too; not to one that is stopping, which would not read it. */
+  submit(stopping: boolean): void {
+    if (!stopping) {
       this.atEnd = true;
       this.subscription.add(this.store.send().subscribe());
     }
   }
 
   /** Enter sends; Shift+Enter is a new line. */
-  onKeydown(event: KeyboardEvent, running: boolean): void {
+  onKeydown(event: KeyboardEvent, stopping: boolean): void {
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
       event.preventDefault();
-      this.submit(running);
+      this.submit(stopping);
     }
   }
 
@@ -176,6 +174,11 @@ export class AssistantDrawerComponent implements OnInit, AfterViewInit, OnDestro
   startNew(): void {
     this.store.startNew();
     this.listOpen.next(false);
+  }
+
+  startWith(text: string): void {
+    this.atEnd = true;
+    this.store.startWith(text);
   }
 
   toggleList(): void {
