@@ -25,6 +25,9 @@ paths:
         - name: query
           in: query
           required: true
+          description: >
+            A phrase matched in titles. A phrase of digits also finds the entity of
+            that id among the given types, first in its type.
           schema:
             type: string
             example: rebel-star

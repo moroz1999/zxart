@@ -98,6 +98,21 @@ final class EntityFilesTest extends EntityWriteTestCase
         self::assertSame(['screen.scr'], $this->storedFileNames($added->fileIds));
     }
 
+    public function testAddFilesStoresAScreenshotWhoseBytesLookLikeText(): void
+    {
+        $this->signInAsEditor();
+        $prodId = $this->container->get(CreateProdHandler::class)->handle(new CreateProdCommand(new ProdFieldsDto(title: 'Goldmaster Demo')))->id;
+
+        $added = $this->container->get(AddProdFilesHandler::class)->handle(new AddProdFilesCommand(
+            $prodId,
+            ProdFileKind::Screenshots,
+            [$this->server->url('/text-like.scr')],
+        ));
+        $this->rememberStoredFiles($added->fileIds);
+
+        self::assertSame(['text-like.scr'], $this->storedFileNames($added->fileIds));
+    }
+
     public function testAFileOfATypeTheKindDoesNotTakeIsRefusedAndNothingIsStored(): void
     {
         $this->signInAsEditor();

@@ -63,7 +63,8 @@ The interface languages the release is available in.
 ### Files and Media
 Besides the release file itself a release carries screenshots, inlays and covers,
 information files and advertising material. Covers are grouped by kind and shown
-one section per kind.
+one section per kind. As on a production, screenshots take a file of any kind,
+since a native machine screen may look like anything.
 
 The contents of the release archive are listed, and single files inside it can be
 previewed or downloaded on their own — but only when the release itself may be

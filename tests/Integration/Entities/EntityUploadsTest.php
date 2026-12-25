@@ -153,6 +153,20 @@ final class EntityUploadsTest extends EntityWriteTestCase
         self::assertSame(['sshot_000000.scr'], $this->fileNames($this->linkedChildren($releaseId, 'screenshotsSelector')));
     }
 
+    public function testUpdateAddsAScreenshotWhoseBytesLookLikeTextToARelease(): void
+    {
+        $this->signInAsReleaseEditor();
+        $releaseId = $this->createRelease();
+
+        $this->container->get(UpdateReleaseHandler::class)->handle(new UpdateReleaseCommand(
+            $releaseId,
+            new ReleaseFieldsDto(),
+            files: [new ReleaseFileUploadDto(ReleaseFileKind::Screenshots, $this->textLikeScreenshotUpload())],
+        ));
+
+        self::assertSame(['text-like.scr'], $this->fileNames($this->linkedChildren($releaseId, 'screenshotsSelector')));
+    }
+
     public function testAFileTheKindDoesNotTakeRefusesTheWholeUpdate(): void
     {
         $this->signInAsProdEditor();
@@ -164,7 +178,7 @@ final class EntityUploadsTest extends EntityWriteTestCase
             new ProdFieldsDto(altTitle: 'Gm Demo'),
             files: [
                 new ProdFileUploadDto(ProdFileKind::Screenshots, $this->upload('screen-1.png')),
-                new ProdFileUploadDto(ProdFileKind::Screenshots, $this->upload('manual.txt')),
+                new ProdFileUploadDto(ProdFileKind::Maps, $this->upload('manual.txt')),
             ],
         )));
 
@@ -240,6 +254,20 @@ final class EntityUploadsTest extends EntityWriteTestCase
             );
             self::assertFileEquals(self::FIXTURES . $fixture, $this->releasesPath() . $releaseIds[0]);
         }
+    }
+
+    public function testBatchUploadTakesAScreenshotWhoseBytesLookLikeText(): void
+    {
+        $this->signIn([self::PUBLIC_VISITORS, self::REGISTERED_USERS]);
+
+        $prodIds = $this->container->get(BatchUploadProdsHandler::class)->handle(new BatchUploadProdsCommand(
+            new ProdFieldsDto(categoryIds: [self::CATEGORY_DEMO]),
+            [$this->upload('alpha.tap')],
+            files: [new ProdFileUploadDto(ProdFileKind::Screenshots, $this->textLikeScreenshotUpload())],
+        ))->ids;
+
+        self::assertCount(1, $prodIds);
+        self::assertSame(['text-like.scr'], $this->fileNames($this->linkedChildren($prodIds[0], 'connectedFile')));
     }
 
     public function testBatchUploadTakesTheTitleGivenForEveryProduction(): void
@@ -372,6 +400,19 @@ final class EntityUploadsTest extends EntityWriteTestCase
         $this->stagedPaths[] = $path;
 
         return new UploadedFileDto($path, 'sshot_000000.scr');
+    }
+
+    /**
+     * A raw screen carries no signature, so its bytes may be taken for text.
+     */
+    private function textLikeScreenshotUpload(): UploadedFileDto
+    {
+        $path = (string)tempnam(sys_get_temp_dir(), 'upload');
+        file_put_contents($path, str_repeat('A', ScreenshotFormat::Standard->getSize()));
+        self::assertSame('text/plain', mime_content_type($path));
+        $this->stagedPaths[] = $path;
+
+        return new UploadedFileDto($path, 'text-like.scr');
     }
 
     /**

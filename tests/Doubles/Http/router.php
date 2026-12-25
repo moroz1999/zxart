@@ -24,6 +24,11 @@ switch ($path) {
         header('Content-Type: application/octet-stream');
         echo str_repeat("\0", STANDARD_SCREEN_SIZE);
         break;
+    case '/text-like.scr':
+        // a raw screen whose bytes are taken for text
+        header('Content-Type: application/octet-stream');
+        echo str_repeat('A', STANDARD_SCREEN_SIZE);
+        break;
     case '/intro.tap':
         header('Content-Type: application/octet-stream');
         echo "\x13\x00\x00\x03INTRO     " . str_repeat("\x00\xff", 64);

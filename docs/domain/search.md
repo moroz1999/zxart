@@ -26,6 +26,11 @@ leaves goes to the others. Every kind of result has an icon of its own, and the
 pickers of the edit forms show the same icons, so a production is told apart
 from a release of the same name.
 
+A picker of an edit form also finds an entity by its number: typing an author's
+number offers that author first, then the titles containing those digits. An
+alias is found by its own number, and a number of another kind of entity than
+the picker takes offers nothing extra.
+
 ### Detailed search
 Graphics and music have a search of their own, because they are looked for by
 properties nothing else has.

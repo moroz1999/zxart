@@ -11,7 +11,8 @@ use ZxArt\Search\Dto\PhraseSearchQueryDto;
 /**
  * What a relation picker offers for a typed phrase: one page of the entities
  * of the picker's types, through `PhraseSearchEngine` — titles only, aliases a
- * type of their own, the closest titles of each type first.
+ * type of their own, the closest titles of each type first. A phrase of digits
+ * also finds the entity of that id, ahead of its type.
  *
  * @psalm-api
  */
@@ -37,6 +38,7 @@ final readonly class EntityLookupService
             limit: self::LIMIT,
             mode: PhraseSearchMode::SinglePage,
             languageId: $languageId,
+            idMatching: true,
         ));
 
         return array_map(

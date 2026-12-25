@@ -9,7 +9,7 @@ Angular header quick search uses the same REST endpoint with `mode=quick`. Quick
 
 Relation pickers and tag pickers have endpoints of their own, apart from the public search:
 
-- `GET /entity-lookup/?types=&query=` (`ZxArt\Controllers\EntityLookup` → `ZxArt\Search\Services\EntityLookupService`, spec `api/entity-lookup.yaml`): one page of the given structure types through the phrase engine, each item `{id, title, type}` named by `FoundElementTitle` (an author's real name and place, an alias's owner, a work's year and authors). Angular calls it only through `EntityLookupApiService` (`zx-entity-autocomplete`, `zx-multi-entity-autocomplete`, the country/city pickers of the detailed searches). `entityTypeIcon()` (`shared/models/entity-type-icon.ts`) is the one map of type icons, shared by the quick search and `zx-entity-type-icon` in the pickers.
+- `GET /entity-lookup/?types=&query=` (`ZxArt\Controllers\EntityLookup` → `ZxArt\Search\Services\EntityLookupService`, spec `api/entity-lookup.yaml`): one page of the given structure types through the phrase engine, each item `{id, title, type}` named by `FoundElementTitle` (an author's real name and place, an alias's owner, a work's year and authors). A phrase of digits also finds the element of that id (`idMatching`: `PhraseSearchDbal` adds `or id = ?` in each type's table and orders that row first), so aliases are found by their own id when the picker takes them. Angular calls it only through `EntityLookupApiService` (`zx-entity-autocomplete`, `zx-multi-entity-autocomplete`, the country/city pickers of the detailed searches). `entityTypeIcon()` (`shared/models/entity-type-icon.ts`) is the one map of type icons, shared by the quick search and `zx-entity-type-icon` in the pickers.
 - `GET /tag-lookup/?query=` (`ZxArt\Controllers\TagLookup` → `ZxArt\Tags\Services\TagLookupService`, spec `api/tag-lookup.yaml`): the tags `TagSearchDbal` finds, loaded in the current language. Angular calls it only through `TagLookupApiService`.
   A tag's `title` is decorated for display (`Name, synonyms (description)`); the tag's own name is `value`. Every Angular tag picker turns results into items with `tagToItem()` (`shared/utils/tag-item.ts`), so forms save and searches filter by the real name. The search forms' tag pickers accept only existing tags (`allowCustomTags=false`).
 - Tag filters (`tagsManager::getConnectedElementIdsByNames()`): included tags are intersected, and a name that is no tag, or tags no work carries, match nothing — the filter is never dropped. Excluded tags are gathered together.
@@ -66,7 +66,7 @@ the current one), the language the visitor reads them in.
 |---|---|
 | `SearchService::search()` (`/searchresults/`) | `Paged`, content matching, aliases merged, configured types |
 | `SearchService::quickSearch()` (`mode=quick`) | `SinglePage`, titles only, aliases merged, configured types |
-| `EntityLookupService::lookup()` (`/entity-lookup/`) | `SinglePage`, titles only, aliases separate, the picker's types |
+| `EntityLookupService::lookup()` (`/entity-lookup/`) | `SinglePage`, titles only, aliases separate, the picker's types, id matching |
 | `EntitySearchService::search()` (assistant) | `SinglePage`, titles only, aliases separate, six types, closest first |
 
 `SearchService` groups the hits into sets by type, in the order the types first

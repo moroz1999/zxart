@@ -85,6 +85,57 @@ final class EntityLookupServiceTest extends EntityWriteTestCase
         self::assertContains(self::COUNTRY_POLAND, $ids);
     }
 
+    public function testAnAuthorIsOfferedByItsId(): void
+    {
+        $authorId = $this->container->get(CreateAuthorHandler::class)->handle(new CreateAuthorCommand(new AuthorFieldsDto(title: 'Qzxlook Writer')))->id;
+
+        self::assertEquals(
+            [new EntityLookupItemDto($authorId, 'Qzxlook Writer', 'author')],
+            $this->lookup(' ' . $authorId . ' ', [PhraseSearchType::Author]),
+        );
+    }
+
+    public function testAnAliasIsOfferedByItsIdNamedWithItsAuthor(): void
+    {
+        $authorId = $this->container->get(CreateAuthorHandler::class)->handle(new CreateAuthorCommand(new AuthorFieldsDto(title: 'Qzxlook Writer')))->id;
+        $aliasId = $this->container->get(CreateAuthorAliasHandler::class)->handle(new CreateAuthorAliasCommand(
+            new AuthorAliasFieldsDto(title: 'Qzxlook Wanderer', authorId: $authorId),
+        ))->id;
+
+        self::assertEquals(
+            [new EntityLookupItemDto($aliasId, 'Qzxlook Wanderer (Qzxlook Writer)', 'authorAlias')],
+            $this->lookup((string)$aliasId, [PhraseSearchType::Author, PhraseSearchType::AuthorAlias]),
+        );
+    }
+
+    public function testTheEntityOfTheIdComesBeforeTitlesHoldingTheSameDigits(): void
+    {
+        $prodId = $this->container->get(CreateProdHandler::class)->handle(new CreateProdCommand(new ProdFieldsDto(title: 'Qzxlook Game')))->id;
+        $namesakeId = $this->container->get(CreateProdHandler::class)->handle(new CreateProdCommand(new ProdFieldsDto(title: 'Qzxlook ' . $prodId)))->id;
+
+        self::assertEquals(
+            [new EntityLookupItemDto($prodId, 'Qzxlook Game', 'zxProd'), new EntityLookupItemDto($namesakeId, 'Qzxlook ' . $prodId, 'zxProd')],
+            $this->lookup((string)$prodId, [PhraseSearchType::ZxProd]),
+        );
+    }
+
+    public function testAnIdOfAnotherTypeOffersNothing(): void
+    {
+        $authorId = $this->container->get(CreateAuthorHandler::class)->handle(new CreateAuthorCommand(new AuthorFieldsDto(title: 'Qzxlook Writer')))->id;
+
+        self::assertSame([], $this->lookup((string)$authorId, [PhraseSearchType::Group]));
+    }
+
+    public function testAnIdOfNoEntityLeavesTheTitleSearch(): void
+    {
+        $prodId = $this->container->get(CreateProdHandler::class)->handle(new CreateProdCommand(new ProdFieldsDto(title: 'Qzxlook 987654321')))->id;
+
+        self::assertEquals(
+            [new EntityLookupItemDto($prodId, 'Qzxlook 987654321', 'zxProd')],
+            $this->lookup('987654321', [PhraseSearchType::ZxProd]),
+        );
+    }
+
     public function testABlankPhraseOffersNothing(): void
     {
         self::assertSame([], $this->lookup(' ', [PhraseSearchType::Author]));

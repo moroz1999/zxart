@@ -48,7 +48,7 @@ final readonly class PhraseSearchEngine
         $idsByType = [];
         $counts = [];
         foreach ($types as $type) {
-            $ids = $this->phraseSearchDbal->ids($type, $phrase, $query->contentMatching, $isSinglePage, $query->languageId);
+            $ids = $this->phraseSearchDbal->ids($type, $phrase, $query->contentMatching, $isSinglePage, $query->languageId, $query->idMatching);
             $idsByType[$type->value] = $ids;
             $counts[] = new TypeCountDto($type, count($ids));
         }

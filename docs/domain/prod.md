@@ -83,6 +83,11 @@ Screenshots, covers and inlays, maps, and recorded playthroughs. Covers of a
 production include the covers and advertising material of its releases, so
 everything printed for the work is in one place.
 
+A screenshot is either a picture or a native machine screen. A native screen
+has no mark of its format and may look like any other kind of file, so the
+screenshot list takes a file of any kind; covers, inlays and maps take only
+pictures.
+
 Screenshot thumbnails in software lists always occupy a 256×192 frame. A
 classic screen at its original scale is cropped to that visible area, which
 removes an outer border. Enlarged screenshots and screens from machines with a

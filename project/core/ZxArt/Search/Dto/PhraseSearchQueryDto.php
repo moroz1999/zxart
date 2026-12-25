@@ -18,6 +18,7 @@ final readonly class PhraseSearchQueryDto
      * @param bool $contentMatching search the texts too, not only the titles
      * @param bool $closestFirst order the results of all types together by how close their title is to the phrase
      * @param ?int $languageId the language the elements load in; the current one when not given
+     * @param bool $idMatching a phrase of digits also finds the element of that id, first in its type
      */
     public function __construct(
         public string $phrase,
@@ -29,6 +30,7 @@ final readonly class PhraseSearchQueryDto
         public AliasHandling $aliases = AliasHandling::Separate,
         public bool $closestFirst = false,
         public ?int $languageId = null,
+        public bool $idMatching = false,
     ) {
     }
 }

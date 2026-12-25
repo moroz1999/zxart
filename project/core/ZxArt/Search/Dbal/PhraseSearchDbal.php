@@ -33,16 +33,21 @@ final readonly class PhraseSearchDbal extends AbstractDbal
      * All the results in order, by the main title, the closest to the phrase
      * first when asked. One query: the count is the length of the list.
      *
+     * @param bool $idMatching a phrase of digits also finds the element of that id, first
      * @param ?int $languageId the language articles are matched in; the current one when not given
      * @return int[]
      */
-    public function ids(PhraseSearchType $type, string $phrase, bool $contentMatching, bool $closestFirst, ?int $languageId): array
+    public function ids(PhraseSearchType $type, string $phrase, bool $contentMatching, bool $closestFirst, ?int $languageId, bool $idMatching = false): array
     {
         $idColumn = $this->tableColumn($type->table(), 'id');
         $titleColumn = $this->tableColumn($type->table(), $type->titleColumns()[0]);
-        $query = $this->matching($type, $phrase, $contentMatching, $languageId)
+        $id = $idMatching ? $this->idOf($phrase) : null;
+        $query = $this->matching($type, $phrase, $contentMatching, $languageId, $id)
             ->select($idColumn)
             ->groupBy($idColumn);
+        if ($id !== null) {
+            $query->orderByRaw($this->db->getQueryGrammar()->wrap($idColumn) . ' = ? desc', [$id]);
+        }
         if ($closestFirst) {
             $this->titleMatch->orderGroupsByCloseness($query, $titleColumn, $phrase);
         }
@@ -53,7 +58,14 @@ final readonly class PhraseSearchDbal extends AbstractDbal
         return array_map('intval', $ids);
     }
 
-    private function matching(PhraseSearchType $type, string $phrase, bool $contentMatching, ?int $languageId): Builder
+    private function idOf(string $phrase): ?int
+    {
+        $phrase = trim($phrase);
+
+        return ctype_digit($phrase) ? (int)$phrase : null;
+    }
+
+    private function matching(PhraseSearchType $type, string $phrase, bool $contentMatching, ?int $languageId, ?int $id): Builder
     {
         $table = $type->table();
         $titleColumns = array_map(fn(string $column): string => $this->tableColumn($table, $column), $type->titleColumns());
@@ -64,10 +76,13 @@ final readonly class PhraseSearchDbal extends AbstractDbal
         $contentPattern = '%' . htmlspecialchars(trim($phrase), ENT_QUOTES, 'UTF-8') . '%';
 
         $query = $this->db->table($this->tableName($table))
-            ->where(function (Builder $matchQuery) use ($titleColumns, $contentColumns, $contentPattern, $phrase): void {
+            ->where(function (Builder $matchQuery) use ($table, $titleColumns, $contentColumns, $contentPattern, $phrase, $id): void {
                 $this->titleMatch->where($matchQuery, $titleColumns, $phrase);
                 foreach ($contentColumns as $column) {
                     $matchQuery->orWhere($column, 'like', $contentPattern);
+                }
+                if ($id !== null) {
+                    $matchQuery->orWhere($this->tableColumn($table, 'id'), '=', $id);
                 }
             });
         if ($type === PhraseSearchType::ZxProd) {
