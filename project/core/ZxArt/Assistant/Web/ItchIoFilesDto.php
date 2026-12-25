@@ -8,7 +8,7 @@ use ZxArt\Releases\ItchIo\ItchIoUpload;
 
 /**
  * The files an itch.io game offers for download: each upload's id, the label
- * its creator gave it and whether it is a native PC, Mac or Android build.
+ * its creator gave it and whether the creator marked it for PC, Mac or Android.
  */
 final readonly class ItchIoFilesDto
 {

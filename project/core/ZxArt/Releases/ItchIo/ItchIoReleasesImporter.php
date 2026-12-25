@@ -21,7 +21,8 @@ use zxReleaseElement;
  * Copies the release files of the prod's itch.io game into new releases, one per
  * file, as original releases of the prod's year. Only files of a type some
  * machine is released in are taken — native PC, Mac and Android builds never are,
- * even when packed in an archive, nor a ZIP holding no such file (maps, manuals,
+ * even when packed in an archive (a tape or snapshot marked for these platforms
+ * is still a release), nor a ZIP holding no such file (maps, manuals,
  * artwork) — and a file one of the prod's releases
  * already holds is skipped, so running it again only adds what appeared since.
  */
@@ -61,9 +62,6 @@ final readonly class ItchIoReleasesImporter
         $knownHashes = $this->getReleaseHashes($prod);
         $added = 0;
         foreach ($page->uploads as $upload) {
-            if ($upload->nativeBuild) {
-                continue;
-            }
             $file = $this->downloadUpload($page, $upload, $releaseFileTypes);
             if ($file === null) {
                 continue;
@@ -97,7 +95,9 @@ final readonly class ItchIoReleasesImporter
             ]);
             $name = ContentDisposition::fileName($fileResponse->getHeaderLine('Content-Disposition')) ?? $upload->name;
             $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
-            if (!in_array($extension, $releaseFileTypes, true)) {
+            $isReleaseType = in_array($extension, $releaseFileTypes, true);
+            $isNativeBuild = $upload->nativeBuild && NativeBuildFileType::tryFrom($extension) !== null;
+            if (!$isReleaseType || $isNativeBuild) {
                 $fileResponse->getBody()->close();
                 return null;
             }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ZxArt\Releases\ItchIo;
 
+use Dom\HTMLDocument;
+
 /**
  * Reads the parts of an itch.io game or download page the download needs.
  * A free game lists its files with download buttons right on the game page. A
@@ -13,59 +15,36 @@ namespace ZxArt\Releases\ItchIo;
  */
 final readonly class ItchIoPageParser
 {
-    private const string UPLOAD_MARKER = '<div class="upload">';
-    private const string PLATFORMS_MARKER = '<span class="download_platforms">';
-
     public function findTitle(string $html): ?string
     {
-        if (preg_match('#<title>([^<]*)</title>#i', $html, $matches) !== 1) {
-            return null;
-        }
-        return html_entity_decode(trim($matches[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $title = $this->parse($html)->querySelector('title');
+
+        return $title === null ? null : trim((string)$title->textContent);
     }
 
     public function findCsrfToken(string $html): ?string
     {
-        if (preg_match('#name="csrf_token" value="([^"]+)"#', $html, $matches) !== 1) {
-            return null;
-        }
-        return html_entity_decode($matches[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return $this->parse($html)->querySelector('meta[name="csrf_token"]')?->getAttribute('value');
     }
 
     /**
-     * Files with a download button, in page order.
+     * Files with a download button, in page order. A native build carries a
+     * platform icon ("Download for Windows") beside its name.
      *
      * @return list<ItchIoUpload>
      */
     public function findUploads(string $html): array
     {
         $uploads = [];
-        foreach (array_slice(explode(self::UPLOAD_MARKER, $html), 1) as $block) {
-            $hasId = preg_match('#data-upload_id="(\d+)"#', $block, $idMatches) === 1;
-            $hasName = preg_match('#<strong title="([^"]+)" class="name">#', $block, $nameMatches) === 1;
-            if ($hasId && $hasName) {
-                $uploads[] = new ItchIoUpload(
-                    (int)$idMatches[1],
-                    html_entity_decode($nameMatches[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'),
-                    $this->isNativeBuild($block),
-                );
+        foreach ($this->parse($html)->querySelectorAll('.upload') as $upload) {
+            $id = $upload->querySelector('[data-upload_id]')?->getAttribute('data-upload_id');
+            $name = $upload->querySelector('.name[title]')?->getAttribute('title');
+            if ($id !== null && $name !== null) {
+                $hasPlatformIcon = $upload->querySelector('.download_platforms .icon') !== null;
+                $uploads[] = new ItchIoUpload((int)$id, $name, $hasPlatformIcon);
             }
         }
         return $uploads;
-    }
-
-    /**
-     * A native build carries a platform icon ("Download for Windows") beside
-     * its name.
-     */
-    private function isNativeBuild(string $block): bool
-    {
-        $platformsStart = strpos($block, self::PLATFORMS_MARKER);
-        if ($platformsStart === false) {
-            return false;
-        }
-        $platforms = substr($block, $platformsStart + strlen(self::PLATFORMS_MARKER));
-        return str_contains(explode('</div>', $platforms)[0], 'class="icon ');
     }
 
     /**
@@ -79,5 +58,10 @@ final readonly class ItchIoPageParser
         }
         // a JSON string in a script: only its slashes are escaped
         return str_replace('\\/', '/', $matches[1]);
+    }
+
+    private function parse(string $html): HTMLDocument
+    {
+        return HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
     }
 }

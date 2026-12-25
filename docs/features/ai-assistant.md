@@ -45,7 +45,7 @@ for a flickering screen.
 `list_itch_io_files` takes the address of an itch.io game or of any of its
 pages (`ItchIoGameUrl`; another address is `ToolArgumentsException`) and
 answers `ItchIoFilesDto`: the game's address and its uploads (`ItchIoUpload`:
-id, the creator's label, native build), also those behind a donation prompt.
+id, the creator's label, platform mark), also those behind a donation prompt.
 itch.io pages have no direct download links, and a file's storage address
 lives a minute in the session that asked it, so a file is stored with
 `set_release_itch_io_file`, which asks for the address when it runs.

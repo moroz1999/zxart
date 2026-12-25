@@ -29,8 +29,9 @@ final readonly class ListItchIoFilesAction implements ReadAction
     public function description(): string
     {
         return 'Lists the files an itch.io game offers for download, also behind a donation prompt: the upload id, '
-            . 'the label the creator gave it (often naming the platform, language and version) and whether it is a '
-            . 'native PC, Mac or Android build. itch.io pages carry no direct download links; store a file into a '
+            . 'the label the creator gave it (often naming the platform, language and version) and whether '
+            . 'the creator marked it for PC, Mac or Android (nativeBuild). A tape, disk or snapshot file (.tap, .tzx, '
+            . '.trd, .z80 and the like) marked so is still a release, not a native build. itch.io pages carry no direct download links; store a file into a '
             . 'release with set_release_itch_io_file.';
     }
 

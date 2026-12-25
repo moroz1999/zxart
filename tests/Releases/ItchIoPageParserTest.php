@@ -23,6 +23,21 @@ class ItchIoPageParserTest extends TestCase
         ], (new ItchIoPageParser())->findUploads($html));
     }
 
+    public function testFindsUploadsWhateverTheOrderOfTheirAttributes(): void
+    {
+        $html = '<div id="upload_list_1" class="upload_list_widget base_widget"><div class="upload">'
+            . '<a class="button download_btn" data-upload_id="21731133" href="javascript:void(0);">Download</a>'
+            . '<div class="info_column"><div class="upload_name">'
+            . '<strong class="name" title="Tom &amp; Jerry.tap">Tom &amp; Jerry.tap</strong>'
+            . ' <span class="download_platforms"><span title="Download for Windows" aria-hidden="true" class="icon icon-windows8"></span> </span>'
+            . '</div></div></div></div>';
+
+        $this->assertEquals(
+            [new ItchIoUpload(21731133, 'Tom & Jerry.tap', true)],
+            (new ItchIoPageParser())->findUploads($html),
+        );
+    }
+
     public function testMarksBuildsForPcPlatformsAsNative(): void
     {
         $html = $this->upload(
@@ -58,6 +73,13 @@ class ItchIoPageParserTest extends TestCase
     public function testFindsCsrfToken(): void
     {
         $html = '<meta name="csrf_token" value="WyJvQUY0Il0=.sldq+fCAXs=" />';
+
+        $this->assertSame('WyJvQUY0Il0=.sldq+fCAXs=', (new ItchIoPageParser())->findCsrfToken($html));
+    }
+
+    public function testFindsCsrfTokenWhateverTheOrderOfItsAttributes(): void
+    {
+        $html = '<meta value="WyJvQUY0Il0=.sldq+fCAXs=" name="csrf_token" />';
 
         $this->assertSame('WyJvQUY0Il0=.sldq+fCAXs=', (new ItchIoPageParser())->findCsrfToken($html));
     }
