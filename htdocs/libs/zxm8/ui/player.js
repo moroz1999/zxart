@@ -638,7 +638,12 @@ export async function create(container, opts = {}) {
 
     try {
         await boot();
-        await startAudio();
+        // not awaited: without a click or a key the browser may hold it forever
+        startAudio();
+        setTimeout(() => {
+            const audio = spectrum.audio;
+            if (!destroyed && soundOn && audio && audio.context && audio.context.state !== 'running') unmute.hidden = false;
+        }, 500);
     } catch (e) {
         status(e.message, 'error');
     }

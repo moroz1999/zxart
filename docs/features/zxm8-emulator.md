@@ -46,6 +46,9 @@ The frame and the engine talk over `postMessage`:
 - from the player: `{zxm8: 'key', key: 'F2'}`. The keyboard stays in the
   frame, so the dialog never hears F2 itself; the engine passes it on through
   `onScreenshotKey`.
+- the player puts the keyboard focus on its own screen, or on its menu of
+  programs, and the page must not focus the frame after that: it would take the
+  focus off them, and the menu hears keys only while it has it.
 - to the player: `{zxm8: 'restart'}`, and `{zxm8: 'screenshot', type}`,
   answered with `{zxm8: 'screenshot', blob}`.
 
@@ -107,6 +110,9 @@ until ZX-M8XXX takes them itself:
   `ui/auto-loader.js`).
 - the `normal` border (`ui/player.js`), and the bar's buttons wrapping
   (`css/player.css`);
+- the start does not wait for the sound, which a browser may hold until a
+  click: F2 and the page's messages work from the start, and the "Click for
+  sound" button shows (`ui/player.js`);
 - ULAplus, and Radastan on it, switched on from the start (`ui/player.js`):
   the core reads that setting on a machine change only, and the player builds
   it as its machine already.

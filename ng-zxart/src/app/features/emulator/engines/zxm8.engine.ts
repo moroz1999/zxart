@@ -104,7 +104,6 @@ export class Zxm8Engine implements EmulatorEngine {
           return;
         }
         if (msg.kind === 'ready') {
-          frame.focus();
           resolve();
         } else if (msg.kind === 'error') {
           const http = /HTTP (\d+)/.exec(msg.text ?? '');

@@ -87,6 +87,16 @@ describe('Zxm8Engine', () => {
     expect(onScreenshotKey).toHaveBeenCalledTimes(1);
   });
 
+  it('leaves the keyboard focus where the player has put it once the player is ready', async () => {
+    current = start('/file/1/game.trd');
+    const focusFrame = vi.spyOn(current.frame, 'focus');
+
+    fromPlayer(current.frame, {zxm8: 'status', text: '', kind: 'ready'});
+    await current.ready;
+
+    expect(focusFrame).not.toHaveBeenCalled();
+  });
+
   it('ignores a key message that did not come from its own player', () => {
     const onScreenshotKey = vi.fn();
     current = start('/file/1/game.tap', {onScreenshotKey});

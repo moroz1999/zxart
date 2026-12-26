@@ -10,6 +10,10 @@ export default defineConfig({
     // Mirrors `baseUrl: "./"` in tsconfig: source imports may start with `src/`.
     alias: [{find: /^src\//, replacement: fileURLToPath(new URL('./src/', import.meta.url))}],
   },
+  server: {
+    // The emulator player is served as it is from htdocs, and its spec runs it from there.
+    fs: {allow: ['.', '../htdocs/libs/zxm8']},
+  },
   test: {
     environment: 'jsdom',
     globals: true,
